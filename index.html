@@ -397,39 +397,39 @@ td{padding:14px 16px;vertical-align:middle}
         <td class="td-diff"><span class="diff-mid">mid</span></td>
         <td class="td-st"></td>
       </tr>
-      <tr onclick="openQ('duolingo',1)">
+      <tr onclick="openQ('delhivery',1)">
         <td class="td-num">7</td>
+        <td class="td-q">
+          <a class="q-link" href="/questions/delhivery-awb-hub-pincode-every-shipment-pin-code-not-valid.html" onclick="event.preventDefault();event.stopPropagation();openQ('delhivery',1);"><div class="q-text">Return awb, hub and pincode for every shipment whose PIN code is NOT a valid Indian PIN code — valid means it matches GLOB '[1-9][0-9][0-9][0-9][0-9][0-9]' (exactly 6 digits, first digit 1-9). A shipment with no PIN code at all (pincode IS NULL) must also be included. Order by awb.</div><div class="q-concepts">GLOB · Character Classes · IS NULL</div></a>
+        </td>
+        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#dc2626 13%,white);color:color-mix(in srgb,#dc2626 90%,black)">Delhivery</span></td>
+        <td class="td-diff"><span class="diff-mid">mid</span></td>
+        <td class="td-st"></td>
+      </tr>
+      <tr onclick="openQ('delhivery',2)">
+        <td class="td-num">8</td>
+        <td class="td-q">
+          <a class="q-link" href="/questions/delhivery-hub-return-shipments-delivered-nonnull-transitdays.html" onclick="event.preventDefault();event.stopPropagation();openQ('delhivery',2);"><div class="q-text">For each hub, return hub, shipments (all shipments), delivered (shipments with a non-NULL transit_days) and avg_transit_days (average transit_days, rounded to 2 decimals). Order fastest first by avg_transit_days ascending, but hubs with no deliveries yet (NULL average) must appear at the bottom — use NULLS LAST — and break ties by hub.</div><div class="q-concepts">NULLS LAST · ORDER BY · AVG</div></a>
+        </td>
+        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#dc2626 13%,white);color:color-mix(in srgb,#dc2626 90%,black)">Delhivery</span></td>
+        <td class="td-diff"><span class="diff-mid">mid</span></td>
+        <td class="td-st"></td>
+      </tr>
+      <tr onclick="openQ('delhivery',3)">
+        <td class="td-num">9</td>
+        <td class="td-q">
+          <a class="q-link" href="/questions/delhivery-normalize-destcity-uppertrimreplacedestcity-collap.html" onclick="event.preventDefault();event.stopPropagation();openQ('delhivery',3);"><div class="q-text">Normalize dest_city with UPPER(TRIM(REPLACE(dest_city, '  ', ' '))) — collapse the double space, strip leading/trailing spaces, and make it upper case — and call it city. For each city return city, shipments (all shipments) and delivered (shipments whose transit_days is not NULL). Order by shipments descending, then city.</div><div class="q-concepts">TRIM · UPPER · REPLACE</div></a>
+        </td>
+        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#dc2626 13%,white);color:color-mix(in srgb,#dc2626 90%,black)">Delhivery</span></td>
+        <td class="td-diff"><span class="diff-easy">easy</span></td>
+        <td class="td-st"></td>
+      </tr>
+      <tr onclick="openQ('duolingo',1)">
+        <td class="td-num">10</td>
         <td class="td-q">
           <a class="q-link" href="/questions/duolingo-user-learningactivity-calculate-totalxp-sum-xpearn.html" onclick="event.preventDefault();event.stopPropagation();openQ('duolingo',1);"><div class="q-text">For each user in learning_activity, calculate total_xp as the sum of xp_earned (treating a NULL xp_earned, from a streak-freeze day, as 0). Calculate avg_xp_per_day as the average xp_earned across all logged days for that user, also treating NULL as 0 — a freeze day should pull the average down, not be excluded from it. Calculate language_count as the number of distinct languages the user has activity for, and languages_list as those distinct language names joined into a single comma-separated string, sorted alphabetically. Return user_name, total_xp, avg_xp_per_day (rounded to 2 decimal places), language_count, and languages_list, sorted by total_xp in descending order.</div><div class="q-concepts">GROUP_CONCAT · COALESCE · COUNT(DISTINCT)</div></a>
         </td>
         <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#58cc02 13%,white);color:color-mix(in srgb,#58cc02 90%,black)">Duolingo</span></td>
-        <td class="td-diff"><span class="diff-mid">mid</span></td>
-        <td class="td-st"></td>
-      </tr>
-      <tr onclick="openQ('flipkart',1)">
-        <td class="td-num">8</td>
-        <td class="td-q">
-          <a class="q-link" href="/questions/flipkart-suppliers-average-product-unit-price-greater-categ.html" onclick="event.preventDefault();event.stopPropagation();openQ('flipkart',1);"><div class="q-text">Find suppliers whose average product unit price is greater than the average unit price of all suppliers in the same category. Return the supplier name, category, and average unit price. Sort the results by category and then by average unit price in descending order.</div><div class="q-concepts">JOIN · GROUP BY · AVG</div></a>
-        </td>
-        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#ff9800 13%,white);color:color-mix(in srgb,#ff9800 90%,black)">Flipkart</span></td>
-        <td class="td-diff"><span class="diff-mid">mid</span></td>
-        <td class="td-st"></td>
-      </tr>
-      <tr onclick="openQ('freshworks',1)">
-        <td class="td-num">9</td>
-        <td class="td-q">
-          <a class="q-link" href="/questions/freshworks-leads-valid-wellformed-email-address-one-actually.html" onclick="event.preventDefault();event.stopPropagation();openQ('freshworks',1);"><div class="q-text">For leads that have a valid, well-formed email address (one that actually contains '@'), extract the domain — everything after the '@' — using SUBSTR and INSTR. Exclude leads with no email at all, exclude leads whose email has no '@' at all (INSTR returns 0 for those, and SUBSTR would otherwise silently treat the malformed string as its own domain), and exclude personal email providers ('gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com'). Return domain and lead_count — the number of leads at that domain — grouped by domain, ordered alphabetically by domain.</div><div class="q-concepts">SUBSTR · INSTR · GROUP BY</div></a>
-        </td>
-        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#475569 13%,white);color:color-mix(in srgb,#475569 90%,black)">Freshworks</span></td>
-        <td class="td-diff"><span class="diff-hard">hard</span></td>
-        <td class="td-st"></td>
-      </tr>
-      <tr onclick="openQ('groww',1)">
-        <td class="td-num">10</td>
-        <td class="td-q">
-          <a class="q-link" href="/questions/groww-user-portfoliosnapshots-ignoring-any-row-where.html" onclick="event.preventDefault();event.stopPropagation();openQ('groww',1);"><div class="q-text">For each user in portfolio_snapshots, ignoring any row where portfolio_value is NULL, find their first_value (portfolio_value on their earliest snapshot_date) and last_value (portfolio_value on their most recent snapshot_date). Calculate growth_amount as last_value minus first_value, and growth_pct as that difference as a percentage of first_value, rounded to 2 decimal places. Return one row per user_name with first_value, last_value, growth_amount, and growth_pct, sorted by growth_pct in descending order.</div><div class="q-concepts">FIRST_VALUE · LAST_VALUE · Window Functions</div></a>
-        </td>
-        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#00d09c 13%,white);color:color-mix(in srgb,#00d09c 90%,black)">Groww</span></td>
         <td class="td-diff"><span class="diff-mid">mid</span></td>
         <td class="td-st"></td>
       </tr>
@@ -456,7 +456,7 @@ let UM = []; // loaded dynamically from /questions/index.json
 /* PAGE_QUESTIONS: the exact {uid,qid} pairs pre-rendered into THIS page's tbody, in order.
    Written by scripts/generate-question-pages.js — boot() only ever fetches and renders
    these, so pagination can't be silently undone once JS loads. */
-let PAGE_QUESTIONS = [{"uid":"airbnb","qid":1},{"uid":"amazon","qid":1},{"uid":"blinkit","qid":1},{"uid":"bookmyshow","qid":1},{"uid":"cars24","qid":1},{"uid":"cred","qid":1},{"uid":"duolingo","qid":1},{"uid":"flipkart","qid":1},{"uid":"freshworks","qid":1},{"uid":"groww","qid":1}];
+let PAGE_QUESTIONS = [{"uid":"airbnb","qid":1},{"uid":"amazon","qid":1},{"uid":"blinkit","qid":1},{"uid":"bookmyshow","qid":1},{"uid":"cars24","qid":1},{"uid":"cred","qid":1},{"uid":"delhivery","qid":1},{"uid":"delhivery","qid":2},{"uid":"delhivery","qid":3},{"uid":"duolingo","qid":1}];
 /* START_INDEX: 0-based rank of this page's first question among all questions.
    Written by scripts/generate-question-pages.js — keeps the "S.No" column in sync
    with the server-rendered numbering once renderTable() takes over after boot(). */

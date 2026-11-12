@@ -1,0 +1,488 @@
+{
+  "setup": "CREATE TABLE delhivery_shipments(awb TEXT,hub TEXT,dest_city TEXT,pincode TEXT,transit_days INTEGER);\nINSERT INTO delhivery_shipments VALUES\n ('DL1001','Bhiwandi','Mumbai','400001',2),\n ('DL1002','Bhiwandi','Pune','411001',3),\n ('DL1003','Bhiwandi','mumbai ','40001',NULL),\n ('DL1004','Gurugram','New Delhi','110001',1),\n ('DL1005','Gurugram','New  Delhi','1100O1',2),\n ('DL1006','Gurugram','Jaipur','302001',4),\n ('DL1007','Gurugram','new delhi','110002',2),\n ('DL1008','Bengaluru','Bengaluru','560001',1),\n ('DL1009','Bengaluru',' BENGALURU','560 01',2),\n ('DL1010','Bengaluru','Chennai','600001',2),\n ('DL1011','Bengaluru','bengaluru',NULL,1),\n ('DL1012','Kolkata','Kolkata','700001',3),\n ('DL1013','Kolkata','Bhubaneswar','751001',NULL),\n ('DL1014','Kolkata','Kolkata ','070001',4),\n ('DL1015','Guwahati','Shillong','793001',NULL),\n ('DL1016','Guwahati','Guwahati','781001',NULL);",
+  "questions": [
+    {
+      "id": 1,
+      "diff": "mid",
+      "cc": [
+        "GLOB",
+        "Character Classes",
+        "IS NULL",
+        "WHERE"
+      ],
+      "story": {
+        "en": "Delhivery's address-quality team wants a daily list of shipments whose PIN code can't be trusted, so the call centre can phone those customers before the parcel is sent to the wrong delivery centre. An Indian PIN code is exactly 6 digits and never starts with 0. The pincode column is TEXT because it's typed in by sellers, and the mistakes are real: a digit missing, a capital letter O typed in place of a zero, a space in the middle, a leading 0, and one order where the seller left the PIN code out entirely (pincode is NULL — 'never captured', which is the worst case of all, not a safe one).",
+        "ta": "Delhivery-oda address-quality team-kku, PIN code-a namba mudiyaadha shipments-oda daily list venum, appo thaan parcel thappaana delivery centre-kku pogradhukku munnadi call centre andha customers-a phone panna mudiyum. Oru Indian PIN code exact-a 6 digits, eppovum 0-la aarambikkaadhu. Sellers type pannuradhaala pincode column TEXT-a irukku, mistakes ellam real: oru digit missing, zero-kku pathila capital letter O type pannadhu, naduvula oru space, oru leading 0, matrum oru order-la seller PIN code-a completely vittuttaanga (pincode NULL — 'capture pannave illa', idhu thaan ellathulayum worst case, safe case illa).",
+        "hi": "Delhivery ki address-quality team ko un shipments ki daily list chahiye jinke PIN code par bharosa nahi kiya ja sakta, taaki parcel galat delivery centre jaane se pehle call centre un customers ko phone kar sake. Ek Indian PIN code theek 6 digits ka hota hai aur kabhi 0 se shuru nahi hota. pincode column TEXT hai kyunki sellers ise type karte hain, aur galtiyan asli hain: ek digit missing, zero ki jagah capital letter O, beech mein ek space, ek leading 0, aur ek order jismein seller ne PIN code poori tarah chhod diya (pincode NULL hai — 'kabhi capture hi nahi hua', jo sabse bura case hai, safe nahi).",
+        "te": "Delhivery address-quality team ki, PIN code ni nammalekapoye shipments daily list kavali, appude parcel tappu delivery centre ki vellakamunde call centre aa customers ki phone cheyagaladu. Oka Indian PIN code exact ga 6 digits, eppudu 0 tho start avvadu. Sellers type chestaru kabatti pincode column TEXT ga undi, mistakes anni real: oka digit missing, zero ki badulu capital letter O type cheyyadam, madhyalo oka space, oka leading 0, mariyu oka order lo seller PIN code ni pooriga vadilesaru (pincode NULL — 'asalu capture avvaledu', idi anni kante worst case, safe case kaadu)."
+      },
+      "question": {
+        "en": "Return awb, hub and pincode for every shipment whose PIN code is NOT a valid Indian PIN code — valid means it matches GLOB '[1-9][0-9][0-9][0-9][0-9][0-9]' (exactly 6 digits, first digit 1-9). A shipment with no PIN code at all (pincode IS NULL) must also be included. Order by awb.",
+        "ta": "PIN code valid Indian PIN code-a illaadha ovvoru shipment-kkum awb, hub matrum pincode return pannunga — valid na GLOB '[1-9][0-9][0-9][0-9][0-9][0-9]'-oda match aaganum (exact-a 6 digits, first digit 1-9). PIN code-e illaadha shipment-um (pincode IS NULL) include aaganum. awb vaari order pannunga.",
+        "hi": "Har us shipment ke liye awb, hub aur pincode return karo jiska PIN code valid Indian PIN code NAHI hai — valid matlab GLOB '[1-9][0-9][0-9][0-9][0-9][0-9]' se match kare (theek 6 digits, pehla digit 1-9). Jis shipment ka koi PIN code hi nahi hai (pincode IS NULL), woh bhi include hona chahiye. awb ke hisaab se sort karo.",
+        "te": "PIN code valid Indian PIN code KAANI prathi shipment ki awb, hub mariyu pincode return cheyandi — valid ante GLOB '[1-9][0-9][0-9][0-9][0-9][0-9]' tho match avvali (exact ga 6 digits, first digit 1-9). PIN code e leni shipment (pincode IS NULL) kuda include avvali. awb prakaram sort cheyandi."
+      },
+      "schemas": [
+        {
+          "name": "delhivery_shipments",
+          "cols": [
+            {
+              "n": "awb",
+              "t": "TEXT",
+              "e": "DL1001"
+            },
+            {
+              "n": "hub",
+              "t": "TEXT",
+              "e": "Bhiwandi"
+            },
+            {
+              "n": "dest_city",
+              "t": "TEXT",
+              "e": "Mumbai"
+            },
+            {
+              "n": "pincode",
+              "t": "TEXT",
+              "e": "400001"
+            },
+            {
+              "n": "transit_days",
+              "t": "INTEGER",
+              "e": "2"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "title": {
+            "en": "Test every PIN code against LENGTH, LIKE and GLOB",
+            "ta": "Ovvoru PIN code-a-yum LENGTH, LIKE matrum GLOB-oda test pannunga",
+            "hi": "Har PIN code ko LENGTH, LIKE aur GLOB se test karo",
+            "te": "Prathi PIN code ni LENGTH, LIKE mariyu GLOB tho test cheyandi"
+          },
+          "sql": "SELECT awb, pincode,\n       LENGTH(pincode) AS len,\n       pincode LIKE '______' AS like_6_chars,\n       pincode GLOB '[1-9][0-9][0-9][0-9][0-9][0-9]' AS glob_valid\nFROM delhivery_shipments\nORDER BY awb;",
+          "explain": {
+            "en": [
+              "A LENGTH(pincode) <> 6 check would only catch DL1003 ('40001', 5 characters); '1100O1', '560 01' and '070001' are all exactly 6 characters long, so length alone says nothing about whether they are digits.",
+              "LIKE '______' (six underscores) matches any 6 characters, so it also returns 1 for those same three bad codes — LIKE has only % and _, with no way to say 'a digit here', and in SQLite it's also case-insensitive for ASCII letters.",
+              "GLOB uses character classes: [0-9] means one digit and [1-9] one digit that isn't 0, so glob_valid is 0 for the letter O, the space, the short code and the leading-0 '070001' — every kind of bad code caught by a single pattern.",
+              "DL1011's pincode is NULL, and all three tests return NULL for it — not 0 and not 1 — because comparing NULL with anything gives 'unknown'; keep that row in mind for the next step."
+            ],
+            "ta": [
+              "LENGTH(pincode) <> 6 check DL1003-a ('40001', 5 characters) mattum thaan pidikkum; '1100O1', '560 01' matrum '070001' ellam exact-a 6 characters, so length mattum avanga digits-aa illaiyaa nu edhuvum sollaadhu.",
+              "LIKE '______' (aaru underscores) endha 6 characters-oda-yum match aagum, so adhe moonu bad codes-kkum 1 return pannum — LIKE-la % matrum _ mattum thaan irukku, 'inga oru digit' nu solla vazhi illa, SQLite-la ASCII letters-kku case-insensitive-um kooda.",
+              "GLOB character classes use pannum: [0-9] na oru digit, [1-9] na 0 illaadha oru digit, so letter O, space, short code, leading-0 '070001' ellathukkum glob_valid 0 — ore pattern-la ellaa checks-um.",
+              "DL1011-oda pincode NULL, moonu tests-um adhukku NULL return pannum — 0-um illa 1-um illa — ennaa NULL-a edhoda compare pannaalum 'unknown' thaan; next step-kku andha row-a nyaabagam vachukkonga."
+            ],
+            "hi": [
+              "LENGTH(pincode) <> 6 check sirf DL1003 ('40001', 5 characters) pakdega; '1100O1', '560 01' aur '070001' sab theek 6 characters ke hain, isliye sirf length se pata nahi chalta ki woh digits hain ya nahi.",
+              "LIKE '______' (chhe underscores) kisi bhi 6 characters se match karta hai, isliye unhi teen kharab codes ke liye bhi 1 deta hai — LIKE mein sirf % aur _ hain, 'yahan ek digit' kehne ka koi tareeka nahi, aur SQLite mein ASCII letters ke liye case-insensitive bhi hai.",
+              "GLOB character classes use karta hai: [0-9] matlab ek digit aur [1-9] matlab aisa digit jo 0 nahi, isliye letter O, space, chhota code aur leading-0 wala '070001' sab ke liye glob_valid 0 hai — ek hi pattern mein saare checks.",
+              "DL1011 ka pincode NULL hai, aur teeno tests uske liye NULL dete hain — na 0 na 1 — kyunki NULL ko kisi se bhi compare karne par 'unknown' milta hai; agle step ke liye is row ko yaad rakho."
+            ],
+            "te": [
+              "LENGTH(pincode) <> 6 check DL1003 ni ('40001', 5 characters) matrame pattukuntundi; '1100O1', '560 01' mariyu '070001' anni exact ga 6 characters, kabatti length okkate avi digits aa kaada ani emi cheppadu.",
+              "LIKE '______' (aaru underscores) e 6 characters tho aina match avutundi, kabatti ave mudu bad codes ki kuda 1 return chestundi — LIKE lo % mariyu _ matrame unnayi, 'ikkada oka digit' ani cheppe daari ledu, SQLite lo ASCII letters ki case-insensitive kuda.",
+              "GLOB character classes use chestundi: [0-9] ante oka digit, [1-9] ante 0 kaani oka digit, kabatti letter O, space, short code mariyu leading-0 '070001' anniti ki glob_valid 0 — oke pattern lo anni checks.",
+              "DL1011 pincode NULL, mudu tests daaniki NULL return chestayi — 0 kaadu 1 kaadu — endukante NULL ni deni tho compare chesina 'unknown' e; next step kosam aa row ni gurtupettukondi."
+            ]
+          }
+        },
+        {
+          "title": {
+            "en": "The trap: NOT GLOB silently skips the NULL PIN code",
+            "ta": "Trap: NOT GLOB NULL PIN code-a amaidhi-a skip pannudhu",
+            "hi": "Trap: NOT GLOB NULL PIN code ko chup-chaap skip kar deta hai",
+            "te": "Trap: NOT GLOB NULL PIN code ni silent ga skip chestundi"
+          },
+          "sql": "SELECT awb, hub, pincode\nFROM delhivery_shipments\nWHERE pincode NOT GLOB '[1-9][0-9][0-9][0-9][0-9][0-9]'\nORDER BY awb;",
+          "explain": {
+            "en": [
+              "Four rows come back — DL1003, DL1005, DL1009 and DL1014 — and the pattern is doing its job perfectly on every one of them; the bug is the row that isn't here.",
+              "For DL1011, pincode GLOB '...' is NULL, and NOT NULL is still NULL; WHERE keeps only rows where the condition is TRUE, so the shipment with no PIN code at all quietly drops out.",
+              "That's the most dangerous shipment in the table — a parcel with no PIN code can't be routed to any delivery centre — and it's the only one the call centre would never hear about.",
+              "The same thing happens with NOT LIKE, <> and NOT IN: any 'is this value bad?' test written as a negation treats NULL as neither good nor bad, and WHERE throws 'neither' away."
+            ],
+            "ta": [
+              "Naalu rows varudhu — DL1003, DL1005, DL1009 matrum DL1014 — pattern ovvonnulayum perfect-a velai seiyudhu; bug inga illaadha row thaan.",
+              "DL1011-kku pincode GLOB '...' NULL, NOT NULL-um innum NULL thaan; WHERE condition TRUE-a irukkura rows-a mattum vachukkum, so PIN code-e illaadha shipment amaidhi-a drop aagudhu.",
+              "Table-la irukkura romba dangerous shipment adhu thaan — PIN code illaadha parcel-a endha delivery centre-kkum route panna mudiyaadhu — aana call centre-kku adhai pathi mattum theriyave theriyaadhu.",
+              "NOT LIKE, <> matrum NOT IN-la-yum idhe nadakkum: negation-a ezhudhura endha 'indha value bad-aa?' test-um NULL-a good-um illa bad-um illa nu treat pannum, WHERE andha 'rendum illa'-va thookki pottudum."
+            ],
+            "hi": [
+              "Chaar rows aati hain — DL1003, DL1005, DL1009 aur DL1014 — aur pattern har ek par perfect kaam kar raha hai; bug woh row hai jo yahan nahi hai.",
+              "DL1011 ke liye pincode GLOB '...' NULL hai, aur NOT NULL bhi NULL hi rehta hai; WHERE sirf woh rows rakhta hai jahan condition TRUE ho, isliye bina PIN code wala shipment chup-chaap gayab ho jaata hai.",
+              "Table ka sabse khatarnaak shipment wahi hai — bina PIN code ka parcel kisi bhi delivery centre ko route nahi ho sakta — aur wahi ek hai jiske baare mein call centre ko kabhi pata nahi chalega.",
+              "NOT LIKE, <> aur NOT IN ke saath bhi yahi hota hai: negation mein likha koi bhi 'kya yeh value kharab hai?' test NULL ko na achha na bura maanta hai, aur WHERE us 'dono nahi' ko phenk deta hai."
+            ],
+            "te": [
+              "Naalugu rows vastayi — DL1003, DL1005, DL1009 mariyu DL1014 — pattern prathi daanilo perfect ga pani chestondi; bug ikkada leni row e.",
+              "DL1011 ki pincode GLOB '...' NULL, NOT NULL kuda inka NULL e; WHERE condition TRUE ayina rows ni matrame unchutundi, kabatti PIN code e leni shipment silent ga drop avutundi.",
+              "Table lo chaala dangerous shipment ade — PIN code leni parcel ni e delivery centre ki route cheyyalemu — kani call centre ki daani gurinche teliyadu.",
+              "NOT LIKE, <> mariyu NOT IN tho kuda ide jarugutundi: negation ga raase e 'ee value bad aa?' test aina NULL ni good kaadu bad kaadu ani treat chestundi, WHERE aa 'rendu kaadu' ni padesthundi."
+            ]
+          }
+        },
+        {
+          "title": {
+            "en": "Fix it: check for NULL explicitly, then apply the pattern",
+            "ta": "Fix pannunga: NULL-a explicit-a check panni, apparam pattern apply pannunga",
+            "hi": "Fix karo: NULL ko explicitly check karo, phir pattern lagao",
+            "te": "Fix cheyandi: NULL ni explicit ga check chesi, tarvata pattern apply cheyandi"
+          },
+          "sql": "SELECT awb, hub, pincode\nFROM delhivery_shipments\nWHERE pincode IS NULL\n   OR pincode NOT GLOB '[1-9][0-9][0-9][0-9][0-9][0-9]'\nORDER BY awb;",
+          "explain": {
+            "en": [
+              "pincode IS NULL is always TRUE or FALSE, never unknown, so for DL1011 the OR becomes TRUE OR NULL, which is TRUE, and the row is kept.",
+              "Five shipments come back: DL1003 (5 digits), DL1005 (letter O), DL1009 (space), DL1011 (no PIN code) and DL1014 (starts with 0) — two each from the Bengaluru hub, and one each from Bhiwandi, Gurugram and Kolkata.",
+              "GLOB is case-sensitive and anchored — the whole string must match the pattern, so '5600011' (7 digits) or ' 560001' (leading space) would also fail it — which is exactly what you want from a strict format check.",
+              "GLOB uses * and ? as wildcards instead of LIKE's % and _, and adds [...] classes such as [0-9] or [^0-9] for 'not a digit'; it's SQLite-specific, so on PostgreSQL the same check would be written with a regular expression (pincode ~ '^[1-9][0-9]{5}$')."
+            ],
+            "ta": [
+              "pincode IS NULL eppovum TRUE alladhu FALSE thaan, eppovum unknown illa, so DL1011-kku OR TRUE OR NULL aagudhu, adhu TRUE, row ulla irukkum.",
+              "Anju shipments varudhu: DL1003 (5 digits), DL1005 (letter O), DL1009 (space), DL1011 (PIN code illa) matrum DL1014 (0-la aarambikkudhu) — Bengaluru hub-la irundhu rendu, Bhiwandi, Gurugram, Kolkata-la irundhu ovvonnu.",
+              "GLOB case-sensitive matrum anchored — full string pattern-oda match aaganum, so '5600011' (7 digits) alladhu ' 560001' (leading space) kooda fail aagum — strict format check-kku venumnadhu exact-a idhu thaan.",
+              "GLOB LIKE-oda % matrum _-kku pathila * matrum ?-a wildcards-a use pannum, [0-9] alladhu 'digit illa'-kku [^0-9] madhiri [...] classes-um serkkum; idhu SQLite-specific, so PostgreSQL-la adhe check-a regular expression-oda ezhudhuvom (pincode ~ '^[1-9][0-9]{5}$')."
+            ],
+            "hi": [
+              "pincode IS NULL hamesha TRUE ya FALSE hota hai, kabhi unknown nahi, isliye DL1011 ke liye OR ban jaata hai TRUE OR NULL, jo TRUE hai, aur row rakh li jaati hai.",
+              "Paanch shipments aate hain: DL1003 (5 digits), DL1005 (letter O), DL1009 (space), DL1011 (koi PIN code nahi) aur DL1014 (0 se shuru) — do Bengaluru hub se, aur ek-ek Bhiwandi, Gurugram aur Kolkata se.",
+              "GLOB case-sensitive aur anchored hai — poori string ko pattern se match karna hota hai, isliye '5600011' (7 digits) ya ' 560001' (leading space) bhi fail honge — strict format check se theek yahi chahiye.",
+              "GLOB LIKE ke % aur _ ki jagah * aur ? wildcards use karta hai, aur [0-9] ya 'digit nahi' ke liye [^0-9] jaise [...] classes jodta hai; yeh SQLite-specific hai, isliye PostgreSQL par yahi check regular expression se likha jaata (pincode ~ '^[1-9][0-9]{5}$')."
+            ],
+            "te": [
+              "pincode IS NULL eppudu TRUE leda FALSE e, eppudu unknown kaadu, kabatti DL1011 ki OR TRUE OR NULL avutundi, adi TRUE, row unchabadutundi.",
+              "Aidu shipments vastayi: DL1003 (5 digits), DL1005 (letter O), DL1009 (space), DL1011 (PIN code ledu) mariyu DL1014 (0 tho start) — Bengaluru hub nundi rendu, Bhiwandi, Gurugram, Kolkata nundi okkokati.",
+              "GLOB case-sensitive mariyu anchored — full string pattern tho match avvali, kabatti '5600011' (7 digits) leda ' 560001' (leading space) kuda fail avutayi — strict format check ki kavalsindi exact ga ide.",
+              "GLOB LIKE % mariyu _ ki badulu * mariyu ? ni wildcards ga use chestundi, [0-9] leda 'digit kaadu' ki [^0-9] lanti [...] classes ni kalupthundi; idi SQLite-specific, kabatti PostgreSQL lo ade check ni regular expression tho raastaru (pincode ~ '^[1-9][0-9]{5}$')."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "diff": "mid",
+      "cc": [
+        "NULLS LAST",
+        "ORDER BY",
+        "AVG",
+        "GROUP BY"
+      ],
+      "story": {
+        "en": "Delhivery's ops dashboard ranks sorting hubs from fastest to slowest by average transit days, and the top of that list is what regional managers read first. transit_days is filled in only when a parcel is delivered; for parcels still on the road it is NULL — 'not delivered yet', not 0 days. The new Guwahati hub went live this week and hasn't completed a single delivery, so its average is NULL. After launch, the dashboard showed Guwahati as the number-one fastest hub in the country.",
+        "ta": "Delhivery-oda ops dashboard sorting hubs-a average transit days vaari fastest-la irundhu slowest varaikkum rank pannudhu, regional managers first padikkiradhu andha list-oda top thaan. Parcel deliver aana bodhu mattum thaan transit_days fill aagum; innum road-la irukkura parcels-kku adhu NULL — 'innum deliver aagala', 0 days illa. Pudhu Guwahati hub indha vaaram live aachu, oru delivery kooda mudikkala, so adhoda average NULL. Launch-kku apparam, dashboard Guwahati-a country-oda number-one fastest hub-a kaattuchu.",
+        "hi": "Delhivery ka ops dashboard sorting hubs ko average transit days ke hisaab se fastest se slowest tak rank karta hai, aur regional managers us list ka top hi sabse pehle padhte hain. transit_days sirf tab bhara jaata hai jab parcel deliver ho jaaye; jo parcels abhi raaste mein hain unke liye yeh NULL hai — 'abhi deliver nahi hua', 0 din nahi. Naya Guwahati hub is hafte live hua aur abhi tak ek bhi delivery poori nahi ki, isliye uska average NULL hai. Launch ke baad dashboard ne Guwahati ko desh ka number-one fastest hub dikha diya.",
+        "te": "Delhivery ops dashboard sorting hubs ni average transit days prakaram fastest nundi slowest varaku rank chestundi, regional managers mundu chadivedi aa list top e. Parcel deliver ayinappude transit_days fill avutundi; inka road meeda unna parcels ki adi NULL — 'inka deliver avvaledu', 0 days kaadu. Kotha Guwahati hub ee vaaram live ayyindi, okka delivery kuda complete cheyyaledu, kabatti daani average NULL. Launch tarvata, dashboard Guwahati ni desham lo number-one fastest hub ga chupinchindi."
+      },
+      "question": {
+        "en": "For each hub, return hub, shipments (all shipments), delivered (shipments with a non-NULL transit_days) and avg_transit_days (average transit_days, rounded to 2 decimals). Order fastest first by avg_transit_days ascending, but hubs with no deliveries yet (NULL average) must appear at the bottom — use NULLS LAST — and break ties by hub.",
+        "ta": "Ovvoru hub-kkum hub, shipments (ella shipments), delivered (non-NULL transit_days irukkura shipments) matrum avg_transit_days (average transit_days, 2 decimals-kku round panni) return pannunga. avg_transit_days ascending-a fastest first order pannunga, aana innum delivery illaadha hubs (NULL average) bottom-la varanum — NULLS LAST use pannunga — ties-a hub vaari break pannunga.",
+        "hi": "Har hub ke liye hub, shipments (saare shipments), delivered (non-NULL transit_days wale shipments) aur avg_transit_days (average transit_days, 2 decimals tak round) return karo. avg_transit_days ascending se fastest pehle sort karo, lekin jin hubs ki abhi koi delivery nahi hui (NULL average) woh sabse neeche aane chahiye — NULLS LAST use karo — aur ties ko hub se todo.",
+        "te": "Prathi hub ki hub, shipments (anni shipments), delivered (non-NULL transit_days unna shipments) mariyu avg_transit_days (average transit_days, 2 decimals ki round chesi) return cheyandi. avg_transit_days ascending ga fastest first sort cheyandi, kani inka delivery leni hubs (NULL average) bottom lo raavali — NULLS LAST use cheyandi — ties ni hub tho break cheyandi."
+      },
+      "schemas": [
+        {
+          "name": "delhivery_shipments",
+          "cols": [
+            {
+              "n": "awb",
+              "t": "TEXT",
+              "e": "DL1001"
+            },
+            {
+              "n": "hub",
+              "t": "TEXT",
+              "e": "Bhiwandi"
+            },
+            {
+              "n": "dest_city",
+              "t": "TEXT",
+              "e": "Mumbai"
+            },
+            {
+              "n": "pincode",
+              "t": "TEXT",
+              "e": "400001"
+            },
+            {
+              "n": "transit_days",
+              "t": "INTEGER",
+              "e": "2"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "title": {
+            "en": "See each hub's shipments and their transit days",
+            "ta": "Ovvoru hub-oda shipments-a-yum avanga transit days-a-yum paakkunga",
+            "hi": "Har hub ke shipments aur unke transit days dekho",
+            "te": "Prathi hub shipments ni mariyu vaati transit days ni chudandi"
+          },
+          "sql": "SELECT hub, awb, transit_days\nFROM delhivery_shipments\nORDER BY hub, awb;",
+          "explain": {
+            "en": [
+              "16 shipments across 5 hubs: Bengaluru 4, Bhiwandi 3, Guwahati 2, Gurugram 4 and Kolkata 3 — these are the shipments counts the final result should show.",
+              "Four rows have transit_days = NULL (DL1003, DL1013, DL1015 and DL1016): those parcels are still in transit, so there is no transit time to report yet.",
+              "Both Guwahati shipments are NULL, so Guwahati has zero completed deliveries; its average isn't 'very fast', it's genuinely unknown.",
+              "Bhiwandi and Kolkata each have one in-transit parcel too, so their averages will be built from 2 delivered parcels rather than 3 — AVG quietly ignores the NULL rows."
+            ],
+            "ta": [
+              "5 hubs-la 16 shipments: Bengaluru 4, Bhiwandi 3, Guwahati 2, Gurugram 4 matrum Kolkata 3 — final result kaatta vendiya shipments counts idhu thaan.",
+              "Naalu rows-la transit_days = NULL (DL1003, DL1013, DL1015 matrum DL1016): andha parcels innum transit-la irukku, so report panna innum transit time illa.",
+              "Rendu Guwahati shipments-um NULL, so Guwahati-kku zero completed deliveries; adhoda average 'romba fast' illa, genuine-a unknown.",
+              "Bhiwandi matrum Kolkata-kku-um ovvoru in-transit parcel irukku, so avanga averages 3 illama 2 delivered parcels-la irundhu varum — AVG NULL rows-a amaidhi-a ignore pannum."
+            ],
+            "hi": [
+              "5 hubs mein 16 shipments: Bengaluru 4, Bhiwandi 3, Guwahati 2, Gurugram 4 aur Kolkata 3 — final result mein yahi shipments counts dikhne chahiye.",
+              "Chaar rows mein transit_days = NULL hai (DL1003, DL1013, DL1015 aur DL1016): woh parcels abhi transit mein hain, isliye report karne ko abhi koi transit time nahi hai.",
+              "Guwahati ke dono shipments NULL hain, isliye Guwahati ki zero completed deliveries hain; uska average 'bahut fast' nahi, sach mein unknown hai.",
+              "Bhiwandi aur Kolkata ka bhi ek-ek parcel transit mein hai, isliye unke averages 3 ki jagah 2 delivered parcels se banenge — AVG NULL rows ko chup-chaap ignore karta hai."
+            ],
+            "te": [
+              "5 hubs lo 16 shipments: Bengaluru 4, Bhiwandi 3, Guwahati 2, Gurugram 4 mariyu Kolkata 3 — final result chupinchalsina shipments counts ive.",
+              "Naalugu rows lo transit_days = NULL (DL1003, DL1013, DL1015 mariyu DL1016): aa parcels inka transit lo unnayi, kabatti report cheyyadaniki inka transit time ledu.",
+              "Rendu Guwahati shipments NULL, kabatti Guwahati ki zero completed deliveries; daani average 'chaala fast' kaadu, genuine ga unknown.",
+              "Bhiwandi mariyu Kolkata ki kuda okkokka in-transit parcel undi, kabatti vaati averages 3 kaakunda 2 delivered parcels nundi vastayi — AVG NULL rows ni silent ga ignore chestundi."
+            ]
+          }
+        },
+        {
+          "title": {
+            "en": "The trap: plain ORDER BY puts the NULL average on top",
+            "ta": "Trap: plain ORDER BY NULL average-a top-la podudhu",
+            "hi": "Trap: plain ORDER BY NULL average ko top par rakh deta hai",
+            "te": "Trap: plain ORDER BY NULL average ni top lo pedutundi"
+          },
+          "sql": "SELECT hub,\n       COUNT(*) AS shipments,\n       COUNT(transit_days) AS delivered,\n       ROUND(AVG(transit_days), 2) AS avg_transit_days\nFROM delhivery_shipments\nGROUP BY hub\nORDER BY avg_transit_days;",
+          "explain": {
+            "en": [
+              "Guwahati is row 1, ahead of Bengaluru at 1.5 days — a hub with zero deliveries is presented as the fastest in the network.",
+              "SQLite treats NULL as smaller than every other value when sorting, so in ascending order NULLs come first; MySQL does the same, while PostgreSQL and Oracle do the opposite and put NULLs last in ascending order.",
+              "That means the same ORDER BY can give a different 'fastest hub' depending on which database runs the report, so relying on the default is fragile even when it happens to look right.",
+              "Add LIMIT 3 for a 'top 3 fastest hubs' widget and the damage gets worse: Guwahati, Bengaluru and Gurugram are shown, and Bhiwandi, the real number three at 2.5 days, is pushed off the list."
+            ],
+            "ta": [
+              "Guwahati row 1, 1.5 days-oda Bengaluru-kku munnaadi — zero deliveries irukkura oru hub network-oda fastest-a kaattappadudhu.",
+              "Sort pannum bodhu SQLite NULL-a matha ella value-a vida chinnadhaa treat pannum, so ascending order-la NULLs first varum; MySQL-um idhe pannum, PostgreSQL matrum Oracle opposite-a pannum, ascending-la NULLs-a last-la podum.",
+              "Appo endha database report-a run pannudhu-ngradha poruthu adhe ORDER BY vera 'fastest hub' tharalaam, so sari-a theriyura bodhu kooda default-a nambaradhu fragile.",
+              "'Top 3 fastest hubs' widget-kku LIMIT 3 serthaa damage innum mosamaagum: Guwahati, Bengaluru, Gurugram kaattappadum, 2.5 days-oda real number three Bhiwandi list-la irundhu thallappadum."
+            ],
+            "hi": [
+              "Guwahati row 1 par hai, 1.5 din wale Bengaluru se aage — zero deliveries wala hub network ka sabse fast dikhaya ja raha hai.",
+              "Sort karte waqt SQLite NULL ko har doosri value se chhota maanta hai, isliye ascending order mein NULLs pehle aate hain; MySQL bhi yahi karta hai, jabki PostgreSQL aur Oracle ulta karte hain aur ascending mein NULLs ko aakhir mein rakhte hain.",
+              "Matlab ek hi ORDER BY alag database par alag 'fastest hub' de sakta hai, isliye default par bharosa karna fragile hai, tab bhi jab woh sahi dikh raha ho.",
+              "'Top 3 fastest hubs' widget ke liye LIMIT 3 jodo to nuksaan aur bada ho jaata hai: Guwahati, Bengaluru aur Gurugram dikhte hain, aur 2.5 din wala asli number three Bhiwandi list se bahar ho jaata hai."
+            ],
+            "te": [
+              "Guwahati row 1, 1.5 days tho unna Bengaluru kante mundu — zero deliveries unna oka hub network lo fastest ga chupinchabadutondi.",
+              "Sort chesetappudu SQLite NULL ni migata prathi value kante chinnadi ga treat chestundi, kabatti ascending order lo NULLs first vastayi; MySQL kuda ide chestundi, PostgreSQL mariyu Oracle opposite chestayi, ascending lo NULLs ni last lo pedatayi.",
+              "Ante e database report ni run chestundo daani batti ade ORDER BY vere 'fastest hub' ivvochu, kabatti sariga kanipinchinappudu kuda default meeda aadharapadadam fragile.",
+              "'Top 3 fastest hubs' widget kosam LIMIT 3 kaliste damage inka peruguthundi: Guwahati, Bengaluru mariyu Gurugram kanipistayi, 2.5 days tho real number three Bhiwandi list nundi bayataki nettabadutundi."
+            ]
+          }
+        },
+        {
+          "title": {
+            "en": "Fix it: ORDER BY ... ASC NULLS LAST",
+            "ta": "Fix pannunga: ORDER BY ... ASC NULLS LAST",
+            "hi": "Fix karo: ORDER BY ... ASC NULLS LAST",
+            "te": "Fix cheyandi: ORDER BY ... ASC NULLS LAST"
+          },
+          "sql": "SELECT hub,\n       COUNT(*) AS shipments,\n       COUNT(transit_days) AS delivered,\n       ROUND(AVG(transit_days), 2) AS avg_transit_days\nFROM delhivery_shipments\nGROUP BY hub\nORDER BY avg_transit_days ASC NULLS LAST, hub;",
+          "explain": {
+            "en": [
+              "Result: Bengaluru 1.5, Gurugram 2.25, Bhiwandi 2.5, Kolkata 3.5, then Guwahati with delivered = 0 and avg_transit_days = NULL at the bottom, where 'no data yet' belongs.",
+              "NULLS LAST (and NULLS FIRST) overrides the database's default NULL placement for that one sort key; SQLite has supported it since 3.30, and it makes the query behave the same on SQLite, MySQL 8 and PostgreSQL.",
+              "Guwahati stays in the result instead of being filtered out, which matters for a dashboard — managers should still see that the hub exists and has 2 parcels in flight, just not ranked above hubs that actually delivered.",
+              "Bhiwandi's 2.5 and Kolkata's 3.5 each come from only 2 delivered parcels out of 3, which is why the delivered column sits next to the average — a reader can tell how many real data points support each number."
+            ],
+            "ta": [
+              "Result: Bengaluru 1.5, Gurugram 2.25, Bhiwandi 2.5, Kolkata 3.5, apparam delivered = 0 matrum avg_transit_days = NULL-oda Guwahati bottom-la, 'innum data illa' irukka vendiya idam adhu thaan.",
+              "NULLS LAST (matrum NULLS FIRST) andha oru sort key-kku database-oda default NULL placement-a override pannum; SQLite 3.30-la irundhu support pannudhu, idhu query-a SQLite, MySQL 8 matrum PostgreSQL-la same-a behave panna vaikkum.",
+              "Guwahati filter aagaama result-la irukku, dashboard-kku adhu mukkiyam — managers andha hub irukku, 2 parcels flight-la irukku nu innum paakkanum, actual-a deliver panna hubs-kku mela rank aagaama.",
+              "Bhiwandi-oda 2.5-um Kolkata-oda 3.5-um 3-la 2 delivered parcels-la irundhu mattum thaan varudhu, adhanaala thaan delivered column average pakkathula irukku — ovvoru number-kkum evlo real data points support irukku nu padikkiravangaluku theriyum."
+            ],
+            "hi": [
+              "Result: Bengaluru 1.5, Gurugram 2.25, Bhiwandi 2.5, Kolkata 3.5, phir sabse neeche delivered = 0 aur avg_transit_days = NULL ke saath Guwahati, jahan 'abhi data nahi' ki jagah hai.",
+              "NULLS LAST (aur NULLS FIRST) us ek sort key ke liye database ke default NULL placement ko override karta hai; SQLite 3.30 se ise support karta hai, aur isse query SQLite, MySQL 8 aur PostgreSQL par ek jaisi chalti hai.",
+              "Guwahati filter hone ke bajaye result mein rehta hai, jo dashboard ke liye zaroori hai — managers ko dikhna chahiye ki hub maujood hai aur uske 2 parcels raaste mein hain, bas un hubs se upar rank nahi hona chahiye jinhone asal mein deliver kiya.",
+              "Bhiwandi ka 2.5 aur Kolkata ka 3.5 dono 3 mein se sirf 2 delivered parcels se aate hain, isiliye delivered column average ke bagal mein hai — padhne wala samajh sakta hai ki har number ke peeche kitne asli data points hain."
+            ],
+            "te": [
+              "Result: Bengaluru 1.5, Gurugram 2.25, Bhiwandi 2.5, Kolkata 3.5, tarvata delivered = 0 mariyu avg_transit_days = NULL tho Guwahati bottom lo, 'inka data ledu' undalsina chotu ade.",
+              "NULLS LAST (mariyu NULLS FIRST) aa oka sort key ki database default NULL placement ni override chestundi; SQLite 3.30 nundi support chestundi, idi query ni SQLite, MySQL 8 mariyu PostgreSQL lo same ga behave chesela chestundi.",
+              "Guwahati filter avvakunda result lo untundi, dashboard ki adi mukhyam — managers aa hub undani, 2 parcels flight lo unnayani inka chudali, actual ga deliver chesina hubs kante paina rank avvakunda.",
+              "Bhiwandi 2.5 mariyu Kolkata 3.5 rendu 3 lo 2 delivered parcels nundi matrame vastayi, andukane delivered column average pakkane undi — prathi number venaka enni real data points unnayo chadive vaallaki telustundi."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "diff": "easy",
+      "cc": [
+        "TRIM",
+        "UPPER",
+        "REPLACE",
+        "GROUP BY"
+      ],
+      "story": {
+        "en": "Delhivery's planning team counts shipments per destination city to decide where to open new delivery centres. dest_city is free text from thousands of sellers, so the same city arrives in many spellings: 'Bengaluru', ' BENGALURU', 'bengaluru', 'Kolkata' and 'Kolkata ' with a trailing space, and even 'New  Delhi' with two spaces in the middle. A straight GROUP BY dest_city treats every variation as a different city, so no city looks big enough to justify a new centre. The report also needs a delivered count, where transit_days IS NULL means the parcel hasn't been delivered yet.",
+        "ta": "Delhivery-oda planning team pudhu delivery centres engey open pannanum nu decide panna ovvoru destination city-kkum shipments count pannudhu. dest_city aayiram sellers-la irundhu varra free text, so same city neraya spellings-la varudhu: 'Bengaluru', ' BENGALURU', 'bengaluru', 'Kolkata' matrum trailing space-oda 'Kolkata ', naduvula rendu spaces-oda 'New  Delhi' kooda. Straight GROUP BY dest_city ovvoru variation-a-yum vera city-a treat pannudhu, so endha city-um pudhu centre-kku podhumaana alavu periyadhaa theriyala. Report-kku delivered count-um venum, inga transit_days IS NULL na parcel innum deliver aagala.",
+        "hi": "Delhivery ki planning team har destination city ke shipments ginti hai taaki tay kar sake ki naye delivery centres kahan kholne hain. dest_city hazaaron sellers ka free text hai, isliye ek hi city kai spellings mein aati hai: 'Bengaluru', ' BENGALURU', 'bengaluru', 'Kolkata' aur trailing space wala 'Kolkata ', aur beech mein do spaces wala 'New  Delhi' bhi. Seedha GROUP BY dest_city har variation ko alag city maanta hai, isliye koi bhi city naye centre ke laayak badi nahi dikhti. Report ko delivered count bhi chahiye, jahan transit_days IS NULL ka matlab hai parcel abhi deliver nahi hua.",
+        "te": "Delhivery planning team kotha delivery centres ekkada open cheyyalo decide cheyyadaniki prathi destination city ki shipments count chestundi. dest_city vela sellers nundi vache free text, kabatti oke city chaala spellings lo vastundi: 'Bengaluru', ' BENGALURU', 'bengaluru', 'Kolkata' mariyu trailing space tho 'Kolkata ', madhyalo rendu spaces tho 'New  Delhi' kuda. Straight GROUP BY dest_city prathi variation ni vere city ga treat chestundi, kabatti e city kuda kotha centre ki saripada peddadi ga kanipinchadu. Report ki delivered count kuda kavali, ikkada transit_days IS NULL ante parcel inka deliver avvaledu."
+      },
+      "question": {
+        "en": "Normalize dest_city with UPPER(TRIM(REPLACE(dest_city, '  ', ' '))) — collapse the double space, strip leading/trailing spaces, and make it upper case — and call it city. For each city return city, shipments (all shipments) and delivered (shipments whose transit_days is not NULL). Order by shipments descending, then city.",
+        "ta": "dest_city-a UPPER(TRIM(REPLACE(dest_city, '  ', ' ')))-aala normalize pannunga — double space-a single-a aakki, leading/trailing spaces-a strip panni, upper case-a maathi — adha city nu koopidunga. Ovvoru city-kkum city, shipments (ella shipments) matrum delivered (transit_days NULL illaadha shipments) return pannunga. shipments descending, apparam city vaari order pannunga.",
+        "hi": "dest_city ko UPPER(TRIM(REPLACE(dest_city, '  ', ' '))) se normalize karo — double space ko single karo, leading/trailing spaces hatao, aur upper case karo — aur use city naam do. Har city ke liye city, shipments (saare shipments) aur delivered (jin shipments ka transit_days NULL nahi hai) return karo. shipments descending, phir city ke hisaab se sort karo.",
+        "te": "dest_city ni UPPER(TRIM(REPLACE(dest_city, '  ', ' '))) tho normalize cheyandi — double space ni single cheyandi, leading/trailing spaces ni teeseyandi, upper case ki maarchandi — daaniki city ani peru pettandi. Prathi city ki city, shipments (anni shipments) mariyu delivered (transit_days NULL kaani shipments) return cheyandi. shipments descending, tarvata city prakaram sort cheyandi."
+      },
+      "schemas": [
+        {
+          "name": "delhivery_shipments",
+          "cols": [
+            {
+              "n": "awb",
+              "t": "TEXT",
+              "e": "DL1001"
+            },
+            {
+              "n": "hub",
+              "t": "TEXT",
+              "e": "Bhiwandi"
+            },
+            {
+              "n": "dest_city",
+              "t": "TEXT",
+              "e": "Mumbai"
+            },
+            {
+              "n": "pincode",
+              "t": "TEXT",
+              "e": "400001"
+            },
+            {
+              "n": "transit_days",
+              "t": "INTEGER",
+              "e": "2"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "title": {
+            "en": "Group by the raw city text and make hidden spaces visible",
+            "ta": "Raw city text vaari group panni, maraindha spaces-a theriya vainga",
+            "hi": "Raw city text se group karo aur chhupe spaces ko dikhao",
+            "te": "Raw city text prakaram group chesi, daagi unna spaces ni kanipinchela cheyandi"
+          },
+          "sql": "SELECT REPLACE(dest_city, ' ', '_') AS city_spaces_shown,\n       LENGTH(dest_city) AS len,\n       COUNT(*) AS shipments\nFROM delhivery_shipments\nGROUP BY dest_city\nORDER BY dest_city;",
+          "explain": {
+            "en": [
+              "16 shipments produce 16 groups — every single row is its own 'city' with a count of 1, so by this report no destination has more than one parcel.",
+              "REPLACE(dest_city, ' ', '_') swaps every space for an underscore so you can see whitespace a results table would otherwise hide: '_BENGALURU' has a leading space, 'Kolkata_' and 'mumbai_' have trailing spaces, and 'New__Delhi' (len 10, against 9 for 'New_Delhi') has two spaces between the words.",
+              "GROUP BY compares text exactly, so 'Bengaluru', ' BENGALURU' and 'bengaluru' are three different strings — different case and different spaces are enough to split one city into three groups.",
+              "The ORDER BY also shows the case problem: SQLite sorts upper-case letters before lower-case ones, so 'bengaluru', 'mumbai ' and 'new delhi' land at the very bottom, far away from their properly capitalized spellings."
+            ],
+            "ta": [
+              "16 shipments 16 groups-a tharudhu — ovvoru row-um count 1-oda thaniyaa oru 'city', so indha report padi endha destination-kkum oru parcel-kku mela illa.",
+              "REPLACE(dest_city, ' ', '_') ovvoru space-a-yum underscore-a maathum, appo results table maraikkura whitespace-a paakkalaam: '_BENGALURU'-la leading space, 'Kolkata_' matrum 'mumbai_'-la trailing spaces, 'New__Delhi'-la (len 10, 'New_Delhi'-kku 9) words naduvula rendu spaces.",
+              "GROUP BY text-a exact-a compare pannum, so 'Bengaluru', ' BENGALURU' matrum 'bengaluru' moonu vera vera strings — vera case-um vera spaces-um oru city-a moonu groups-a pirikka podhum.",
+              "ORDER BY case problem-a-yum kaattudhu: SQLite upper-case letters-a lower-case-kku munnaadi sort pannum, so 'bengaluru', 'mumbai ' matrum 'new delhi' avanga proper capitalized spellings-la irundhu romba thoorathula, bottom-la land aagudhu."
+            ],
+            "hi": [
+              "16 shipments se 16 groups bante hain — har ek row apni alag 'city' hai jiska count 1 hai, isliye is report ke hisaab se kisi bhi destination par ek se zyada parcel nahi hai.",
+              "REPLACE(dest_city, ' ', '_') har space ko underscore se badal deta hai taaki woh whitespace dikhe jo results table warna chhupa deti: '_BENGALURU' mein leading space, 'Kolkata_' aur 'mumbai_' mein trailing spaces, aur 'New__Delhi' (len 10, 'New_Delhi' ke 9 ke muqable) mein shabdon ke beech do spaces hain.",
+              "GROUP BY text ko exactly compare karta hai, isliye 'Bengaluru', ' BENGALURU' aur 'bengaluru' teen alag strings hain — alag case aur alag spaces ek city ko teen groups mein todne ke liye kaafi hain.",
+              "ORDER BY case wali problem bhi dikhata hai: SQLite upper-case letters ko lower-case se pehle sort karta hai, isliye 'bengaluru', 'mumbai ' aur 'new delhi' bilkul neeche aate hain, apni sahi capitalized spellings se bahut door."
+            ],
+            "te": [
+              "16 shipments 16 groups ni istayi — prathi row count 1 tho daani own 'city', kabatti ee report prakaram e destination ki oka parcel kante ekkuva ledu.",
+              "REPLACE(dest_city, ' ', '_') prathi space ni underscore ga marustundi, appudu results table daachese whitespace ni chudochu: '_BENGALURU' lo leading space, 'Kolkata_' mariyu 'mumbai_' lo trailing spaces, 'New__Delhi' lo (len 10, 'New_Delhi' ki 9) words madhya rendu spaces.",
+              "GROUP BY text ni exact ga compare chestundi, kabatti 'Bengaluru', ' BENGALURU' mariyu 'bengaluru' mudu vere vere strings — vere case mariyu vere spaces oka city ni mudu groups ga vidadeeyadaniki chaalu.",
+              "ORDER BY case problem ni kuda chupistundi: SQLite upper-case letters ni lower-case kante mundu sort chestundi, kabatti 'bengaluru', 'mumbai ' mariyu 'new delhi' vaati proper capitalized spellings ki chaala dooram ga, bottom lo land avutayi."
+            ]
+          }
+        },
+        {
+          "title": {
+            "en": "Halfway there: UPPER(TRIM()) still misses the double space",
+            "ta": "Paadhi vazhi: UPPER(TRIM()) innum double space-a miss pannudhu",
+            "hi": "Aadha raasta: UPPER(TRIM()) ab bhi double space ko miss karta hai",
+            "te": "Sagam daari: UPPER(TRIM()) inka double space ni miss chestundi"
+          },
+          "sql": "SELECT UPPER(TRIM(dest_city)) AS city, COUNT(*) AS shipments\nFROM delhivery_shipments\nGROUP BY city\nORDER BY city;",
+          "explain": {
+            "en": [
+              "TRIM removes spaces from both ends and UPPER makes the case uniform, so BENGALURU now has 3 shipments, and KOLKATA and MUMBAI have 2 each — 16 groups shrink to 11.",
+              "NEW DELHI is still split: 'NEW DELHI' shows 2 and 'NEW  DELHI' shows 1, because TRIM only touches the ends of a string and never looks at the spaces between words.",
+              "GROUP BY city works here because SQLite lets you group by a SELECT alias; the grouping happens on the cleaned value, not on the original dest_city, which is exactly what you want.",
+              "This version looks finished at a glance, which is what makes it dangerous — one leftover variant hides a third of New Delhi's volume, and nothing in the output flags it."
+            ],
+            "ta": [
+              "TRIM rendu muna-la irundhum spaces-a remove pannum, UPPER case-a uniform-a aakkum, so BENGALURU-kku ippo 3 shipments, KOLKATA matrum MUMBAI-kku ovvonnukkum 2 — 16 groups 11-a surungudhu.",
+              "NEW DELHI innum pirinju irukku: 'NEW DELHI' 2, 'NEW  DELHI' 1 kaattudhu, ennaa TRIM string-oda munaigalai mattum thaan thodum, words naduvula irukkura spaces-a paakkave paakkaadhu.",
+              "Inga GROUP BY city work aagudhu ennaa SQLite oru SELECT alias vaari group panna vidudhu; grouping original dest_city mela illama cleaned value mela nadakkudhu, venumnadhu exact-a adhu thaan.",
+              "Indha version paakka mudinja madhiri theriyudhu, adhu thaan dangerous — oru meedhi variant New Delhi-oda volume-la moonla oru pangu-a maraikkudhu, output-la edhuvum adha flag pannala."
+            ],
+            "hi": [
+              "TRIM dono siron se spaces hataata hai aur UPPER case ko ek jaisa karta hai, isliye BENGALURU ke ab 3 shipments hain, aur KOLKATA aur MUMBAI ke 2-2 — 16 groups ghat kar 11 ho jaate hain.",
+              "NEW DELHI ab bhi bata hua hai: 'NEW DELHI' 2 aur 'NEW  DELHI' 1 dikhata hai, kyunki TRIM sirf string ke siron ko chhoota hai aur shabdon ke beech ke spaces ko kabhi nahi dekhta.",
+              "GROUP BY city yahan kaam karta hai kyunki SQLite SELECT alias se group karne deta hai; grouping original dest_city par nahi, saaf ki gayi value par hoti hai, jo theek wahi hai jo chahiye.",
+              "Yeh version ek nazar mein poora lagta hai, aur yahi ise khatarnaak banata hai — ek bacha hua variant New Delhi ke volume ka ek-tihaai chhupa deta hai, aur output mein kuch bhi ise flag nahi karta."
+            ],
+            "te": [
+              "TRIM rendu chivarla nundi spaces ni remove chestundi, UPPER case ni uniform chestundi, kabatti BENGALURU ki ippudu 3 shipments, KOLKATA mariyu MUMBAI ki okkokkatiki 2 — 16 groups 11 ki taggutayi.",
+              "NEW DELHI inka vidipoyi undi: 'NEW DELHI' 2, 'NEW  DELHI' 1 chupistundi, endukante TRIM string chivarlani matrame touch chestundi, words madhya unna spaces ni asalu chudadu.",
+              "Ikkada GROUP BY city work avutundi endukante SQLite oka SELECT alias prakaram group cheyyanistundi; grouping original dest_city meeda kaakunda cleaned value meeda jarugutundi, kavalsindi exact ga ade.",
+              "Ee version chudagaane ayipoyinattu kanipistundi, ade daanni dangerous chestundi — migilina oka variant New Delhi volume lo mudo vantu ni daachestundi, output lo edi daanni flag cheyyadu."
+            ]
+          }
+        },
+        {
+          "title": {
+            "en": "Fix it: REPLACE the double space first, then TRIM and UPPER",
+            "ta": "Fix pannunga: first double space-a REPLACE panni, apparam TRIM matrum UPPER",
+            "hi": "Fix karo: pehle double space ko REPLACE karo, phir TRIM aur UPPER",
+            "te": "Fix cheyandi: mundu double space ni REPLACE chesi, tarvata TRIM mariyu UPPER"
+          },
+          "sql": "SELECT UPPER(TRIM(REPLACE(dest_city, '  ', ' '))) AS city,\n       COUNT(*) AS shipments,\n       COUNT(transit_days) AS delivered\nFROM delhivery_shipments\nGROUP BY city\nORDER BY shipments DESC, city;",
+          "explain": {
+            "en": [
+              "REPLACE(dest_city, '  ', ' ') turns every two-space run into one space, which makes 'New  Delhi' identical to 'New Delhi' before TRIM and UPPER run; New Delhi now has 3 shipments and the result has 10 cities.",
+              "BENGALURU and NEW DELHI tie at the top with 3 shipments each, then KOLKATA and MUMBAI with 2 — the city with the most demand was invisible in step 1, where every city had exactly 1.",
+              "delivered = COUNT(transit_days) counts only non-NULL values, so MUMBAI shows 2 shipments but 1 delivered (DL1003 is still in transit), and BHUBANESWAR, GUWAHATI and SHILLONG show 0 delivered.",
+              "REPLACE makes one pass, so three spaces in a row would become two and still not match; for messier data you'd nest REPLACE twice or clean the column once on write instead of in every report."
+            ],
+            "ta": [
+              "REPLACE(dest_city, '  ', ' ') ovvoru rendu-space run-a-yum oru space-a maathum, adhu TRIM matrum UPPER odradhukku munnadiye 'New  Delhi'-a 'New Delhi'-kku identical-a aakkum; New Delhi-kku ippo 3 shipments, result-la 10 cities.",
+              "BENGALURU matrum NEW DELHI ovvonnum 3 shipments-oda top-la tie, apparam 2-oda KOLKATA matrum MUMBAI — step 1-la ella city-kkum exact-a 1 irundha bodhu, most demand irukkura city kannukku theriyave illa.",
+              "delivered = COUNT(transit_days) non-NULL values-a mattum count pannum, so MUMBAI 2 shipments aana 1 delivered kaattudhu (DL1003 innum transit-la), BHUBANESWAR, GUWAHATI matrum SHILLONG 0 delivered kaattudhu.",
+              "REPLACE oru pass mattum thaan pannum, so thodarndhu moonu spaces irundhaa rendaa aagi innum match aagaadhu; innum messy data-kku REPLACE-a rendu thadava nest pannalaam, illana ovvoru report-la-yum illama write pannum bodhe column-a oru thadava clean pannalaam."
+            ],
+            "hi": [
+              "REPLACE(dest_city, '  ', ' ') har do-space run ko ek space bana deta hai, jisse TRIM aur UPPER chalne se pehle hi 'New  Delhi' 'New Delhi' jaisa ho jaata hai; New Delhi ke ab 3 shipments hain aur result mein 10 cities hain.",
+              "BENGALURU aur NEW DELHI 3-3 shipments ke saath top par tie hain, phir 2 ke saath KOLKATA aur MUMBAI — sabse zyada demand wali city step 1 mein dikh hi nahi rahi thi, jahan har city ka count theek 1 tha.",
+              "delivered = COUNT(transit_days) sirf non-NULL values ginta hai, isliye MUMBAI 2 shipments lekin 1 delivered dikhata hai (DL1003 abhi transit mein hai), aur BHUBANESWAR, GUWAHATI aur SHILLONG 0 delivered dikhate hain.",
+              "REPLACE ek hi pass karta hai, isliye lagaataar teen spaces do ban jaayenge aur phir bhi match nahi karenge; zyada messy data ke liye REPLACE ko do baar nest karo ya har report mein karne ke bajaye column ko write karte waqt ek baar saaf kar do."
+            ],
+            "te": [
+              "REPLACE(dest_city, '  ', ' ') prathi rendu-space run ni oka space ga marustundi, adi TRIM mariyu UPPER run avvakamunde 'New  Delhi' ni 'New Delhi' ki identical chestundi; New Delhi ki ippudu 3 shipments, result lo 10 cities.",
+              "BENGALURU mariyu NEW DELHI okkokkati 3 shipments tho top lo tie, tarvata 2 tho KOLKATA mariyu MUMBAI — step 1 lo prathi city ki exact ga 1 unnappudu, most demand unna city kanipinchane ledu.",
+              "delivered = COUNT(transit_days) non-NULL values ni matrame count chestundi, kabatti MUMBAI 2 shipments kani 1 delivered chupistundi (DL1003 inka transit lo undi), BHUBANESWAR, GUWAHATI mariyu SHILLONG 0 delivered chupistayi.",
+              "REPLACE oke pass chestundi, kabatti varusaga mudu spaces unte rendu ga maari inka match avvavu; inka messy data ki REPLACE ni rendu sarlu nest cheyyochu, leda prathi report lo kaakunda write chesetappude column ni okkasari clean cheyyochu."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

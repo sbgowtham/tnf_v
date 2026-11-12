@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SQL Practice Questions — Page 2 of 4 | TableNotFound</title>
-<meta name="description" content="Browse SQL practice questions 11–20 of 37 on TableNotFound — free, in-browser SQL practice with real company scenarios. Page 2 of 4.">
+<meta name="description" content="Browse SQL practice questions 11–20 of 40 on TableNotFound — free, in-browser SQL practice with real company scenarios. Page 2 of 4.">
 <link rel="canonical" href="https://www.tablenotfound.com/questions/page/2.html">
 <link rel="prev" href="https://www.tablenotfound.com/">
 <link rel="next" href="https://www.tablenotfound.com/questions/page/3.html">
@@ -344,8 +344,35 @@ td{padding:14px 16px;vertical-align:middle}
           </tr>
         </thead>
         <tbody id="tbody">
-      <tr onclick="openQ('meesho',1)">
+      <tr onclick="openQ('flipkart',1)">
         <td class="td-num">11</td>
+        <td class="td-q">
+          <a class="q-link" href="/questions/flipkart-suppliers-average-product-unit-price-greater-categ.html" onclick="event.preventDefault();event.stopPropagation();openQ('flipkart',1);"><div class="q-text">Find suppliers whose average product unit price is greater than the average unit price of all suppliers in the same category. Return the supplier name, category, and average unit price. Sort the results by category and then by average unit price in descending order.</div><div class="q-concepts">JOIN · GROUP BY · AVG</div></a>
+        </td>
+        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#ff9800 13%,white);color:color-mix(in srgb,#ff9800 90%,black)">Flipkart</span></td>
+        <td class="td-diff"><span class="diff-mid">mid</span></td>
+        <td class="td-st"></td>
+      </tr>
+      <tr onclick="openQ('freshworks',1)">
+        <td class="td-num">12</td>
+        <td class="td-q">
+          <a class="q-link" href="/questions/freshworks-leads-valid-wellformed-email-address-one-actually.html" onclick="event.preventDefault();event.stopPropagation();openQ('freshworks',1);"><div class="q-text">For leads that have a valid, well-formed email address (one that actually contains '@'), extract the domain — everything after the '@' — using SUBSTR and INSTR. Exclude leads with no email at all, exclude leads whose email has no '@' at all (INSTR returns 0 for those, and SUBSTR would otherwise silently treat the malformed string as its own domain), and exclude personal email providers ('gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com'). Return domain and lead_count — the number of leads at that domain — grouped by domain, ordered alphabetically by domain.</div><div class="q-concepts">SUBSTR · INSTR · GROUP BY</div></a>
+        </td>
+        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#475569 13%,white);color:color-mix(in srgb,#475569 90%,black)">Freshworks</span></td>
+        <td class="td-diff"><span class="diff-hard">hard</span></td>
+        <td class="td-st"></td>
+      </tr>
+      <tr onclick="openQ('groww',1)">
+        <td class="td-num">13</td>
+        <td class="td-q">
+          <a class="q-link" href="/questions/groww-user-portfoliosnapshots-ignoring-any-row-where.html" onclick="event.preventDefault();event.stopPropagation();openQ('groww',1);"><div class="q-text">For each user in portfolio_snapshots, ignoring any row where portfolio_value is NULL, find their first_value (portfolio_value on their earliest snapshot_date) and last_value (portfolio_value on their most recent snapshot_date). Calculate growth_amount as last_value minus first_value, and growth_pct as that difference as a percentage of first_value, rounded to 2 decimal places. Return one row per user_name with first_value, last_value, growth_amount, and growth_pct, sorted by growth_pct in descending order.</div><div class="q-concepts">FIRST_VALUE · LAST_VALUE · Window Functions</div></a>
+        </td>
+        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#00d09c 13%,white);color:color-mix(in srgb,#00d09c 90%,black)">Groww</span></td>
+        <td class="td-diff"><span class="diff-mid">mid</span></td>
+        <td class="td-st"></td>
+      </tr>
+      <tr onclick="openQ('meesho',1)">
+        <td class="td-num">14</td>
         <td class="td-q">
           <a class="q-link" href="/questions/meesho-reseller-calculate-net-revenue-total-value-deliver.html" onclick="event.preventDefault();event.stopPropagation();openQ('meesho',1);"><div class="q-text">For each reseller, calculate net revenue as the total value of delivered orders minus the total value of RTO (returned) orders. Only include resellers with at least 5 total orders. Rank resellers within their product category by net revenue, using DENSE_RANK so tied resellers share a rank. Also calculate the running total of net revenue within each category, ordered by rank (and by reseller name to break ties consistently). Return reseller_name, category, total_orders, net_revenue, category_rank, and running_net_revenue, sorted by category, then rank, then reseller name.</div><div class="q-concepts">JOIN · CASE WHEN · GROUP BY</div></a>
         </td>
@@ -354,7 +381,7 @@ td{padding:14px 16px;vertical-align:middle}
         <td class="td-st"></td>
       </tr>
       <tr onclick="openQ('myntra',1)">
-        <td class="td-num">12</td>
+        <td class="td-num">15</td>
         <td class="td-q">
           <a class="q-link" href="/questions/myntra-products-total-sales-quantity-greater-average.html" onclick="event.preventDefault();event.stopPropagation();openQ('myntra',1);"><div class="q-text">Find products whose total sales quantity is greater than the average total sales quantity of products from the same brand. Return the product name, brand and total sales quantity. Sort the result by brand and total sales quantity in descending order.</div><div class="q-concepts">JOIN · GROUP BY · SUM</div></a>
         </td>
@@ -363,7 +390,7 @@ td{padding:14px 16px;vertical-align:middle}
         <td class="td-st"></td>
       </tr>
       <tr onclick="openQ('netflix',1)">
-        <td class="td-num">13</td>
+        <td class="td-num">16</td>
         <td class="td-q">
           <a class="q-link" href="/questions/netflix-tv-show-calculate-completion-percentage-users.html" onclick="event.preventDefault();event.stopPropagation();openQ('netflix',1);"><div class="q-text">For each TV show, calculate the completion percentage based on users who started Episode 1 versus users who watched the final episode. Round the result to 2 decimal places.</div><div class="q-concepts">JOIN · WHERE IN · GROUP BY</div></a>
         </td>
@@ -372,7 +399,7 @@ td{padding:14px 16px;vertical-align:middle}
         <td class="td-st"></td>
       </tr>
       <tr onclick="openQ('notion',1)">
-        <td class="td-num">14</td>
+        <td class="td-num">17</td>
         <td class="td-q">
           <a class="q-link" href="/questions/notion-habit-morning-meditation-build-full-calendar-seven.html" onclick="event.preventDefault();event.stopPropagation();openQ('notion',1);"><div class="q-text">For the habit 'Morning Meditation', build a full calendar of all seven days from 2026-08-01 through 2026-08-07 using a recursive CTE, then LEFT JOIN it against habit_logs to find that habit's status on each day. Label each day's status as 'Completed' if completed = 1, 'Skipped' if completed = 0, and 'No Data' if there's no matching row in habit_logs at all for that day. Return day and status for all seven days, sorted by day.</div><div class="q-concepts">Recursive CTE · LEFT JOIN · CASE WHEN</div></a>
         </td>
@@ -381,7 +408,7 @@ td{padding:14px 16px;vertical-align:middle}
         <td class="td-st"></td>
       </tr>
       <tr onclick="openQ('nykaa',1)">
-        <td class="td-num">15</td>
+        <td class="td-num">18</td>
         <td class="td-q">
           <a class="q-link" href="/questions/nykaa-rank-customers-four-loyalty-tiers-totalspend-using.html" onclick="event.preventDefault();event.stopPropagation();openQ('nykaa',1);"><div class="q-text">Rank customers into four loyalty tiers based on total_spend, using NTILE(4) ordered by total_spend descending, so the top-spending quarter becomes tier 1. Exclude any customer with a NULL total_spend entirely — they haven't made a purchase yet and shouldn't be tiered. Label tier 1 as 'Platinum', tier 2 as 'Gold', tier 3 as 'Silver', and tier 4 as 'Bronze'. Return customer_name, total_spend, and loyalty_tier, sorted by total_spend descending.</div><div class="q-concepts">NTILE · CASE WHEN · Window Functions</div></a>
         </td>
@@ -390,7 +417,7 @@ td{padding:14px 16px;vertical-align:middle}
         <td class="td-st"></td>
       </tr>
       <tr onclick="openQ('ola',1)">
-        <td class="td-num">16</td>
+        <td class="td-num">19</td>
         <td class="td-q">
           <a class="q-link" href="/questions/ola-trips-table-sometimes-multiple-rows-tripid-logged.html" onclick="event.preventDefault();event.stopPropagation();openQ('ola',1);"><div class="q-text">The trips table sometimes has multiple rows for the same trip_id, logged because of app retries. For each trip_id, keep only the row with the most recent updated_at and discard the older duplicate rows. Return trip_id, driver_id, rider_id, fare, and updated_at for the deduplicated trips, sorted by trip_id.</div><div class="q-concepts">ROW_NUMBER · PARTITION BY · OVER</div></a>
         </td>
@@ -399,38 +426,11 @@ td{padding:14px 16px;vertical-align:middle}
         <td class="td-st"></td>
       </tr>
       <tr onclick="openQ('policybazaar',1)">
-        <td class="td-num">17</td>
+        <td class="td-num">20</td>
         <td class="td-q">
           <a class="q-link" href="/questions/policybazaar-customername-policybazaarpurchases-count-number.html" onclick="event.preventDefault();event.stopPropagation();openQ('policybazaar',1);"><div class="q-text">For each customer_name in policybazaar_purchases, count the number of DISTINCT policy_category values they've purchased and sum their premium_amount (using 0 for a customer whose premiums are entirely unconfirmed, instead of NULL). Return only customers with at least 2 distinct categories — a customer with 2 purchases in the same category doesn't count as cross-sell. Return customer_name, distinct_categories, and total_premium, sorted by customer_name.</div><div class="q-concepts">HAVING · COUNT(DISTINCT) · GROUP BY</div></a>
         </td>
         <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#1e3a8a 13%,white);color:color-mix(in srgb,#1e3a8a 90%,black)">PolicyBazaar</span></td>
-        <td class="td-diff"><span class="diff-hard">hard</span></td>
-        <td class="td-st"></td>
-      </tr>
-      <tr onclick="openQ('practo',1)">
-        <td class="td-num">18</td>
-        <td class="td-q">
-          <a class="q-link" href="/questions/practo-reconcile-doctors-table-appointments-so-every.html" onclick="event.preventDefault();event.stopPropagation();openQ('practo',1);"><div class="q-text">Reconcile the doctors table with the appointments table so every doctor_id that shows up in either table gets exactly one row in the result — not just the ones that match. For each row, return the combined doctor_id, the doctor's name (or 'UNKNOWN DOCTOR' when no matching row exists in doctors), and appointment_count, the number of appointments tied to that doctor_id. A doctor with no appointments should show appointment_count = 0, not disappear from the result. Use FULL OUTER JOIN with COALESCE to build one unified doctor_id per group, then GROUP BY that combined key. Order by doctor_id ascending.</div><div class="q-concepts">FULL OUTER JOIN · COALESCE · GROUP BY</div></a>
-        </td>
-        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#0d9488 13%,white);color:color-mix(in srgb,#0d9488 90%,black)">Practo</span></td>
-        <td class="td-diff"><span class="diff-hard">hard</span></td>
-        <td class="td-st"></td>
-      </tr>
-      <tr onclick="openQ('rapido',1)">
-        <td class="td-num">19</td>
-        <td class="td-q">
-          <a class="q-link" href="/questions/rapido-treat-day-active-when-rides-0-regardless-whether.html" onclick="event.preventDefault();event.stopPropagation();openQ('rapido',1);"><div class="q-text">Treat a day as active when rides &gt; 0 (regardless of whether earnings has settled). For every captain, find the longest streak of consecutive calendar days that are all active, using the gaps-and-islands technique: date(shift_date, '-' || ROW_NUMBER() ... || ' days') gives every day in the same unbroken run the same island key. Return captain_name and longest_streak, ordered by longest_streak descending, then captain_name.</div><div class="q-concepts">Gaps and Islands · ROW_NUMBER · date() modifiers</div></a>
-        </td>
-        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#ca8a04 13%,white);color:color-mix(in srgb,#ca8a04 90%,black)">Rapido</span></td>
-        <td class="td-diff"><span class="diff-hard">hard</span></td>
-        <td class="td-st"></td>
-      </tr>
-      <tr onclick="openQ('rapido',2)">
-        <td class="td-num">20</td>
-        <td class="td-q">
-          <a class="q-link" href="/questions/rapido-every-row-compute-earnings3day-sum-settled-earning.html" onclick="event.preventDefault();event.stopPropagation();openQ('rapido',2);"><div class="q-text">For every row, compute earnings_3day = the sum of settled earnings over that day and the two calendar days before it, using SUM(earnings) OVER (PARTITION BY captain_name ORDER BY julianday(shift_date) RANGE BETWEEN 2 PRECEDING AND CURRENT ROW). Then return captain_name and best_3day_earnings (the MAX of earnings_3day) per captain, ordered by best_3day_earnings descending. A captain with no settled earnings at all should show NULL.</div><div class="q-concepts">RANGE BETWEEN · Window Frame · SUM OVER</div></a>
-        </td>
-        <td class="td-co"><span class="co-tag" style="background:color-mix(in srgb,#ca8a04 13%,white);color:color-mix(in srgb,#ca8a04 90%,black)">Rapido</span></td>
         <td class="td-diff"><span class="diff-hard">hard</span></td>
         <td class="td-st"></td>
       </tr>
@@ -458,7 +458,7 @@ let UM = []; // loaded dynamically from /questions/index.json
 /* PAGE_QUESTIONS: the exact {uid,qid} pairs pre-rendered into THIS page's tbody, in order.
    Written by scripts/generate-question-pages.js — boot() only ever fetches and renders
    these, so pagination can't be silently undone once JS loads. */
-let PAGE_QUESTIONS = [{"uid":"meesho","qid":1},{"uid":"myntra","qid":1},{"uid":"netflix","qid":1},{"uid":"notion","qid":1},{"uid":"nykaa","qid":1},{"uid":"ola","qid":1},{"uid":"policybazaar","qid":1},{"uid":"practo","qid":1},{"uid":"rapido","qid":1},{"uid":"rapido","qid":2}];
+let PAGE_QUESTIONS = [{"uid":"flipkart","qid":1},{"uid":"freshworks","qid":1},{"uid":"groww","qid":1},{"uid":"meesho","qid":1},{"uid":"myntra","qid":1},{"uid":"netflix","qid":1},{"uid":"notion","qid":1},{"uid":"nykaa","qid":1},{"uid":"ola","qid":1},{"uid":"policybazaar","qid":1}];
 /* START_INDEX: 0-based rank of this page's first question among all questions.
    Written by scripts/generate-question-pages.js — keeps the "S.No" column in sync
    with the server-rendered numbering once renderTable() takes over after boot(). */

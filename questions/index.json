@@ -222,5 +222,12 @@
       "sub": "Captain Streaks & Earnings",
       "c": "#ca8a04",
       "difficulty": "hard"
+    },
+    {
+      "id": "delhivery",
+      "name": "Delhivery",
+      "sub": "Shipment Data Quality",
+      "c": "#dc2626",
+      "difficulty": "mid"
     }
   ]
