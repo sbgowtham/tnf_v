@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movie Night · 3-table JOINs · filter across tables | SQL Arcade</title>
+<meta name="description" content="Learn SQL multi-table joins: chaining three tables with JOIN and filtering the result.">
+<meta property="og:title" content="Movie Night: an animated SQL game">
+<meta property="og:description" content="Learn SQL multi-table joins: chaining three tables with JOIN and filtering the result.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Movie Night", "intro": "A screening row only holds ids. To print a ticket you need two more tables: <code>movies<\/code> for the title and <code>halls<\/code> for the room. Each JOIN is a station that attaches one more piece.", "tips": [["Joins chain left to right", "The result of the first JOIN is joined to the next table. Each ON links the new table to something already there."], ["Aliases keep it readable", "<code>s<\/code>, <code>m<\/code>, <code>h<\/code> make it obvious which table each column comes from."], ["Filter after joining", "WHERE can use columns from any joined table: <code>m.genre<\/code> and <code>h.seats<\/code> in the same condition."]], "tables": [{"name": "screenings", "cols": ["id", "movie_id", "hall_id", "time"], "rows": [[1, 1, 1, "18:00"], [2, 2, 2, "19:30"], [3, 4, 3, "20:00"], [4, 1, 2, "21:00"], [5, 3, 3, "17:00"], [6, 4, 1, "22:15"]]}, {"name": "movies", "cols": ["id", "title", "genre"], "rows": [[1, "Star Voyage", "Sci-Fi"], [2, "Laugh Riot", "Comedy"], [3, "Deep Blue", "Documentary"], [4, "Robo Heart", "Sci-Fi"]]}, {"name": "halls", "cols": ["id", "hall", "seats"], "rows": [[1, "Imax", 300], [2, "Classic", 120], [3, "Mini", 40]]}], "levels": [{"diff": "easy", "title": "Add the Title", "sql": "SELECT s.time, m.title\nFROM screenings s\nJOIN movies m ON m.id = s.movie_id;", "brief": "Each screening rolls to the movies station, which looks up <code>movie_id<\/code> and staples the title on.", "tables": ["screenings", "movies"], "cols": ["time", "title"], "answer": [["18:00", "Star Voyage"], ["19:30", "Laugh Riot"], ["20:00", "Robo Heart"], ["21:00", "Star Voyage"], ["17:00", "Deep Blue"], ["22:15", "Robo Heart"]], "ordered": false}, {"diff": "medium", "title": "Add the Hall", "sql": "SELECT s.time, m.title, h.hall\nFROM screenings s\nJOIN movies m ON m.id = s.movie_id\nJOIN halls  h ON h.id = s.hall_id;", "brief": "Two stations now. After the title, the halls station looks up <code>hall_id<\/code>. Three tables, one row per screening.", "cols": ["time", "title", "hall"], "answer": [["18:00", "Star Voyage", "Imax"], ["19:30", "Laugh Riot", "Classic"], ["20:00", "Robo Heart", "Mini"], ["21:00", "Star Voyage", "Classic"], ["17:00", "Deep Blue", "Mini"], ["22:15", "Robo Heart", "Imax"]], "ordered": false}, {"diff": "hard", "title": "Big-Screen Sci-Fi", "sql": "SELECT s.time, m.title, h.hall, h.seats\nFROM screenings s\nJOIN movies m ON m.id = s.movie_id\nJOIN halls  h ON h.id = s.hall_id\nWHERE m.genre = 'Sci-Fi'\n  AND h.seats >= 100;", "brief": "Join everything, then filter on columns from <b>two different<\/b> joined tables: sci-fi only, in halls with 100+ seats.", "cols": ["time", "title", "hall", "seats"], "answer": [["18:00", "Star Voyage", "Imax", 300], ["21:00", "Star Voyage", "Classic", 120], ["22:15", "Robo Heart", "Imax", 300]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Movie Night: 3-table joins */
+(function(){
+const C = '#fbbf24';
+function ticket(c, e, S){
+  c.fillStyle = '#fde68a'; S.rr(c, -22, -14, 44, 28, 4); c.fill();
+  c.fillStyle = '#05070e'; c.beginPath(); c.arc(-22, 0, 5, -Math.PI/2, Math.PI/2); c.fill(); c.beginPath(); c.arc(22, 0, 5, Math.PI/2, Math.PI*1.5); c.fill();
+  c.strokeStyle = '#b45309'; c.setLineDash([3,3]); c.beginPath(); c.moveTo(8, -12); c.lineTo(8, 12); c.stroke(); c.setLineDash([]);
+  S.text(c, e.data.time, -4, 0, {size:9, color:'#7c2d12'});
+  return true;
+}
+let MOV = [], HAL = [];
+const mv = r => MOV.find(m => m.id === r.movie_id), hl = r => HAL.find(h => h.id === r.hall_id);
+const joinM = {title:'JOIN movies', sub:'ON m.id = s.movie_id', act:r => { const m = mv(r); return {tag:m.title, say:`movie_id ${r.movie_id} → ${m.title}`}; }};
+const joinH = {title:'JOIN halls', sub:'ON h.id = s.hall_id', act:(r, e) => { const h = hl(r); e.label = `${e.label} · ${h.hall}`; return {say:`hall_id ${r.hall_id} → ${h.hall} (${h.seats})`}; }};
+const where = {title:'WHERE', sub:"genre = 'Sci-Fi'\nAND seats >= 100", filter:true, act:r => { const m = mv(r), h = hl(r), ok = m.genre === 'Sci-Fi' && h.seats >= 100;
+  return {ok, say:`${m.genre} · ${h.seats} seats ${ok ? '✔' : '✖'}`}; }};
+const cfg = (stations, out) => Kit.pipeline({table:'screenings', color:C, tokLabel:r => '#' + r.id, gap:1.3, stations, out,
+  start:S => { MOV = S.rows('movies'); HAL = S.rows('halls'); }, w:50});
+SQLGAME.init({
+  slug:'25-movie-night',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? ticket(c, e, S) : false; },
+  levels:[cfg([joinM], r => [r.time, mv(r).title]), cfg([joinM, joinH], r => [r.time, mv(r).title, hl(r).hall]), cfg([joinM, joinH, where], r => [r.time, mv(r).title, hl(r).hall, hl(r).seats])]
+});
+})();
+
+</script>
+</body>
+</html>

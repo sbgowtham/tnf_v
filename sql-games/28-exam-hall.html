@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Hall · PERCENT_RANK · CUME_DIST · top X% | SQL Arcade</title>
+<meta name="description" content="Learn SQL PERCENT_RANK and CUME_DIST window functions with exam scores.">
+<meta property="og:title" content="Exam Hall: an animated SQL game">
+<meta property="og:description" content="Learn SQL PERCENT_RANK and CUME_DIST window functions with exam scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Exam Hall", "intro": "Ranks say \"3rd\"; percentiles say \"better than 40% of the class\". Students line up by marks, then each one learns where they sit as a fraction of the whole hall.", "tips": [["PERCENT_RANK", "(rank − 1) / (rows − 1). The lowest is always 0 and the highest 1. Ties share a value."], ["CUME_DIST", "(rows with value ≤ mine) / total rows. It is never 0, and the last value is always 1."], ["Top X% with CUME_DIST", "Order DESC and keep <code>cd &lt;= 0.5<\/code> for the top half. Ties at the boundary all get in."]], "tables": [{"name": "scores", "cols": ["student", "marks"], "rows": [["Ana", 72], ["Ben", 85], ["Cai", 85], ["Dev", 60], ["Eva", 93], ["Fay", 78], ["Gil", 85], ["Hal", 66]]}], "levels": [{"diff": "easy", "title": "Percent Rank", "sql": "SELECT student, marks,\n       ROUND(PERCENT_RANK() OVER (ORDER BY marks), 2) AS pr\nFROM scores;", "brief": "Students line up from lowest to highest. Each gets (rank − 1) / 7: the first is 0, the last is 1, and the three 85s share a value.", "cols": ["student", "marks", "pr"], "answer": [["Dev", 60, 0.0], ["Hal", 66, 0.14], ["Ana", 72, 0.29], ["Fay", 78, 0.43], ["Ben", 85, 0.57], ["Cai", 85, 0.57], ["Gil", 85, 0.57], ["Eva", 93, 1.0]], "ordered": false}, {"diff": "medium", "title": "Cumulative Distribution", "sql": "SELECT student, marks,\n       CUME_DIST() OVER (ORDER BY marks) AS cd\nFROM scores;", "brief": "CUME_DIST asks \"what fraction of the class scored the same as me or lower?\". The tied 85s all count each other.", "cols": ["student", "marks", "cd"], "answer": [["Dev", 60, 0.125], ["Hal", 66, 0.25], ["Ana", 72, 0.375], ["Fay", 78, 0.5], ["Ben", 85, 0.875], ["Cai", 85, 0.875], ["Gil", 85, 0.875], ["Eva", 93, 1.0]], "ordered": false}, {"diff": "hard", "title": "Top Half", "sql": "WITH c AS (\n  SELECT student, marks,\n         CUME_DIST() OVER (ORDER BY marks DESC) AS cd\n  FROM scores\n)\nSELECT student, marks\nFROM c\nWHERE cd <= 0.5;", "brief": "Flip the order to best-first, then keep everyone in the top 50%. Because of ties, the cut-off lands exactly after the three 85s.", "cols": ["student", "marks"], "answer": [["Eva", 93], ["Ben", 85], ["Cai", 85], ["Gil", 85]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Exam Hall: PERCENT_RANK / CUME_DIST */
+(function(){
+const C = '#60a5fa';
+function student(c, e, S){
+  const h = 10 + (e.data.marks - 55)*.7;
+  c.fillStyle = '#1f2a4a'; c.fillRect(-9, 18 - h, 18, h);
+  c.fillStyle = C; c.fillRect(-9, 18 - h, 18, 4);
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(0, 4 - h, 7, 0, 7); c.fill();
+  S.text(c, String(e.data.marks), 0, 12, {size:9, color:'#cfe6ff'});
+  return true;
+}
+const asc = (a, b) => a.marks - b.marks || (a.student < b.student ? -1 : 1);
+const dsc = (a, b) => b.marks - a.marks || (a.student < b.student ? -1 : 1);
+const r2 = v => Math.round(v*100)/100;
+SQLGAME.init({
+  slug:'28-exam-hall',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? student(c, e, S) : false; },
+  levels:[
+    Kit.lineup({table:'scores', color:C, tokLabel:r => r.student, order:asc, dx:64, phase2:'PERCENT_RANK = (rank − 1) / (8 − 1)',
+      annotate:({r, list}) => { const rank = 1 + list.filter(x => x.marks < r.marks).length, pr = r2((rank - 1)/(list.length - 1));
+        return {tag:'pr ' + pr, say:`(${rank} − 1) / 7`, vals:[r.student, r.marks, pr]}; }}),
+    Kit.lineup({table:'scores', color:C, tokLabel:r => r.student, order:asc, dx:64, phase2:'CUME_DIST = rows ≤ me / 8',
+      annotate:({r, list}) => { const k = list.filter(x => x.marks <= r.marks).length, cd = k/list.length;
+        return {tag:'cd ' + cd, say:`${k} / ${list.length}`, vals:[r.student, r.marks, cd]}; }}),
+    Kit.lineup({table:'scores', color:C, tokLabel:r => r.student, order:dsc, dx:64, phase1:'ORDER BY marks DESC: best first', phase2:'CUME_DIST over the DESC order',
+      annotate:({r, list}) => { const k = list.filter(x => x.marks >= r.marks).length, cd = k/list.length, keep = cd <= .5;
+        return {tag:'cd ' + cd, say:keep ? 'top half ✔' : `${cd} > 0.5`, keep, vals:[r.student, r.marks]}; }}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

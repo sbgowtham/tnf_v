@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pie Shop · SUM OVER () · PARTITION BY · % of total | SQL Arcade</title>
+<meta name="description" content="Learn SQL SUM OVER with and without PARTITION BY to compute totals and percent of total.">
+<meta property="og:title" content="Pie Shop: an animated SQL game">
+<meta property="og:description" content="Learn SQL SUM OVER with and without PARTITION BY to compute totals and percent of total.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Pie Shop", "intro": "Window aggregates let each row see a total <b>without collapsing<\/b> the rows. <code>OVER ()<\/code> means the whole table; <code>OVER (PARTITION BY category)<\/code> means just my category's shelf.", "tips": [["OVER () = everything", "An empty window is the whole result set, so every row gets the same grand total."], ["GROUP BY vs OVER", "GROUP BY category would give 2 rows. SUM OVER (PARTITION BY category) keeps all 6 and repeats the total on each."], ["Multiply by 100.0", "<code>100.0 * sold / total<\/code> forces decimal maths. With 100 instead, 20 / 80 would round to 0 first."]], "tables": [{"name": "pies", "cols": ["pie", "category", "sold"], "rows": [["Apple", "Fruit", 30], ["Cherry", "Fruit", 20], ["Mango", "Fruit", 50], ["Chicken", "Savory", 40], ["Veg", "Savory", 10], ["Mushroom", "Savory", 30]]}], "levels": [{"diff": "easy", "title": "Grand Total", "sql": "SELECT pie, sold,\n       SUM(sold) OVER () AS all_pies\nFROM pies;", "brief": "Every pie stays on the counter, and every pie is tagged with the same number: total sales across the whole shop.", "cols": ["pie", "sold", "all_pies"], "answer": [["Apple", 30, 180], ["Cherry", 20, 180], ["Mango", 50, 180], ["Chicken", 40, 180], ["Veg", 10, 180], ["Mushroom", 30, 180]], "ordered": false}, {"diff": "medium", "title": "Shelf Totals", "sql": "SELECT pie, category, sold,\n       SUM(sold) OVER (PARTITION BY category) AS cat_total\nFROM pies;", "brief": "Pies split onto two shelves. Each pie is tagged with its own shelf's total, not the whole shop's.", "cols": ["pie", "category", "sold", "cat_total"], "answer": [["Apple", "Fruit", 30, 100], ["Cherry", "Fruit", 20, 100], ["Mango", "Fruit", 50, 100], ["Chicken", "Savory", 40, 80], ["Veg", "Savory", 10, 80], ["Mushroom", "Savory", 30, 80]], "ordered": false}, {"diff": "hard", "title": "Share of Shelf", "sql": "SELECT pie, category,\n       ROUND(100.0 * sold /\n         SUM(sold) OVER (PARTITION BY category), 1) AS pct\nFROM pies;", "brief": "Divide each pie by its shelf total to get its percentage share. Each shelf adds up to 100.", "cols": ["pie", "category", "pct"], "answer": [["Apple", "Fruit", 30.0], ["Cherry", "Fruit", 20.0], ["Mango", "Fruit", 50.0], ["Chicken", "Savory", 50.0], ["Veg", "Savory", 12.5], ["Mushroom", "Savory", 37.5]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Pie Shop: SUM OVER () / PARTITION BY / percent of total */
+(function(){
+const CAT = {Fruit:'#f472b6', Savory:'#fbbf24'};
+function pie(c, e, S){
+  const col = CAT[e.data.category];
+  c.fillStyle = '#c08a52'; c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fill();
+  c.fillStyle = col; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 12, -Math.PI/2, -Math.PI/2 + Math.PI*2*Math.min(1, e.data.sold/50)); c.closePath(); c.fill();
+  c.strokeStyle = '#7c4a1e'; c.lineWidth = 1.5; for(let k = 0; k < 6; k++){ const a = k*Math.PI/3; c.beginPath(); c.moveTo(Math.cos(a)*4, Math.sin(a)*4); c.lineTo(Math.cos(a)*14, Math.sin(a)*14); c.stroke(); }
+  S.text(c, String(e.data.sold), 0, 0, {size:9, color:'#05070e'}); return true;
+}
+const same = () => 0, sum = l => l.reduce((s, r) => s + r.sold, 0);
+SQLGAME.init({
+  slug:'29-pie-shop',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? pie(c, e, S) : false; },
+  levels:[
+    Kit.lineup({table:'pies', color:'#f472b6', tokLabel:r => r.pie, order:same, dx:86, phase1:'OVER (): one window = the whole shop',
+      annotate:({r, list}) => ({tag:'all ' + sum(list), say:'SUM over every pie', vals:[r.pie, r.sold, sum(list)]})}),
+    Kit.lineup({table:'pies', color:'#f472b6', tokLabel:r => r.pie, order:same, part:r => r.category, laneColor:k => CAT[k], dx:86, phase1:'PARTITION BY category: one shelf each',
+      annotate:({r, list}) => ({tag:'shelf ' + sum(list), say:`${list.map(x => x.sold).join(' + ')}`, vals:[r.pie, r.category, r.sold, sum(list)]})}),
+    Kit.lineup({table:'pies', color:'#f472b6', tokLabel:r => r.pie, order:same, part:r => r.category, laneColor:k => CAT[k], dx:86, phase1:'PARTITION BY category',
+      annotate:({r, list}) => { const p = Math.round(1000*r.sold/sum(list))/10; return {tag:p + '%', say:`100 × ${r.sold} / ${sum(list)}`, vals:[r.pie, r.category, p]}; }}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

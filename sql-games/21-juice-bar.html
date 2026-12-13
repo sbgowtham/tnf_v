@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juice Bar · Computed columns · ROUND · integer division | SQL Arcade</title>
+<meta name="description" content="Learn SQL computed columns, arithmetic, ROUND and the integer division trap at a juice bar.">
+<meta property="og:title" content="Juice Bar: an animated SQL game">
+<meta property="og:description" content="Learn SQL computed columns, arithmetic, ROUND and the integer division trap at a juice bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Juice Bar", "intro": "SELECT can <b>calculate<\/b>, not just copy. Every order rolls through maths machines: multiply, add tax, <code>ROUND<\/code>. Watch out: in SQLite, an integer divided by an integer stays an integer.", "tips": [["Name it with AS", "<code>price * qty AS total<\/code> names the new column. Without AS you get a column called <code>price * qty<\/code>."], ["Integer ÷ integer", "<code>5 / 2<\/code> is <b>2<\/b> in SQLite. Write <code>5 / 2.0<\/code> (or CAST one side) to get 2.5."], ["% is remainder", "<code>qty % 2<\/code> is 1 for odd quantities and 0 for even ones. Handy for \"odd one out\" logic."]], "tables": [{"name": "orders", "cols": ["id", "item", "price", "qty"], "rows": [[1, "Mango Lassi", 80, 3], [2, "Watermelon", 60, 2], [3, "Sugarcane", 40, 5], [4, "Avocado Shake", 150, 1], [5, "Lime Soda", 35, 4], [6, "Chikoo Shake", 90, 3]]}], "levels": [{"diff": "easy", "title": "Ring It Up", "sql": "SELECT item, price * qty AS total\nFROM orders;", "brief": "One machine: multiply <code>price<\/code> by <code>qty<\/code> for every order. Each row gets a brand new column that isn't stored anywhere.", "cols": ["item", "total"], "answer": [["Mango Lassi", 240], ["Watermelon", 120], ["Sugarcane", 200], ["Avocado Shake", 150], ["Lime Soda", 140], ["Chikoo Shake", 270]], "ordered": false}, {"diff": "medium", "title": "Add the GST", "sql": "SELECT item,\n       price * qty AS total,\n       ROUND(price * qty * 1.05, 2) AS with_gst\nFROM orders\nWHERE price * qty >= 200;", "brief": "Compute the total, add 5% tax and round to 2 decimals. The WHERE gate repeats the expression because WHERE runs <b>before<\/b> SELECT names it.", "cols": ["item", "total", "with_gst"], "answer": [["Mango Lassi", 240, 252.0], ["Sugarcane", 200, 210.0], ["Chikoo Shake", 270, 283.5]], "ordered": false}, {"diff": "hard", "title": "Pairs & Leftovers", "sql": "SELECT item, qty,\n       qty / 2   AS pairs,\n       qty % 2   AS leftover,\n       qty / 2.0 AS exact\nFROM orders;", "brief": "Glasses come in pairs. Integer division counts whole pairs, <code>%<\/code> gives the leftover, and dividing by <code>2.0<\/code> keeps the decimal.", "cols": ["item", "qty", "pairs", "leftover", "exact"], "answer": [["Mango Lassi", 3, 1, 1, 1.5], ["Watermelon", 2, 1, 0, 1.0], ["Sugarcane", 5, 2, 1, 2.5], ["Avocado Shake", 1, 0, 1, 0.5], ["Lime Soda", 4, 2, 0, 2.0], ["Chikoo Shake", 3, 1, 1, 1.5]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Juice Bar: computed columns, ROUND, integer division */
+(function(){
+const FRUIT = {'Mango Lassi':'#fbbf24','Watermelon':'#fb7185','Sugarcane':'#a3e635','Avocado Shake':'#84cc16','Lime Soda':'#bef264','Chikoo Shake':'#b45309'};
+function cup(c, e, S){
+  const col = FRUIT[e.data.item] || '#f472b6';
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.moveTo(-13, -18); c.lineTo(13, -18); c.lineTo(9, 16); c.lineTo(-9, 16); c.closePath(); c.fill();
+  c.fillStyle = col; c.beginPath(); c.moveTo(-11.5, -8); c.lineTo(11.5, -8); c.lineTo(9, 14); c.lineTo(-9, 14); c.closePath(); c.fill();
+  c.strokeStyle = '#f472b6'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(4, -18); c.lineTo(9, -30); c.stroke();
+  S.text(c, '×' + e.data.qty, 0, 4, {size:9, color:'#05070e'});
+  return true;
+}
+const C = '#fb923c', label = r => `${r.item} ₹${r.price}`;
+const total = r => r.price * r.qty;
+SQLGAME.init({
+  slug:'21-juice-bar',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? cup(c, e, S) : false; },
+  levels:[
+    Kit.pipeline({table:'orders', color:C, tokLabel:label,
+      stations:[{title:'price × qty', sub:'new column: total', act:r => ({tag:'total ' + total(r), say:`${r.price} × ${r.qty} = ${total(r)}`, show:'= ' + total(r)})}],
+      out:r => [r.item, total(r)]}),
+    Kit.pipeline({table:'orders', color:C, tokLabel:label,
+      stations:[{title:'price × qty', sub:'total', act:r => ({tag:'total ' + total(r), show:'= ' + total(r)})},
+                {title:'WHERE ≥ 200', sub:'price * qty >= 200', filter:true, act:r => ({ok:total(r) >= 200, say:`${total(r)} ${total(r) >= 200 ? '≥' : '<'} 200`})},
+                {title:'ROUND(× 1.05, 2)', sub:'add 5% GST', act:r => { const g = Math.round(total(r)*1.05*100)/100; return {tag:'₹' + g, say:`${total(r)} × 1.05 = ${g}`}; }}],
+      out:r => [r.item, total(r), Math.round(total(r)*1.05*100)/100]}),
+    Kit.pipeline({table:'orders', color:C, tokLabel:r => `${r.item} · qty ${r.qty}`,
+      stations:[{title:'qty / 2', sub:'integer ÷ integer\n= whole number', act:r => ({tag:'pairs ' + Math.floor(r.qty/2), say:`${r.qty} / 2 = ${Math.floor(r.qty/2)}`, color:'#fbbf24'})},
+                {title:'qty % 2', sub:'remainder', act:r => ({tag:'left ' + (r.qty % 2), say:`${r.qty} % 2 = ${r.qty % 2}`})},
+                {title:'qty / 2.0', sub:'a decimal on one side\nkeeps the fraction', act:r => ({tag:'exact ' + r.qty/2, say:`${r.qty} / 2.0 = ${S_fmt(r.qty/2)}`})}],
+      out:r => [r.item, r.qty, Math.floor(r.qty/2), r.qty % 2, r.qty/2]}),
+  ]
+});
+function S_fmt(v){ return Number.isInteger(v) ? v + '.0' : String(v); }
+})();
+
+</script>
+</body>
+</html>

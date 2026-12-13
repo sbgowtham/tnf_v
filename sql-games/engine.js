@@ -472,7 +472,7 @@ function loadSql(){
           if(vals.length && vals.every(v => typeof v === 'number')) return vals.every(Number.isInteger) ? 'INTEGER' : 'REAL';
           return 'TEXT';
         });
-        db.run(`CREATE TABLE ${t.name} (${t.cols.map((c,i) => `${c} ${types[i]}`).join(', ')})`);
+        db.run(t.ddl || `CREATE TABLE ${t.name} (${t.cols.map((c,i) => `${c} ${types[i]}`).join(', ')})`);
         const st = db.prepare(`INSERT INTO ${t.name} VALUES (${t.cols.map(() => '?').join(',')})`);
         t.rows.forEach(r => st.run(r)); st.free();
       }

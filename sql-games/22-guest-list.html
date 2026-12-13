@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest List · IN · NOT IN NULL trap · NOT EXISTS | SQL Arcade</title>
+<meta name="description" content="Learn SQL IN vs NOT IN with subqueries and the NULL trap, and why NOT EXISTS is safer.">
+<meta property="og:title" content="Guest List: an animated SQL game">
+<meta property="og:description" content="Learn SQL IN vs NOT IN with subqueries and the NULL trap, and why NOT EXISTS is safer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Guest List", "intro": "The door staff compare the <b>invited<\/b> list with the <b>arrived<\/b> list. One walk-in never gave a name, so arrived has a NULL. That single NULL breaks <code>NOT IN<\/code> completely.", "tips": [["IN is fine with NULL", "<code>x IN (…, NULL)<\/code> is true when x matches something, so arrivals are found normally."], ["NOT IN + NULL = nothing", "<code>'Bilal' NOT IN ('Asha', NULL)<\/code> means \"Bilal ≠ Asha AND Bilal ≠ NULL\". The second part is unknown, so no row passes."], ["Prefer NOT EXISTS", "NOT EXISTS checks for a matching row, and NULL simply never matches, so the no-shows come back correctly."]], "tables": [{"name": "invited", "cols": ["name"], "rows": [["Asha"], ["Bilal"], ["Chen"], ["Dina"], ["Emeka"]]}, {"name": "arrived", "cols": ["name"], "rows": [["Asha"], ["Chen"], [null], ["Emeka"]]}], "levels": [{"diff": "easy", "title": "Who Showed Up", "sql": "SELECT name\nFROM invited\nWHERE name IN (SELECT name FROM arrived);", "brief": "Each invited guest is checked against the arrived list. Found on the list? In the result.", "cols": ["name"], "answer": [["Asha"], ["Chen"], ["Emeka"]], "ordered": false}, {"diff": "medium", "title": "The NULL Trap", "sql": "SELECT name\nFROM invited\nWHERE name NOT IN (SELECT name FROM arrived);", "brief": "Looks like \"who didn't come\". But the arrived list contains a NULL, and comparing with NULL is <b>unknown<\/b>. Predict carefully!", "cols": ["name"], "answer": [], "ordered": false}, {"diff": "hard", "title": "No-Shows, Done Right", "sql": "SELECT name\nFROM invited i\nWHERE NOT EXISTS (\n  SELECT 1 FROM arrived a\n  WHERE a.name = i.name\n);", "brief": "<code>NOT EXISTS<\/code> asks \"is there a matching arrival row?\". NULL matches nothing, so it can't poison the answer.", "cols": ["name"], "answer": [["Bilal"], ["Dina"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Guest List: IN / NOT IN NULL trap / NOT EXISTS */
+(function(){
+const C = '#f472b6';
+function guest(c, e, S){
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(0, -12, 7, 0, 7); c.fill();
+  c.fillStyle = C; S.rr(c, -10, -4, 20, 20, 6); c.fill();
+  c.fillStyle = '#fff'; c.fillRect(-6, 0, 12, 7); return true;
+}
+const panel = {x:300, y:30, w:500, h:118, title:'arrived (subquery result)', color:'#22d3ee', size:13, lh:20,
+  lines:S => { const arr = S.rows('arrived').map(a => a.name), hit = S.store.hit;
+    return [{text:arr.map(n => n === null ? 'NULL' : n).join('   ·   '), hot:false},
+            {text:hit ? hit : '', color:S.store.hitColor || '#ffcc33'}]; }};
+const names = S => S.rows('arrived').map(a => a.name);
+function lvl(mode){
+  const st = mode === 'easy' ? {title:'name IN (…)', sub:'is the name on the list?', filter:true, act:(r, e, S) => {
+      const ok = names(S).includes(r.name); S.store.hit = ok ? `${r.name} = ${r.name} ✔` : `${r.name} matches nobody (NULL never matches)`; S.store.hitColor = ok ? '#3bff9e' : '#ff5f7a';
+      return {ok, say:ok ? 'on the list ✔' : 'not on the list'}; }}
+    : mode === 'medium' ? {title:'name NOT IN (…)', sub:"x ≠ each value,\nAND-ed together", filter:true, act:(r, e, S) => {
+      const arr = names(S), inList = arr.includes(r.name);
+      if(inList){ S.store.hit = `${r.name} = ${r.name} → NOT IN is false`; S.store.hitColor = '#ff5f7a'; return {ok:false, say:'in the list → false'}; }
+      S.store.hit = arr.map(a => a === null ? `${r.name} ≠ NULL → unknown` : `${r.name} ≠ ${a} ✔`).join('  AND  '); S.store.hitColor = '#a78bfa';
+      return {ok:false, say:'… AND unknown = unknown ✖'}; }}
+    : {title:'NOT EXISTS (…)', sub:'any arrived row with\na.name = i.name?', filter:true, act:(r, e, S) => {
+      const ok = !names(S).includes(r.name); S.store.hit = ok ? `no row where a.name = '${r.name}' → NOT EXISTS ✔` : `found a.name = '${r.name}' → EXISTS, so NOT EXISTS ✖`; S.store.hitColor = ok ? '#3bff9e' : '#ff5f7a';
+      return {ok, say:ok ? 'no match → no-show ✔' : 'arrived ✖'}; }};
+  return Kit.pipeline({table:'invited', color:C, tokLabel:r => r.name, gap:1.4, panel, stations:[st], out:r => [r.name],
+    rejectLabel:mode === 'medium' ? 'FILTERED OUT · every row, thanks to one NULL' : 'FILTERED OUT'});
+}
+SQLGAME.init({ slug:'22-guest-list', drawEntity(c, e, S){ return e.kind === 'tok' ? guest(c, e, S) : false; }, levels:[lvl('easy'), lvl('medium'), lvl('hard')] });
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Trucks · LEFT JOIN + GROUP BY · COUNT(*) vs COUNT(col) | SQL Arcade</title>
+<meta name="description" content="Learn SQL LEFT JOIN with GROUP BY, and why COUNT(*) vs COUNT(column) matters for zero counts.">
+<meta property="og:title" content="Food Trucks: an animated SQL game">
+<meta property="og:description" content="Learn SQL LEFT JOIN with GROUP BY, and why COUNT(*) vs COUNT(column) matters for zero counts.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Food Trucks", "intro": "How many orders did each food truck get? Some trucks sold nothing. An inner join hides them, a LEFT JOIN keeps them, and then <code>COUNT(*)<\/code> quietly counts their NULL row as 1.", "tips": [["Inner join loses zeros", "A truck with no orders has nothing to join to, so it vanishes before GROUP BY ever sees it."], ["COUNT(*) counts the NULL row", "LEFT JOIN gives Momo one row with all order columns NULL. COUNT(*) counts it: 1, which is wrong."], ["COUNT(o.id) is right", "Counting a column from the right table skips NULLs, giving the true 0. COALESCE the SUM for the same reason."]], "tables": [{"name": "trucks", "cols": ["id", "name"], "rows": [[1, "Taco Tuk"], [2, "Dosa Wheels"], [3, "Momo Mobile"], [4, "Waffle Wagon"]]}, {"name": "orders", "cols": ["id", "truck_id", "amount"], "rows": [[1, 1, 120], [2, 2, 90], [3, 1, 150], [4, 2, 60], [5, 2, 110], [6, 1, 80]]}], "levels": [{"diff": "easy", "title": "Busy Trucks", "sql": "SELECT t.name, COUNT(*) AS orders\nFROM trucks t\nJOIN orders o ON o.truck_id = t.id\nGROUP BY t.name;", "brief": "Orders drop into their truck's bin. Inner join: a truck with no orders never gets a bin at all.", "cols": ["name", "orders"], "answer": [["Dosa Wheels", 3], ["Taco Tuk", 3]], "ordered": false}, {"diff": "medium", "title": "The COUNT(*) Trap", "sql": "SELECT t.name, COUNT(*) AS orders\nFROM trucks t\nLEFT JOIN orders o ON o.truck_id = t.id\nGROUP BY t.name;", "brief": "LEFT JOIN keeps every truck. Empty trucks get one NULL ghost row, and <code>COUNT(*)<\/code> counts ghosts too. Predict the counts!", "cols": ["name", "orders"], "answer": [["Dosa Wheels", 3], ["Momo Mobile", 1], ["Taco Tuk", 3], ["Waffle Wagon", 1]], "ordered": false}, {"diff": "hard", "title": "True Zeros", "sql": "SELECT t.name,\n       COUNT(o.id) AS orders,\n       COALESCE(SUM(o.amount), 0) AS revenue\nFROM trucks t\nLEFT JOIN orders o ON o.truck_id = t.id\nGROUP BY t.name;", "brief": "Count a real column (<code>o.id<\/code>): ghosts are skipped and empty trucks show 0. SUM of nothing is NULL, so COALESCE it to 0.", "cols": ["name", "orders", "revenue"], "answer": [["Dosa Wheels", 3, 260], ["Momo Mobile", 0, 0], ["Taco Tuk", 3, 350], ["Waffle Wagon", 0, 0]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Food Trucks: LEFT JOIN + COUNT(*) vs COUNT(col) */
+(function(){
+const C = '#f97316', TC = {'Taco Tuk':'#fbbf24','Dosa Wheels':'#f472b6','Momo Mobile':'#22d3ee','Waffle Wagon':'#a3e635'};
+function receipt(c, e, S){
+  const col = TC[e.truck] || C;
+  c.fillStyle = '#f4f6ff'; c.beginPath(); c.moveTo(-14, -16); c.lineTo(14, -16); c.lineTo(14, 14); for(let k = 0; k < 4; k++){ c.lineTo(14 - k*7 - 3.5, 18); c.lineTo(14 - (k + 1)*7, 14); } c.closePath(); c.fill();
+  c.fillStyle = col; c.fillRect(-14, -16, 28, 6);
+  S.text(c, '₹' + e.data.amount, 0, 2, {size:9, color:'#05070e'}); return true;
+}
+function ghost(c){ c.strokeStyle = '#a78bfa'; c.setLineDash([4,3]); c.lineWidth = 2; c.strokeRect(-14, -16, 28, 32); c.setLineDash([]); c.fillStyle = '#a78bfa'; c.font = '700 9px "JetBrains Mono"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('NULL', 0, 0); return true; }
+let TR = [];
+const nameOf = r => TR.find(t => t.id === r.truck_id).name;
+function lvl(mode){
+  return Kit.groups({srcTitle:'orders', color:C, tokLabel:r => '#' + r.id,
+    items:S => { TR = S.rows('trucks'); return S.rows('orders').map(r => ({r, key:nameOf(r)})); },
+    keys:S => { TR = S.rows('trucks'); const all = TR.map(t => t.name).sort(); return mode === 'easy' ? all.filter(n => S.rows('orders').some(o => nameOf(o) === n)) : all; },
+    binColor:k => TC[k],
+    ghosts:mode === 'easy' ? null : () => ({label:'LEFT JOIN: NULL order'}),
+    binText:(k, real, members) => { const ghost = members.some(m => m.kind === 'ghost');
+      if(mode === 'hard') return `COUNT(o.id) = ${real.length}\nSUM = ${real.length ? real.reduce((s, o) => s + o.amount, 0) : 'NULL → 0'}`;
+      return `COUNT(*) = ${members.length}${ghost ? ' ← ghost!' : ''}`; },
+    onDrop:e => {},
+    agg:(k, real, info) => mode === 'hard' ? {vals:[k, real.length, real.reduce((s, o) => s + o.amount, 0)]} : {vals:[k, info.members.length]},
+    caption:mode === 'easy' ? 'INNER JOIN: trucks without orders never get a bin' : mode === 'medium' ? 'LEFT JOIN + COUNT(*): the NULL row is counted' : 'LEFT JOIN + COUNT(o.id): NULLs are skipped',
+    phase2:mode === 'medium' ? 'COUNT(*) counts rows, even an all-NULL one' : 'one row per truck'});
+}
+SQLGAME.init({ slug:'26-food-trucks',
+  drawEntity(c, e, S){ if(e.kind === 'tok'){ e.truck = e.truck || (TR.length ? nameOf(e.data) : ''); return receipt(c, e, S); } if(e.kind === 'ghost') return ghost(c); return false; },
+  levels:[lvl('easy'), lvl('medium'), lvl('hard')] });
+})();
+
+</script>
+</body>
+</html>

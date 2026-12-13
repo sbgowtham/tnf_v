@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather Station · HAVING · aggregate FILTER (WHERE …) | SQL Arcade</title>
+<meta name="description" content="Learn SQL GROUP BY with HAVING and aggregate FILTER clauses using weather readings.">
+<meta property="og:title" content="Weather Station: an animated SQL game">
+<meta property="og:description" content="Learn SQL GROUP BY with HAVING and aggregate FILTER clauses using weather readings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Weather Station", "intro": "Three cities, three days of readings. Group by city, then ask smarter questions: which cities got real rain (<code>HAVING<\/code>), and how to count or average only <b>some<\/b> rows inside a group (<code>FILTER<\/code>).", "tips": [["FILTER (WHERE …)", "<code>COUNT(*) FILTER (WHERE rain_mm &gt; 0)<\/code> counts only the rainy rows of each group. Same as <code>SUM(CASE WHEN … THEN 1 ELSE 0 END)<\/code>."], ["Two aggregates, two filters", "Each aggregate can have its own FILTER, so one query compares dry vs wet days side by side."], ["HAVING judges whole groups", "<code>HAVING SUM(rain_mm) &gt; 20<\/code> keeps or drops each city as a unit."]], "tables": [{"name": "readings", "cols": ["city", "day", "rain_mm", "temp"], "rows": [["Mumbai", 1, 12, 29], ["Mumbai", 2, 0, 31], ["Mumbai", 3, 25, 28], ["Chennai", 1, 0, 34], ["Chennai", 2, 3, 33], ["Chennai", 3, 0, 35], ["Shimla", 1, 8, 14], ["Shimla", 2, 15, 12], ["Shimla", 3, 0, 16]]}], "levels": [{"diff": "easy", "title": "Monsoon Cities", "sql": "SELECT city, SUM(rain_mm) AS total_rain\nFROM readings\nGROUP BY city\nHAVING SUM(rain_mm) > 20;", "brief": "Readings drop into city bins and the rain adds up. Then HAVING inspects each bin: more than 20 mm ships, the rest are stamped out.", "cols": ["city", "total_rain"], "answer": [["Mumbai", 37], ["Shimla", 23]], "ordered": false}, {"diff": "medium", "title": "Rainy Days", "sql": "SELECT city,\n       COUNT(*) FILTER (WHERE rain_mm > 0) AS rainy_days,\n       COUNT(*) AS days\nFROM readings\nGROUP BY city;", "brief": "Two counters per bin: one counts every reading, the other only readings with rain.", "cols": ["city", "rainy_days", "days"], "answer": [["Chennai", 1, 3], ["Mumbai", 2, 3], ["Shimla", 2, 3]], "ordered": false}, {"diff": "hard", "title": "Dry vs Wet", "sql": "SELECT city,\n       AVG(temp) FILTER (WHERE rain_mm = 0) AS dry_avg,\n       AVG(temp) FILTER (WHERE rain_mm > 0) AS wet_avg\nFROM readings\nGROUP BY city;", "brief": "Split each bin's temperatures into dry and wet days and average each side separately. Rain cools things down!", "cols": ["city", "dry_avg", "wet_avg"], "answer": [["Chennai", 34.5, 33.0], ["Mumbai", 31.0, 28.5], ["Shimla", 16.0, 13.0]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Weather Station: HAVING / FILTER */
+(function(){
+const C = '#38bdf8', CC = {Chennai:'#fb923c', Mumbai:'#38bdf8', Shimla:'#a78bfa'};
+function badge(c, e, S){
+  const wet = e.data.rain_mm > 0;
+  if(wet){ c.fillStyle = '#cbd5e1'; c.beginPath(); c.arc(-6, -4, 8, 0, 7); c.arc(5, -6, 10, 0, 7); c.arc(12, -1, 6, 0, 7); c.fill();
+    c.strokeStyle = '#38bdf8'; c.lineWidth = 2; for(let k = 0; k < 3; k++){ c.beginPath(); c.moveTo(-4 + k*7, 6); c.lineTo(-6 + k*7, 13); c.stroke(); } }
+  else { c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill(); c.strokeStyle = '#fbbf24'; c.lineWidth = 2; for(let k = 0; k < 8; k++){ const a = k*Math.PI/4; c.beginPath(); c.moveTo(Math.cos(a)*12, Math.sin(a)*12); c.lineTo(Math.cos(a)*16, Math.sin(a)*16); c.stroke(); } }
+  return true;
+}
+const avg = a => a.length ? a.reduce((s, x) => s + x, 0)/a.length : null;
+function lvl(mode){
+  return Kit.groups({table:'readings', color:C, tokLabel:r => `${r.rain_mm}mm`, labelY:24, key:r => r.city, keys:S => [...new Set(S.rows('readings').map(r => r.city))].sort(), binColor:k => CC[k],
+    having:mode === 'easy', inBinScale:.8,
+    binText:(k, rows) => mode === 'easy' ? `SUM(rain) = ${rows.reduce((s, r) => s + r.rain_mm, 0)}`
+      : mode === 'medium' ? `rainy ${rows.filter(r => r.rain_mm > 0).length} · all ${rows.length}`
+      : `dry ${S_f(avg(rows.filter(r => r.rain_mm === 0).map(r => r.temp)))} · wet ${S_f(avg(rows.filter(r => r.rain_mm > 0).map(r => r.temp)))}`,
+    agg:(k, rows) => { const sum = rows.reduce((s, r) => s + r.rain_mm, 0);
+      if(mode === 'easy') return sum > 20 ? {vals:[k, sum]} : {ok:false};
+      if(mode === 'medium') return {vals:[k, rows.filter(r => r.rain_mm > 0).length, rows.length]};
+      return {vals:[k, avg(rows.filter(r => r.rain_mm === 0).map(r => r.temp)), avg(rows.filter(r => r.rain_mm > 0).map(r => r.temp))]}; },
+    caption:mode === 'easy' ? 'HAVING SUM(rain_mm) > 20' : mode === 'medium' ? 'COUNT(*) FILTER (WHERE rain_mm > 0)' : 'AVG(temp) FILTER (WHERE …) per side',
+    passText:'> 20 ✔', failText:'≤ 20 ✖'});
+}
+function S_f(v){ return v === null ? '-' : Math.round(v*10)/10; }
+SQLGAME.init({ slug:'27-weather-station', drawEntity(c, e, S){ return e.kind === 'tok' ? badge(c, e, S) : false; }, levels:[lvl('easy'), lvl('medium'), lvl('hard')] });
+})();
+
+</script>
+</body>
+</html>

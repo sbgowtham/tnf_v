@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pet Shelter · EXISTS · NOT EXISTS · scalar subquery | SQL Arcade</title>
+<meta name="description" content="Learn SQL EXISTS and NOT EXISTS correlated subqueries with animal shelters.">
+<meta property="og:title" content="Pet Shelter: an animated SQL game">
+<meta property="og:description" content="Learn SQL EXISTS and NOT EXISTS correlated subqueries with animal shelters.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Pet Shelter", "intro": "<code>EXISTS<\/code> only asks one thing: <b>is there at least one matching row?<\/b> For each shelter, a scout searches the pets list and stops the moment it finds a match.", "tips": [["EXISTS stops early", "One match is enough, so the database can stop scanning. That makes EXISTS fast for \"has any\" checks."], ["SELECT 1 is fine", "What the subquery selects doesn't matter. Only whether a row exists."], ["No duplicates", "A JOIN would repeat Bark Barn once per matching pet. EXISTS keeps each shelter once."]], "tables": [{"name": "shelters", "cols": ["id", "name", "city"], "rows": [[1, "Paw Palace", "Chennai"], [2, "Happy Tails", "Pune"], [3, "Whisker Inn", "Delhi"], [4, "Bark Barn", "Goa"]]}, {"name": "pets", "cols": ["id", "shelter_id", "kind", "age"], "rows": [[1, 1, "dog", 3], [2, 1, "cat", 1], [3, 2, "cat", 2], [4, 2, "cat", 0], [5, 4, "dog", 0], [6, 4, "rabbit", 1]]}], "levels": [{"diff": "easy", "title": "Has a Dog", "sql": "SELECT name\nFROM shelters s\nWHERE EXISTS (\n  SELECT 1 FROM pets p\n  WHERE p.shelter_id = s.id AND p.kind = 'dog'\n);", "brief": "For each shelter, the scout searches its pets for a dog. The first dog found ends the search: shelter kept.", "cols": ["name"], "answer": [["Paw Palace"], ["Bark Barn"]], "ordered": false}, {"diff": "medium", "title": "Empty Kennels", "sql": "SELECT name\nFROM shelters s\nWHERE NOT EXISTS (\n  SELECT 1 FROM pets p WHERE p.shelter_id = s.id\n);", "brief": "Flip it: keep shelters where the search finds <b>nothing<\/b> at all.", "cols": ["name"], "answer": [["Whisker Inn"]], "ordered": false}, {"diff": "hard", "title": "Baby Animals", "sql": "SELECT name,\n       (SELECT COUNT(*) FROM pets p\n        WHERE p.shelter_id = s.id) AS pets\nFROM shelters s\nWHERE EXISTS (\n  SELECT 1 FROM pets p\n  WHERE p.shelter_id = s.id AND p.age = 0\n);", "brief": "Keep shelters with at least one newborn (<code>age = 0<\/code>), and count all their pets with a second correlated subquery in SELECT.", "cols": ["name", "pets"], "answer": [["Happy Tails", 2], ["Bark Barn", 2]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Pet Shelter: EXISTS / NOT EXISTS */
+(function(){
+const C = '#a3e635';
+function house(c, e, S){
+  c.fillStyle = '#c2410c'; c.beginPath(); c.moveTo(-18, -4); c.lineTo(0, -20); c.lineTo(18, -4); c.closePath(); c.fill();
+  c.fillStyle = '#fde68a'; c.fillRect(-14, -4, 28, 20); c.fillStyle = '#7c2d12'; c.fillRect(-4, 4, 8, 12);
+  return true;
+}
+const panel = {x:300, y:28, w:500, h:124, title:'pets (searched by the subquery)', color:'#22d3ee', size:10, lh:15, align:'left',
+  lines:S => S.rows('pets').map(p => { const sc = S.store.scan, seen = sc && sc.seen.includes(p.id), hit = sc && sc.hit === p.id;
+    return {text:`${hit ? '▶ ' : seen ? '· ' : '  '}pet ${p.id}  shelter_id ${p.shelter_id}  ${p.kind}  age ${p.age}`, color:hit ? '#3bff9e' : seen ? '#ffcc33' : '#5b6696'}; })};
+function search(S, r, test){
+  const pets = S.rows('pets'), seen = []; let hit = null;
+  for(const p of pets){ if(p.shelter_id !== r.id) continue; seen.push(p.id); if(test(p)){ hit = p.id; break; } }
+  S.store.scan = {seen, hit}; return hit;
+}
+function lvl(mode){
+  const stations = [];
+  if(mode === 'easy') stations.push({title:'EXISTS (dog)', sub:'stops at the first dog', filter:true, wait:.8, act:(r, e, S) => { const h = search(S, r, p => p.kind === 'dog'); return {ok:h !== null, say:h !== null ? `found pet ${h} → stop ✔` : 'no dog ✖'}; }});
+  if(mode === 'medium') stations.push({title:'NOT EXISTS (pet)', sub:'any pet at all?', filter:true, wait:.8, act:(r, e, S) => { const h = search(S, r, () => true); return {ok:h === null, say:h === null ? 'empty → keep ✔' : `has pet ${h} ✖`}; }});
+  if(mode === 'hard'){
+    stations.push({title:'EXISTS (age = 0)', sub:'any newborn?', filter:true, wait:.8, act:(r, e, S) => { const h = search(S, r, p => p.age === 0); return {ok:h !== null, say:h !== null ? `newborn pet ${h} ✔` : 'no newborn ✖'}; }});
+    stations.push({title:'(SELECT COUNT(*))', sub:'scalar subquery\nruns per row', act:(r, e, S) => { const n = S.rows('pets').filter(p => p.shelter_id === r.id).length; e.v.n = n; S.store.scan = {seen:S.rows('pets').filter(p => p.shelter_id === r.id).map(p => p.id), hit:null}; return {tag:'pets ' + n, say:`COUNT = ${n}`}; }});
+  }
+  return Kit.pipeline({table:'shelters', color:C, tokLabel:r => r.name, gap:1.6, panel, stations,
+    out:(r, e) => mode === 'hard' ? [r.name, e.v.n] : [r.name]});
+}
+SQLGAME.init({ slug:'23-pet-shelter', drawEntity(c, e, S){ return e.kind === 'tok' ? house(c, e, S) : false; }, levels:[lvl('easy'), lvl('medium'), lvl('hard')] });
+})();
+
+</script>
+</body>
+</html>

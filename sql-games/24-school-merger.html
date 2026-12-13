@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Merger · LEFT · RIGHT · FULL OUTER JOIN | SQL Arcade</title>
+<meta name="description" content="Learn SQL LEFT JOIN, RIGHT JOIN and FULL OUTER JOIN as two schools merge their rosters.">
+<meta property="og:title" content="School Merger: an animated SQL game">
+<meta property="og:description" content="Learn SQL LEFT JOIN, RIGHT JOIN and FULL OUTER JOIN as two schools merge their rosters.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "School Merger", "intro": "Two schools merge. School A knows grades, school B knows clubs. Which side keeps its unmatched students depends on the join: <code>LEFT<\/code> keeps A, <code>RIGHT<\/code> keeps B, <code>FULL OUTER<\/code> keeps everyone.", "tips": [["RIGHT = flipped LEFT", "<code>A RIGHT JOIN B<\/code> gives the same rows as <code>B LEFT JOIN A<\/code>. Many teams only ever write LEFT."], ["FULL OUTER keeps both", "Matched rows once, plus unmatched rows from both sides with NULLs on the missing side."], ["COALESCE the key", "After a FULL join the name can be on either side, so <code>COALESCE(a.student, b.student)<\/code> builds one clean column."]], "tables": [{"name": "school_a", "cols": ["student", "grade"], "rows": [["Arun", 9], ["Bhavna", 10], ["Chitra", 9], ["Deepak", 11]]}, {"name": "school_b", "cols": ["student", "club"], "rows": [["Chitra", "Chess"], ["Deepak", "Robotics"], ["Esha", "Drama"], ["Farhan", "Chess"]]}], "levels": [{"diff": "easy", "title": "Keep School A", "sql": "SELECT a.student, a.grade, b.club\nFROM school_a a\nLEFT JOIN school_b b\n  ON a.student = b.student;", "brief": "Every school A student looks for a twin in school B. No twin? They stay, with a NULL club.", "cols": ["student", "grade", "club"], "answer": [["Arun", 9, null], ["Bhavna", 10, null], ["Chitra", 9, "Chess"], ["Deepak", 11, "Robotics"]], "ordered": false}, {"diff": "medium", "title": "Keep School B", "sql": "SELECT b.student, a.grade, b.club\nFROM school_a a\nRIGHT JOIN school_b b\n  ON a.student = b.student;", "brief": "Now school B drives. Every B student stays; the ones not in A get a NULL grade.", "cols": ["student", "grade", "club"], "answer": [["Chitra", 9, "Chess"], ["Deepak", 11, "Robotics"], ["Esha", null, "Drama"], ["Farhan", null, "Chess"]], "ordered": false}, {"diff": "hard", "title": "Everyone Stays", "sql": "SELECT COALESCE(a.student, b.student) AS student,\n       a.grade, b.club\nFROM school_a a\nFULL OUTER JOIN school_b b\n  ON a.student = b.student;", "brief": "Matched pairs appear once; unmatched students from <b>both<\/b> schools stay too. COALESCE picks whichever name exists.", "cols": ["student", "grade", "club"], "answer": [["Arun", 9, null], ["Bhavna", 10, null], ["Chitra", 9, "Chess"], ["Deepak", 11, "Robotics"], ["Esha", null, "Drama"], ["Farhan", null, "Chess"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* School Merger: LEFT / RIGHT / FULL OUTER JOIN */
+(function(){
+function kid(c, e, S){
+  const col = e.side === 'L' ? '#60a5fa' : '#f472b6';
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(0, -12, 7, 0, 7); c.fill();
+  c.fillStyle = col; S.rr(c, -10, -4, 20, 20, 6); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.3)'; S.rr(c, 6, -2, 7, 14, 3); c.fill();
+  return true;
+}
+const base = {left:{table:'school_a', title:'school_a a', color:'#60a5fa', label:r => `${r.student} · gr ${r.grade}`},
+              right:{table:'school_b', title:'school_b b', color:'#f472b6', label:r => `${r.student} · ${r.club}`},
+              match:(a, b) => a.student === b.student, on:'ON a.student = b.student'};
+SQLGAME.init({
+  slug:'24-school-merger',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? kid(c, e, S) : false; },
+  levels:[
+    Kit.pairs(Object.assign({}, base, {mode:'left', joinName:'LEFT JOIN', out:(a, b) => [a.student, a.grade, b ? b.club : null]})),
+    Kit.pairs(Object.assign({}, base, {mode:'right', joinName:'RIGHT JOIN', out:(a, b) => [b.student, a ? a.grade : null, b.club]})),
+    Kit.pairs(Object.assign({}, base, {mode:'full', joinName:'FULL OUTER JOIN', out:(a, b) => [a ? a.student : b.student, a ? a.grade : null, b ? b.club : null]})),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>
