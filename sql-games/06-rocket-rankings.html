@@ -100,7 +100,7 @@ function level(mode){
             }
           }), S.T.wt(.45)));
           ctl.do(S.T.wt(.4), S.T.cl(() => { S.store.phase = 'SELECT: every rocket is still a row'; }));
-          sorted.forEach(e => ctl.do(S.T.cl(() => fly(e)), S.T.wt(.45)));
+          sorted.forEach(e => ctl.do(S.T.cl(() => fly(e)), S.T.wt(.3), S.T.un(() => e.delivered)));
           out.push(...sorted);
         } else {
           S.store.phase = 'numbering restarts in every PARTITION';
@@ -111,7 +111,7 @@ function level(mode){
           ctl.do(S.T.wt(.4), S.T.cl(() => { S.store.phase = 'WHERE rn = 1: captains only'; }));
           Object.keys(ZONES).forEach(team => {
             rs.filter(e => e.data.team === team).sort(byScore).forEach((e, k) => {
-              if(k === 0){ e.val = [team, e.data.name, e.data.score]; out.push(e); ctl.do(S.T.cl(() => fly(e)), S.T.wt(.5)); }
+              if(k === 0){ e.val = [team, e.data.name, e.data.score]; out.push(e); ctl.do(S.T.cl(() => fly(e)), S.T.wt(.3), S.T.un(() => e.delivered)); }
               else ctl.do(S.T.cl(() => { S.bubble(e, 'rn ≠ 1 ✖', '#ff3b4e', .8, false); e.do(S.T.fd(.25, .4), S.T.cl(S.done)); }), S.T.wt(.2));
             });
           });
@@ -120,7 +120,7 @@ function level(mode){
       });
       function fly(e){
         e.flame = true; e.label = '';
-        e.do(S.T.mv(e.x, 140, 260), S.T.mv(RES.x + RES.w/2, RES.y + 80, 330), S.T.cl(() => { S.addRow(e.val); e.flame = false; }), S.T.sc(.4, .3), S.T.fd(0, .2), S.T.cl(S.done));
+        e.do(S.T.mv(e.x, 140, 260), S.T.mv(RES.x + RES.w/2, RES.y + 80, 330), S.T.cl(() => { S.addRow(e.val); e.flame = false; e.delivered = true; }), S.T.sc(.4, .3), S.T.fd(0, .2), S.T.cl(S.done));
       }
       S.finishWhen(() => S.store.queued && out.every(e => e.finished));
     }
