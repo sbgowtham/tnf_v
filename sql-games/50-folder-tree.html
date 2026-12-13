@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folder Tree · Recursive paths · depth · subtree SUM | SQL Arcade</title>
+<meta name="description" content="Learn recursive CTEs on hierarchies: building full paths, depth filters, and totalling a subtree.">
+<meta property="og:title" content="Folder Tree: an animated SQL game">
+<meta property="og:description" content="Learn recursive CTEs on hierarchies: building full paths, depth filters, and totalling a subtree.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Folder Tree", "intro": "Folders point to their parent. A recursive CTE walks down from the root, and at each level it <b>glues<\/b> the child's name onto the parent's path. The same walk can collect a whole subtree to total its size.", "tips": [["Carry state down", "Each recursive step can compute new columns from the parent row: path || '/' || name, depth + 1."], ["Start anywhere", "The anchor doesn't have to be the root: start at 'photos' to walk just that branch."], ["Then aggregate", "Once the CTE lists the subtree ids, a plain SUM over them gives the branch size."]], "tables": [{"name": "folders", "cols": ["id", "name", "parent_id", "size_kb"], "rows": [[1, "root", null, 0], [2, "docs", 1, 10], [3, "photos", 1, 50], [4, "cv", 2, 5], [5, "trips", 3, 120], [6, "goa", 5, 80], [7, "notes", 2, 3]]}], "levels": [{"diff": "easy", "title": "Full Paths", "sql": "WITH RECURSIVE t(id, path) AS (\n  SELECT id, name FROM folders WHERE parent_id IS NULL\n  UNION ALL\n  SELECT f.id, t.path || '/' || f.name\n  FROM folders f JOIN t ON f.parent_id = t.id\n)\nSELECT path FROM t;", "brief": "Start at the root. Every step visits the children of the level just built and extends their path.", "cols": ["path"], "answer": [["root"], ["root/docs"], ["root/photos"], ["root/docs/cv"], ["root/docs/notes"], ["root/photos/trips"], ["root/photos/trips/goa"]], "ordered": false}, {"diff": "medium", "title": "Just the Photos", "sql": "WITH RECURSIVE t(id, path, depth) AS (\n  SELECT id, name, 0 FROM folders WHERE parent_id IS NULL\n  UNION ALL\n  SELECT f.id, t.path || '/' || f.name, t.depth + 1\n  FROM folders f JOIN t ON f.parent_id = t.id\n)\nSELECT path, depth FROM t\nWHERE path LIKE 'root/photos%';", "brief": "Carry a depth counter down the tree too, then keep only the photos branch.", "cols": ["path", "depth"], "answer": [["root/photos", 1], ["root/photos/trips", 2], ["root/photos/trips/goa", 3]], "ordered": false}, {"diff": "hard", "title": "Branch Size", "sql": "WITH RECURSIVE sub(id) AS (\n  SELECT id FROM folders WHERE name = 'photos'\n  UNION ALL\n  SELECT f.id FROM folders f JOIN sub ON f.parent_id = sub.id\n)\nSELECT COUNT(*) AS folders, SUM(size_kb) AS total_kb\nFROM folders\nWHERE id IN (SELECT id FROM sub);", "brief": "Anchor at photos, collect every folder beneath it, then total their sizes in one row.", "cols": ["folders", "total_kb"], "answer": [[3, 250]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Folder Tree: recursive CTE paths, depth filter, subtree size (custom tree) */
+(function(){
+const C = '#fbbf24', TREE = {x:200, y:36, w:630, h:476};
+let POS = {};
+function layout(rows){
+  const kids = id => rows.filter(r => r.parent_id === id).sort((a, b) => a.id - b.id);
+  let slot = 0; const pos = {};
+  (function place(r, d){ const ch = kids(r.id); if(!ch.length){ pos[r.id] = {x:TREE.x + 70 + slot*96, y:TREE.y + 70 + d*120}; slot++; }
+    else { ch.forEach(cr => place(cr, d + 1)); pos[r.id] = {x:(pos[ch[0].id].x + pos[ch[ch.length - 1].id].x)/2, y:TREE.y + 70 + d*120}; } })(rows.find(r => r.parent_id === null), 0);
+  return pos;
+}
+function folder(c, e, S){
+  const lit = e.lit;
+  c.fillStyle = lit ? '#fbbf24' : '#3a4058'; S.rr(c, -20, -12, 16, 6, 2); c.fill(); S.rr(c, -20, -8, 40, 24, 4); c.fill();
+  S.text(c, e.data.name, 0, 4, {size:10, color:lit ? '#05070e' : '#9aa7c7'});
+  return true;
+}
+function lvl(mode){
+  return {
+    draw(c, S){
+      const rows = S.rows('folders'); POS = layout(rows);
+      S.panel(c, TREE.x, TREE.y, TREE.w, TREE.h, {title:'folders (parent_id → id)', color:C});
+      rows.forEach(r => { if(r.parent_id === null) return; const a = POS[r.parent_id], b = POS[r.id]; c.strokeStyle = '#2b3558'; c.lineWidth = 2; c.beginPath(); c.moveTo(a.x, a.y + 16); c.lineTo(a.x, (a.y + b.y)/2); c.lineTo(b.x, (a.y + b.y)/2); c.lineTo(b.x, b.y - 12); c.stroke(); });
+      for(let d = 0; d < 4; d++) S.text(c, 'depth ' + d, TREE.x + 30, TREE.y + 70 + d*120, {size:9, color:'#3a4672'});
+      S.panel(c, Kit.RES.x, Kit.RES.y, Kit.RES.w, Kit.RES.h, {title:'RESULT', color:'#3bff9e'});
+    },
+    over(c, S){
+      const st = S.store;
+      (st.edges || []).forEach(([p, ch]) => { const a = POS[p], b = POS[ch]; c.save(); c.strokeStyle = '#fbbf24'; c.lineWidth = 3; c.shadowColor = '#fbbf24'; c.shadowBlur = 8;
+        c.beginPath(); c.moveTo(a.x, a.y + 16); c.lineTo(a.x, (a.y + b.y)/2); c.lineTo(b.x, (a.y + b.y)/2); c.lineTo(b.x, b.y - 12); c.stroke(); c.restore(); });
+      if(st.phase) S.pill(c, st.phase, 515, 18, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
+      if(st.iter) S.pill(c, st.iter, 515, 528, {bg:'#fbbf24', color:'#05070e', size:11});
+    },
+    play(S){
+      const rows = S.rows('folders'), st = S.store; st.edges = [];
+      const nodes = Object.fromEntries(rows.map(r => [r.id, S.spawn({kind:'node', data:r, x:POS[r.id].x, y:POS[r.id].y, z:3, alpha:.55, labelY:28, label:''})]));
+      const anchor = mode === 'hard' ? rows.filter(r => r.name === 'photos') : rows.filter(r => r.parent_id === null);
+      const info = {}; anchor.forEach(r => info[r.id] = {path:r.name, depth:0});
+      const levels = []; let cur = anchor;
+      while(cur.length){ levels.push(cur); const ids = cur.map(r => r.id); const next = rows.filter(r => ids.includes(r.parent_id)).sort((a, b) => a.id - b.id);
+        next.forEach(r => info[r.id] = {path:info[r.parent_id].path + '/' + r.name, depth:info[r.parent_id].depth + 1}); cur = next; }
+      const visited = [];
+      const ctl = S.ctrl().do(S.T.wt(.4));
+      levels.forEach((lv, d) => {
+        ctl.do(S.T.cl(() => { st.phase = d === 0 ? (mode === 'hard' ? "ANCHOR: WHERE name = 'photos'" : 'ANCHOR: WHERE parent_id IS NULL') : `STEP ${d}: JOIN children of the level just built`; st.iter = d === 0 ? 'anchor' : `iteration ${d}`; }), S.T.wt(.7));
+        lv.forEach(r => ctl.do(S.T.cl(() => {
+          const e = nodes[r.id]; e.lit = true; e.alpha = 1; visited.push(r);
+          if(r.parent_id !== null && info[r.parent_id]) st.edges.push([r.parent_id, r.id]);
+          e.tag = {text:mode === 'hard' ? r.size_kb + ' kb' : mode === 'medium' ? `${info[r.id].path} · d${info[r.id].depth}` : info[r.id].path, bg:'#fbbf24', color:'#05070e', size:9};
+          S.bubble(e, d === 0 ? 'anchor row' : `parent_id ${r.parent_id} ✔`, '#3bff9e', .6);
+        }), S.T.wt(.55)));
+      });
+      ctl.do(S.T.cl(() => { st.iter = levels.length ? 'next step finds no children → stop' : ''; }), S.T.wt(.8), S.T.cl(() => {
+        const c2 = S.ctrl();
+        if(mode === 'easy'){ st.phase = 'SELECT path FROM t'; Kit.emitChips(S, c2, visited.map(r => ({vals:[info[r.id].path], x:nodes[r.id].x, y:nodes[r.id].y})), C); }
+        else if(mode === 'medium'){
+          st.phase = "WHERE path LIKE 'root/photos%'";
+          visited.forEach(r => { if(!info[r.id].path.startsWith('root/photos')) nodes[r.id].do(S.T.fd(.3, .4)); });
+          Kit.emitChips(S, c2, visited.filter(r => info[r.id].path.startsWith('root/photos')).map(r => ({vals:[info[r.id].path, info[r.id].depth], x:nodes[r.id].x, y:nodes[r.id].y})), C);
+        } else { st.phase = 'COUNT(*) and SUM(size_kb) over the subtree'; Kit.emitChips(S, c2, [{vals:[visited.length, visited.reduce((s, r) => s + r.size_kb, 0)], x:POS[3].x, y:POS[3].y}], C); }
+        c2.do(S.T.cl(() => { st.queued = true; }));
+      }));
+      S.finishWhen(() => st.queued);
+    }
+  };
+}
+SQLGAME.init({ slug:'50-folder-tree', drawEntity(c, e, S){ return e.kind === 'node' ? folder(c, e, S) : false; }, levels:[lvl('easy'), lvl('medium'), lvl('hard')] });
+})();
+
+</script>
+</body>
+</html>

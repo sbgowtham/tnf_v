@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcade Sessions · Sessionization · LAG gap · running SUM of flags | SQL Arcade</title>
+<meta name="description" content="Learn SQL sessionization: LAG to measure gaps, a CASE flag for new sessions, and a running SUM to number them.">
+<meta property="og:title" content="Arcade Sessions: an animated SQL game">
+<meta property="og:description" content="Learn SQL sessionization: LAG to measure gaps, a CASE flag for new sessions, and a running SUM to number them.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Arcade Sessions", "intro": "A player taps \"play\" at different minutes. A break of more than 30 minutes starts a new <b>session<\/b>. The classic recipe: measure the gap with <code>LAG<\/code>, flag big gaps with CASE, then a running SUM of the flags numbers the sessions.", "tips": [["Gap = LAG difference", "The first play has no previous one, so its gap is NULL. Treat NULL as \"new session\"."], ["Flag, then running SUM", "Flags look like 1,0,0,1,0,1,0,0. Their running total is 1,1,1,2,2,3,3,3: session numbers!"], ["Real-world use", "Web analytics, app usage, support tickets: anywhere activity comes in bursts."]], "tables": [{"name": "plays", "cols": ["minute"], "rows": [[0], [5], [12], [50], [55], [120], [125], [131]]}], "levels": [{"diff": "easy", "title": "Measure the Gaps", "sql": "SELECT minute,\n       minute - LAG(minute) OVER (ORDER BY minute) AS gap\nFROM plays;", "brief": "Each play looks back at the previous one and measures the break. Big gaps stand out.", "cols": ["minute", "gap"], "answer": [[0, null], [5, 5], [12, 7], [50, 38], [55, 5], [120, 65], [125, 5], [131, 6]], "ordered": false}, {"diff": "medium", "title": "Number the Sessions", "sql": "WITH g AS (\n  SELECT minute, minute - LAG(minute) OVER (ORDER BY minute) AS gap\n  FROM plays\n), f AS (\n  SELECT minute,\n         CASE WHEN gap IS NULL OR gap > 30 THEN 1 ELSE 0 END AS new_session\n  FROM g\n)\nSELECT minute, SUM(new_session) OVER (ORDER BY minute) AS session\nFROM f;", "brief": "Flag every play that starts a new session (gap over 30 or no previous play), then a running SUM turns the flags into session numbers.", "cols": ["minute", "session"], "answer": [[0, 1], [5, 1], [12, 1], [50, 2], [55, 2], [120, 3], [125, 3], [131, 3]], "ordered": false}, {"diff": "hard", "title": "Session Summary", "sql": "WITH g AS (\n  SELECT minute, minute - LAG(minute) OVER (ORDER BY minute) AS gap\n  FROM plays\n), f AS (\n  SELECT minute,\n         SUM(CASE WHEN gap IS NULL OR gap > 30 THEN 1 ELSE 0 END)\n           OVER (ORDER BY minute) AS session\n  FROM g\n)\nSELECT session, MIN(minute) AS start_min,\n       MAX(minute) AS end_min, COUNT(*) AS plays\nFROM f\nGROUP BY session;", "brief": "Number the sessions, then collapse each into one row: when it started, when it ended, and how many plays it had.", "cols": ["session", "start_min", "end_min", "plays"], "answer": [[1, 0, 12, 3], [2, 50, 55, 2], [3, 120, 131, 3]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Arcade Sessions: sessionization with LAG + flag + running SUM */
+(function(){
+const C = '#e879f9', SES = ['#3bff9e', '#22e4ff', '#ff2e88', '#ffcc33'];
+function token(c, e, S){
+  const s = e.res && e.res.session ? SES[(e.res.session - 1) % 4] : '#e879f9';
+  c.fillStyle = s; c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fill();
+  c.fillStyle = '#05070e'; c.beginPath(); c.arc(0, 0, 11, 0, 7); c.fill();
+  S.text(c, String(e.data.minute), 0, 1, {size:10, color:s});
+  return true;
+}
+const ord = (a, b) => a.minute - b.minute;
+const gap = ({list, i}) => i ? list[i].minute - list[i - 1].minute : null;
+const sess = ctx => { let s = 0; for(let k = 0; k <= ctx.i; k++){ const g = k ? ctx.list[k].minute - ctx.list[k - 1].minute : null; if(g === null || g > 30) s++; } return s; };
+SQLGAME.init({
+  slug:'48-arcade-sessions',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? token(c, e, S) : false; },
+  levels:[
+    Kit.lineup({table:'plays', color:C, tokLabel:r => 'min ' + r.minute, order:ord, dx:72, phase2:'gap = minute − LAG(minute)',
+      link:({r, prev}) => String(r.minute - prev.minute), annotate:ctx => { const g = gap(ctx); return {tag:'gap ' + (g === null ? 'NULL' : g), tagBg:g === null ? '#a78bfa' : g > 30 ? '#ff5f7a' : C, vals:[ctx.r.minute, g]}; }}),
+    Kit.lineup({table:'plays', color:C, tokLabel:r => 'min ' + r.minute, order:ord, dx:72, phase2:'flag gap > 30 (or NULL), then running SUM',
+      link:({r, prev}) => String(r.minute - prev.minute), annotate:ctx => { const g = gap(ctx), s = sess(ctx), flag = g === null || g > 30; return {tag:'session ' + s, tagBg:SES[(s - 1) % 4], say:flag ? 'new session (flag 1)' : '', session:s, vals:[ctx.r.minute, s]}; }}),
+    Kit.lineup({table:'plays', color:C, tokLabel:r => 'min ' + r.minute, order:ord, dx:72, phase2:'session = running SUM of new-session flags',
+      annotate:ctx => { const s = sess(ctx); return {tag:'session ' + s, tagBg:SES[(s - 1) % 4], session:s, vals:[ctx.r.minute, s]}; },
+      collapse:{key:e => e.res.session, text:g => `${g.toks.length} plays`, agg:g => [g.toks[0].res.session, g.toks[0].data.minute, g.toks[g.toks.length - 1].data.minute, g.toks.length]}}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

@@ -70,8 +70,9 @@ const T = {
   un:cond => ({type:'until', cond}),
 };
 const world = { ents:[], time:0, speed:1, active:false, runId:0 };
+let spawnSeq = 0;
 function spawn(p){
-  const e = Object.assign({x:0, y:0, angle:0, target:0, alpha:1, scale:1, z:0, kind:'token', w:40, h:24, spd:200,
+  const e = Object.assign({id:++spawnSeq, x:0, y:0, angle:0, target:0, alpha:1, scale:1, z:0, kind:'token', w:40, h:24, spd:200,
     color:'#fff', label:'', tasks:[], bubble:null, finished:false, steer:false, data:null}, p);
   e.do = (...ts) => { e.tasks.push(...ts); return e; };
   world.ents.push(e);

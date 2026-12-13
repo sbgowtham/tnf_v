@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Funnel · COUNT(DISTINCT) · funnel order · conversion % | SQL Arcade</title>
+<meta name="description" content="Learn SQL funnel analysis: COUNT(DISTINCT) per step, custom sort order with CASE, and conversion percentages.">
+<meta property="og:title" content="App Funnel: an animated SQL game">
+<meta property="og:description" content="Learn SQL funnel analysis: COUNT(DISTINCT) per step, custom sort order with CASE, and conversion percentages.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "App Funnel", "intro": "Users move through an app: visit → signup → purchase. Events can repeat, so the right question is \"how many <b>distinct<\/b> users reached each step?\", then what percentage of visitors made it.", "tips": [["Events ≠ users", "u4 visited twice. COUNT(*) says 6 visits; COUNT(DISTINCT user_id) says 5 visitors."], ["Custom order", "Alphabetical order puts purchase first. <code>ORDER BY CASE step WHEN 'visit' THEN 1 …<\/code> restores the funnel order."], ["Percent of the top", "Divide each step by the visit count (a scalar subquery) and multiply by 100.0."]], "tables": [{"name": "events", "cols": ["user_id", "step"], "rows": [["u1", "visit"], ["u1", "signup"], ["u1", "purchase"], ["u2", "visit"], ["u2", "signup"], ["u3", "visit"], ["u4", "visit"], ["u4", "visit"], ["u4", "signup"], ["u4", "purchase"], ["u5", "visit"]]}], "levels": [{"diff": "easy", "title": "Events vs Users", "sql": "SELECT step,\n       COUNT(*) AS events,\n       COUNT(DISTINCT user_id) AS users\nFROM events\nGROUP BY step;", "brief": "Events drop into step bins. Each bin counts every event, and separately counts each user only once.", "cols": ["step", "events", "users"], "answer": [["purchase", 2, 2], ["signup", 3, 3], ["visit", 6, 5]], "ordered": false}, {"diff": "medium", "title": "Funnel Order", "sql": "SELECT step, COUNT(DISTINCT user_id) AS users\nFROM events\nGROUP BY step\nORDER BY CASE step WHEN 'visit'  THEN 1\n                   WHEN 'signup' THEN 2\n                   ELSE 3 END;", "brief": "Same counts, but a CASE expression sorts the steps in funnel order instead of A to Z.", "cols": ["step", "users"], "answer": [["visit", 5], ["signup", 3], ["purchase", 2]], "ordered": true}, {"diff": "hard", "title": "Conversion %", "sql": "SELECT step,\n       COUNT(DISTINCT user_id) AS users,\n       ROUND(100.0 * COUNT(DISTINCT user_id) /\n         (SELECT COUNT(DISTINCT user_id) FROM events\n          WHERE step = 'visit'), 1) AS pct\nFROM events\nGROUP BY step\nORDER BY users DESC;", "brief": "Divide every step by the 5 visitors to get its conversion rate, then sort widest to narrowest.", "cols": ["step", "users", "pct"], "answer": [["visit", 5, 100.0], ["signup", 3, 60.0], ["purchase", 2, 40.0]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* App Funnel: COUNT DISTINCT per step, funnel order, conversion % */
+(function(){
+const SC = {visit:'#22d3ee', signup:'#a78bfa', purchase:'#3bff9e'}, ORDER = ['visit', 'signup', 'purchase'];
+function evt(c, e, S){
+  const col = SC[e.data.step];
+  c.fillStyle = col; S.rr(c, -15, -12, 30, 24, 6); c.fill();
+  S.text(c, e.data.user_id, 0, 0, {size:10, color:'#05070e'});
+  return true;
+}
+const users = rows => new Set(rows.map(r => r.user_id)).size;
+const visitors = S => new Set(S.rows('events').filter(r => r.step === 'visit').map(r => r.user_id)).size;
+let V = 5;
+SQLGAME.init({
+  slug:'46-app-funnel',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? evt(c, e, S) : false; },
+  levels:[
+    Kit.groups({table:'events', color:'#22d3ee', tokLabel:r => '', key:r => r.step, keys:S => ORDER.slice().sort(), binColor:k => SC[k], caption:'COUNT(*) vs COUNT(DISTINCT user_id)',
+      binText:(k, rows) => `events ${rows.length} · users ${users(rows)}`, agg:(k, rows) => ({vals:[k, rows.length, users(rows)]})}),
+    Kit.groups({table:'events', color:'#22d3ee', tokLabel:r => '', key:r => r.step, keys:() => ORDER, binColor:k => SC[k], caption:"ORDER BY CASE step WHEN 'visit' THEN 1 …",
+      binText:(k, rows) => `users ${users(rows)}`, agg:(k, rows) => ({vals:[k, users(rows)]}), sortOut:(a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]), sortPhase:'funnel order, not A→Z'}),
+    Kit.groups({table:'events', color:'#22d3ee', tokLabel:r => '', key:r => r.step, keys:S => { V = visitors(S); return ORDER; }, binColor:k => SC[k], caption:'100.0 × users / (visitors)',
+      binText:(k, rows) => `${users(rows)} / ${V} = ${Math.round(1000*users(rows)/V)/10}%`, agg:(k, rows) => ({vals:[k, users(rows), Math.round(1000*users(rows)/V)/10]}),
+      sortOut:(a, b) => b[1] - a[1], sortPhase:'ORDER BY users DESC'}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

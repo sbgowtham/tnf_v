@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report Card · Pivot · MAX(CASE …) · GROUP BY | SQL Arcade</title>
+<meta name="description" content="Learn to pivot rows into columns in SQL with CASE WHEN inside MAX and GROUP BY.">
+<meta property="og:title" content="Report Card: an animated SQL game">
+<meta property="og:description" content="Learn to pivot rows into columns in SQL with CASE WHEN inside MAX and GROUP BY.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Report Card", "intro": "Marks arrive as one row per student <b>per subject<\/b>. A report card needs one row per student with a column per subject. That reshaping is a <b>pivot<\/b>: CASE sorts each mark into a column, then MAX squashes the student's rows together.", "tips": [["CASE alone is sparse", "Without GROUP BY, every row still has only one filled subject column; the others are NULL."], ["MAX ignores NULL", "MAX over a column of one number and several NULLs simply returns the number. That's why the pivot works."], ["Missing = NULL", "Bala never took Science, so his science cell stays NULL. COALESCE it if you want a dash or 0."]], "tables": [{"name": "marks", "cols": ["student", "subject", "score"], "rows": [["Anu", "Math", 88], ["Anu", "Science", 92], ["Anu", "English", 79], ["Bala", "Math", 75], ["Bala", "English", 81], ["Chitra", "Math", 95], ["Chitra", "Science", 89], ["Chitra", "English", 90]]}], "levels": [{"diff": "easy", "title": "Sort Into Columns", "sql": "SELECT student,\n  CASE WHEN subject = 'Math'    THEN score END AS math,\n  CASE WHEN subject = 'Science' THEN score END AS science,\n  CASE WHEN subject = 'English' THEN score END AS english\nFROM marks;", "brief": "Each mark drops into the right column of its own row. Still 8 rows, mostly NULL: half a pivot.", "cols": ["student", "math", "science", "english"], "answer": [["Anu", 88, null, null], ["Anu", null, 92, null], ["Anu", null, null, 79], ["Bala", 75, null, null], ["Bala", null, null, 81], ["Chitra", 95, null, null], ["Chitra", null, 89, null], ["Chitra", null, null, 90]], "ordered": false}, {"diff": "medium", "title": "One Row per Student", "sql": "SELECT student,\n  MAX(CASE WHEN subject = 'Math'    THEN score END) AS math,\n  MAX(CASE WHEN subject = 'Science' THEN score END) AS science,\n  MAX(CASE WHEN subject = 'English' THEN score END) AS english\nFROM marks\nGROUP BY student;", "brief": "Group by student and let MAX collapse each column. The sparse rows fold into one complete report card each.", "cols": ["student", "math", "science", "english"], "answer": [["Anu", 88, 92, 79], ["Bala", 75, null, 81], ["Chitra", 95, 89, 90]], "ordered": false}, {"diff": "hard", "title": "Full Cards, Ranked", "sql": "SELECT student, SUM(score) AS total,\n  MAX(CASE WHEN subject = 'Math' THEN score END) AS math\nFROM marks\nGROUP BY student\nHAVING COUNT(*) = 3\nORDER BY total DESC;", "brief": "Only students with all three subjects, ranked by total. The pivoted Math column rides along.", "cols": ["student", "total", "math"], "answer": [["Chitra", 274, 95], ["Anu", 259, 88]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Report Card: pivot with CASE + MAX + GROUP BY */
+(function(){
+const C = '#60a5fa', SUBC = {Math:'#fbbf24', Science:'#3bff9e', English:'#f472b6'};
+function sheet(c, e, S){
+  const col = SUBC[e.data.subject];
+  c.fillStyle = '#f4f6ff'; S.rr(c, -15, -18, 30, 36, 3); c.fill();
+  c.fillStyle = col; c.fillRect(-15, -18, 30, 8);
+  S.text(c, e.data.subject[0], 0, -14, {size:8, color:'#05070e'});
+  S.text(c, String(e.data.score), 0, 4, {size:11, font:'Bungee', weight:'400', color:'#05070e'});
+  return true;
+}
+const piv = (rows, s) => { const r = rows.find(x => x.subject === s); return r ? r.score : null; };
+const keys = S => [...new Set(S.rows('marks').map(r => r.student))].sort();
+const fmt = v => v === null ? '—' : v;
+SQLGAME.init({
+  slug:'43-report-card',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? sheet(c, e, S) : false; },
+  levels:[
+    Kit.pipeline({table:'marks', color:C, tokLabel:r => r.student, stations:[{title:'CASE per column', sub:'math · science · english', wait:.7,
+      act:r => { const v = ['Math','Science','English'].map(s => s === r.subject ? r.score : null); return {tag:v.map(fmt).join(' · '), say:`${r.subject} column gets ${r.score}`, color:SUBC[r.subject]}; }}],
+      out:r => [r.student, r.subject === 'Math' ? r.score : null, r.subject === 'Science' ? r.score : null, r.subject === 'English' ? r.score : null]}),
+    Kit.groups({table:'marks', color:C, tokLabel:r => r.subject, key:r => r.student, keys, caption:'MAX(CASE …) per column, GROUP BY student',
+      binText:(k, rows) => `M ${fmt(piv(rows,'Math'))} · S ${fmt(piv(rows,'Science'))} · E ${fmt(piv(rows,'English'))}`,
+      agg:(k, rows) => ({vals:[k, piv(rows,'Math'), piv(rows,'Science'), piv(rows,'English')]})}),
+    Kit.groups({table:'marks', color:C, tokLabel:r => r.subject, key:r => r.student, keys, having:true, caption:'HAVING COUNT(*) = 3  ·  ORDER BY total DESC',
+      binText:(k, rows) => `${rows.length} subjects · total ${rows.reduce((s, r) => s + r.score, 0)}`,
+      agg:(k, rows) => rows.length === 3 ? {vals:[k, rows.reduce((s, r) => s + r.score, 0), piv(rows, 'Math')]} : {ok:false},
+      sortOut:(a, b) => b[1] - a[1], sortPhase:'ORDER BY total DESC', passText:'3 subjects ✔', failText:'missing one'}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

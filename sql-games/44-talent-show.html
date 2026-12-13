@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talent Show · Top-N per group · RANK vs ROW_NUMBER ties | SQL Arcade</title>
+<meta name="description" content="Learn top-N per group in SQL with RANK and ROW_NUMBER, and how ties change the result.">
+<meta property="og:title" content="Talent Show: an animated SQL game">
+<meta property="og:description" content="Learn top-N per group in SQL with RANK and ROW_NUMBER, and how ties change the result.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Talent Show", "intro": "Each category sends its top 2 acts to the finals. But what is \"top 2\" when two acts tie? <code>RANK<\/code> lets ties share a place (and maybe send 3 acts). <code>ROW_NUMBER<\/code> forces exactly 2.", "tips": [["RANK keeps ties fair", "Two acts on 9.1 both get rank 1, and the next act gets rank 3, so <code>rnk &lt;= 2<\/code> keeps exactly the tied pair."], ["Ties can add rows", "In Dance, Lata and Zoe tie for 2nd, so RANK sends three acts."], ["ROW_NUMBER is strict", "Exactly N per group. Add a tiebreaker (name) so the cut is predictable."]], "tables": [{"name": "acts", "cols": ["act", "category", "score"], "rows": [["Asha", "Singing", 9.1], ["Ravi", "Singing", 8.7], ["Meena", "Singing", 9.1], ["Om", "Singing", 7.9], ["Kiran", "Dance", 9.4], ["Lata", "Dance", 8.8], ["Zoe", "Dance", 8.8], ["Ira", "Dance", 8.1]]}], "levels": [{"diff": "easy", "title": "Rank Each Stage", "sql": "SELECT category, act, score,\n       RANK() OVER (PARTITION BY category\n                    ORDER BY score DESC) AS rnk\nFROM acts;", "brief": "Each category gets its own stage, ranked best first. Tied scores share a rank.", "cols": ["category", "act", "score", "rnk"], "answer": [["Dance", "Kiran", 9.4, 1], ["Dance", "Lata", 8.8, 2], ["Dance", "Zoe", 8.8, 2], ["Dance", "Ira", 8.1, 4], ["Singing", "Asha", 9.1, 1], ["Singing", "Meena", 9.1, 1], ["Singing", "Ravi", 8.7, 3], ["Singing", "Om", 7.9, 4]], "ordered": false}, {"diff": "medium", "title": "Top 2 with Ties", "sql": "WITH r AS (\n  SELECT category, act, score,\n         RANK() OVER (PARTITION BY category\n                      ORDER BY score DESC) AS rnk\n  FROM acts\n)\nSELECT category, act, score FROM r WHERE rnk <= 2;", "brief": "Keep ranks 1 and 2. Because of ties, Singing sends 2 acts but Dance sends 3.", "cols": ["category", "act", "score"], "answer": [["Dance", "Kiran", 9.4], ["Dance", "Lata", 8.8], ["Dance", "Zoe", 8.8], ["Singing", "Asha", 9.1], ["Singing", "Meena", 9.1]], "ordered": false}, {"diff": "hard", "title": "Exactly Two", "sql": "WITH r AS (\n  SELECT category, act, score,\n         ROW_NUMBER() OVER (PARTITION BY category\n                            ORDER BY score DESC, act) AS rn\n  FROM acts\n)\nSELECT category, act, score FROM r WHERE rn <= 2;", "brief": "ROW_NUMBER never ties, and the name breaks the Dance tie. Exactly two acts per category.", "cols": ["category", "act", "score"], "answer": [["Dance", "Kiran", 9.4], ["Dance", "Lata", 8.8], ["Singing", "Asha", 9.1], ["Singing", "Meena", 9.1]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Talent Show: top-N per group, RANK vs ROW_NUMBER */
+(function(){
+const CC = {Singing:'#f472b6', Dance:'#22d3ee'};
+function performer(c, e, S){
+  const col = CC[e.data.category];
+  c.fillStyle = '#1f2a4a'; c.beginPath(); c.moveTo(-16, 18); c.lineTo(16, 18); c.lineTo(12, 12); c.lineTo(-12, 12); c.fill();
+  c.fillStyle = col; S.rr(c, -8, -6, 16, 18, 5); c.fill();
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(0, -11, 6, 0, 7); c.fill();
+  c.fillStyle = '#ffcc33'; c.beginPath(); c.moveTo(-7, -17); c.lineTo(0, -25); c.lineTo(7, -17); c.fill();
+  return true;
+}
+const ord = (a, b) => b.score - a.score || (a.act < b.act ? -1 : 1);
+const rank = (r, list) => 1 + list.filter(x => x.score > r.score).length;
+const base = o => Object.assign({table:'acts', color:'#f472b6', tokLabel:r => `${r.act} ${r.score}`, order:ord, part:r => r.category, laneColor:k => CC[k], dx:110, phase1:'PARTITION BY category ORDER BY score DESC'}, o);
+SQLGAME.init({
+  slug:'44-talent-show',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? performer(c, e, S) : false; },
+  levels:[
+    Kit.lineup(base({phase2:'RANK: ties share a place', annotate:({r, list}) => { const k = rank(r, list); return {tag:'rank ' + k, vals:[r.category, r.act, r.score, k]}; }})),
+    Kit.lineup(base({phase2:'RANK, then keep rnk <= 2', phase3:'ties at the cut get in', annotate:({r, list}) => { const k = rank(r, list); return {tag:'rank ' + k, keep:k <= 2, say:k <= 2 ? 'finals ✔' : 'out', vals:[r.category, r.act, r.score]}; }})),
+    Kit.lineup(base({phase2:'ROW_NUMBER: name breaks the tie', phase3:'exactly two per category', annotate:({r, i}) => ({tag:'rn ' + (i + 1), keep:i < 2, say:i < 2 ? 'finals ✔' : 'out', vals:[r.category, r.act, r.score]})})),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

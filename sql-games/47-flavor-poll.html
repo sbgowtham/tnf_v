@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flavor Poll · Mode · LIMIT 1 tie trap · HAVING = MAX | SQL Arcade</title>
+<meta name="description" content="Learn to find the mode in SQL: GROUP BY with ORDER BY COUNT, the LIMIT 1 tie trap, and HAVING with MAX for all winners.">
+<meta property="og:title" content="Flavor Poll: an animated SQL game">
+<meta property="og:description" content="Learn to find the mode in SQL: GROUP BY with ORDER BY COUNT, the LIMIT 1 tie trap, and HAVING with MAX for all winners.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Flavor Poll", "intro": "Which ice-cream flavor won the poll? Count votes per flavor and sort, easy. But <code>LIMIT 1<\/code> silently hides a <b>tie<\/b>. To report every winner, compare each count with the maximum count.", "tips": [["Sort by the count", "<code>ORDER BY votes DESC<\/code> works because the alias exists by the time ORDER BY runs."], ["LIMIT 1 hides ties", "Mango and Choco both have 3. LIMIT 1 picks one of them, here by the tiebreaker flavor name."], ["All winners", "HAVING COUNT(*) = (SELECT MAX(c) FROM (…)) keeps every flavor that reached the top count."]], "tables": [{"name": "votes", "cols": ["id", "voter", "flavor"], "rows": [[1, "Ana", "Mango"], [2, "Bo", "Choco"], [3, "Cy", "Vanilla"], [4, "Di", "Choco"], [5, "Ed", "Mango"], [6, "Fi", "Pista"], [7, "Gu", "Mango"], [8, "Ha", "Choco"]]}], "levels": [{"diff": "easy", "title": "Count the Votes", "sql": "SELECT flavor, COUNT(*) AS votes\nFROM votes\nGROUP BY flavor\nORDER BY votes DESC, flavor;", "brief": "Votes drop into flavor tubs, then the tubs line up from most to fewest votes.", "cols": ["flavor", "votes"], "answer": [["Choco", 3], ["Mango", 3], ["Pista", 1], ["Vanilla", 1]], "ordered": true}, {"diff": "medium", "title": "The LIMIT 1 Trap", "sql": "SELECT flavor, COUNT(*) AS votes\nFROM votes\nGROUP BY flavor\nORDER BY votes DESC, flavor\nLIMIT 1;", "brief": "Ask for just the winner and you get one row, but look at the tubs: was it really a clear win?", "cols": ["flavor", "votes"], "answer": [["Choco", 3]], "ordered": true}, {"diff": "hard", "title": "Every Winner", "sql": "SELECT flavor, COUNT(*) AS votes\nFROM votes\nGROUP BY flavor\nHAVING COUNT(*) = (\n  SELECT MAX(c) FROM (\n    SELECT COUNT(*) AS c FROM votes GROUP BY flavor));", "brief": "First find the highest count (3), then keep every tub that reached it. Both co-winners make the podium.", "cols": ["flavor", "votes"], "answer": [["Choco", 3], ["Mango", 3]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Flavor Poll: mode, LIMIT 1 tie trap, HAVING = MAX */
+(function(){
+const FC = {Mango:'#fbbf24', Choco:'#7c4a1e', Vanilla:'#fef3c7', Pista:'#a3e635'};
+function scoop(c, e, S){
+  c.fillStyle = '#d6a76a'; c.beginPath(); c.moveTo(-9, 2); c.lineTo(9, 2); c.lineTo(0, 20); c.closePath(); c.fill();
+  c.fillStyle = FC[e.data.flavor]; c.beginPath(); c.arc(0, -4, 10, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(-3, -7, 3, 0, 7); c.fill();
+  return true;
+}
+const keys = S => [...new Set(S.rows('votes').map(r => r.flavor))].sort();
+const ord = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1);
+let MAX = 0;
+const base = o => Object.assign({table:'votes', color:'#fbbf24', tokLabel:r => r.voter, key:r => r.flavor, keys, binColor:k => FC[k] === '#fef3c7' ? '#e5e7eb' : FC[k], binText:(k, rows) => 'COUNT ' + rows.length, agg:(k, rows) => ({vals:[k, rows.length]})}, o);
+SQLGAME.init({
+  slug:'47-flavor-poll',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? scoop(c, e, S) : false; },
+  levels:[
+    Kit.groups(base({sortOut:ord, sortPhase:'ORDER BY votes DESC, flavor', caption:'GROUP BY flavor ORDER BY votes DESC'})),
+    Kit.groups(base({sortOut:ord, limit:1, sortPhase:'LIMIT 1 keeps only the first… Mango tied!', caption:'LIMIT 1 silently drops the tie'})),
+    Kit.groups(base({keys:S => { const c = {}; S.rows('votes').forEach(r => c[r.flavor] = (c[r.flavor] || 0) + 1); MAX = Math.max(...Object.values(c)); return keys(S); },
+      having:true, agg:(k, rows) => rows.length === MAX ? {vals:[k, rows.length]} : {ok:false}, caption:'HAVING COUNT(*) = (SELECT MAX(c) …)', passText:'= MAX ✔', failText:'< MAX'})),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

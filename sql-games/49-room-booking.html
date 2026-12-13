@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room Booking · Overlapping intervals · self join · NOT EXISTS | SQL Arcade</title>
+<meta name="description" content="Learn SQL overlapping intervals: self joins with the a.start &lt; b.end AND b.start &lt; a.end test, LEFT JOIN clashes, and NOT EXISTS.">
+<meta property="og:title" content="Room Booking: an animated SQL game">
+<meta property="og:description" content="Learn SQL overlapping intervals: self joins with the a.start &lt; b.end AND b.start &lt; a.end test, LEFT JOIN clashes, and NOT EXISTS.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Room Booking", "intro": "Two bookings clash when each one starts <b>before the other ends<\/b>. That one rule, <code>a.start_h &lt; b.end_h AND b.start_h &lt; a.end_h<\/code>, catches every kind of overlap, and joining the table to itself compares every pair.", "tips": [["Touching isn't overlapping", "9–10 and 10–11 share only the instant 10:00. With strict &lt; they don't clash."], ["a.id &lt; b.id", "Without it, every clash is listed twice (1↔2 and 2↔1), and every booking \"clashes\" with itself."], ["Free bookings", "NOT EXISTS (a clashing booking) finds the safe ones, and keeps them even if their room is busy at other times."]], "tables": [{"name": "bookings", "cols": ["id", "room", "start_h", "end_h"], "rows": [[1, "A", 9, 11], [2, "A", 10, 12], [3, "A", 13, 14], [4, "B", 9, 10], [5, "B", 10, 11], [6, "B", 10, 12], [7, "A", 11, 13]]}], "levels": [{"diff": "easy", "title": "Find the Clashes", "sql": "SELECT a.id, b.id AS clashes_with, a.room\nFROM bookings a\nJOIN bookings b\n  ON a.room = b.room AND a.id < b.id\n AND a.start_h < b.end_h AND b.start_h < a.end_h;", "brief": "Every booking is compared with every later booking in the same room. Overlapping pairs become rows.", "cols": ["id", "clashes_with", "room"], "answer": [[1, 2, "A"], [2, 7, "A"], [5, 6, "B"]], "ordered": false}, {"diff": "medium", "title": "Everyone's Clashes", "sql": "SELECT a.id, b.id AS clash\nFROM bookings a\nLEFT JOIN bookings b\n  ON a.room = b.room AND a.id <> b.id\n AND a.start_h < b.end_h AND b.start_h < a.end_h;", "brief": "A LEFT JOIN keeps every booking. Each one lists whoever it clashes with, or NULL if it's free.", "cols": ["id", "clash"], "answer": [[1, 2], [2, 1], [2, 7], [3, null], [4, null], [5, 6], [6, 5], [7, 2]], "ordered": false}, {"diff": "hard", "title": "Safe Bookings", "sql": "SELECT id, room\nFROM bookings a\nWHERE NOT EXISTS (\n  SELECT 1 FROM bookings b\n  WHERE b.room = a.room AND b.id <> a.id\n    AND a.start_h < b.end_h AND b.start_h < a.end_h);", "brief": "Keep only bookings with no clashing partner at all.", "cols": ["id", "room"], "answer": [[3, "A"], [4, "B"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Room Booking: overlapping intervals via self join */
+(function(){
+const RC = {A:'#60a5fa', B:'#f472b6'};
+function slot(c, e, S){
+  const r = e.data, w = (r.end_h - r.start_h)*20 + 10;
+  c.fillStyle = RC[r.room]; S.rr(c, -w/2, -10, w, 20, 5); c.fill();
+  S.text(c, `${r.start_h}–${r.end_h}`, 0, 0, {size:9, color:'#05070e'});
+  return true;
+}
+const ov = (a, b) => a.room === b.room && a.start_h < b.end_h && b.start_h < a.end_h;
+const base = {left:{table:'bookings', title:'bookings a', color:'#60a5fa', label:r => `#${r.id} room ${r.room}`}, right:{table:'bookings', title:'bookings b', color:'#f472b6', label:r => `#${r.id} room ${r.room}`},
+  on:'a.start < b.end AND b.start < a.end'};
+SQLGAME.init({
+  slug:'49-room-booking',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? slot(c, e, S) : false; },
+  levels:[
+    Kit.pairs(Object.assign({}, base, {mode:'inner', joinName:'JOIN (a.id < b.id)', match:(a, b) => a.id < b.id && ov(a, b), out:(a, b) => [a.id, b.id, a.room]})),
+    Kit.pairs(Object.assign({}, base, {mode:'left', joinName:'LEFT JOIN (a.id ≠ b.id)', match:(a, b) => a.id !== b.id && ov(a, b), out:(a, b) => [a.id, b ? b.id : null]})),
+    Kit.pairs(Object.assign({}, base, {mode:'anti', joinName:'NOT EXISTS (clash)', match:(a, b) => a.id !== b.id && ov(a, b), out:a => [a.id, a.room], antiHitSay:'clashes → dropped', antiMissSay:'no clash → safe ✔'})),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

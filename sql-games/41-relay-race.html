@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay Race · LAST_VALUE frame trap · full frame · NTH_VALUE | SQL Arcade</title>
+<meta name="description" content="Learn the SQL LAST_VALUE default-frame trap, full window frames, and NTH_VALUE with relay teams.">
+<meta property="og:title" content="Relay Race: an animated SQL game">
+<meta property="og:description" content="Learn the SQL LAST_VALUE default-frame trap, full window frames, and NTH_VALUE with relay teams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Relay Race", "intro": "Each team runs four legs. \"Who runs the anchor leg?\" sounds like <code>LAST_VALUE<\/code>, but its default frame stops at the <b>current row<\/b>, so every runner names themselves. Widen the frame and it finally sees the whole team.", "tips": [["The default frame", "With ORDER BY, the frame is \"start of partition → current row\". So LAST_VALUE = the current row. Surprise!"], ["Fix: full frame", "<code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING<\/code> lets every row see the whole partition."], ["NTH_VALUE(x, n)", "Returns the n-th row of the frame. It needs the full frame too, or early rows get NULL."]], "tables": [{"name": "legs", "cols": ["team", "leg", "runner", "secs"], "rows": [["Red", 1, "Anu", 52], ["Red", 2, "Bo", 49], ["Red", 3, "Cy", 55], ["Red", 4, "Di", 47], ["Blue", 1, "Ed", 50], ["Blue", 2, "Fi", 51], ["Blue", 3, "Gu", 48], ["Blue", 4, "Ha", 53]]}], "levels": [{"diff": "easy", "title": "The Frame Trap", "sql": "SELECT team, leg, runner,\n       LAST_VALUE(runner) OVER (PARTITION BY team\n                                ORDER BY leg) AS anchor\nFROM legs;", "brief": "Each runner asks \"who is last?\" but can only see the legs up to their own. Everyone answers with their own name.", "cols": ["team", "leg", "runner", "anchor"], "answer": [["Blue", 1, "Ed", "Ed"], ["Blue", 2, "Fi", "Fi"], ["Blue", 3, "Gu", "Gu"], ["Blue", 4, "Ha", "Ha"], ["Red", 1, "Anu", "Anu"], ["Red", 2, "Bo", "Bo"], ["Red", 3, "Cy", "Cy"], ["Red", 4, "Di", "Di"]], "ordered": false}, {"diff": "medium", "title": "See the Whole Team", "sql": "SELECT team, leg, runner,\n       LAST_VALUE(runner) OVER (\n         PARTITION BY team ORDER BY leg\n         ROWS BETWEEN UNBOUNDED PRECEDING\n                  AND UNBOUNDED FOLLOWING) AS anchor\nFROM legs;", "brief": "Stretch the frame to cover the whole partition. Now every runner sees leg 4 and names the real anchor.", "cols": ["team", "leg", "runner", "anchor"], "answer": [["Blue", 1, "Ed", "Ha"], ["Blue", 2, "Fi", "Ha"], ["Blue", 3, "Gu", "Ha"], ["Blue", 4, "Ha", "Ha"], ["Red", 1, "Anu", "Di"], ["Red", 2, "Bo", "Di"], ["Red", 3, "Cy", "Di"], ["Red", 4, "Di", "Di"]], "ordered": false}, {"diff": "hard", "title": "Second Fastest", "sql": "SELECT team, runner, secs,\n       NTH_VALUE(runner, 2) OVER (\n         PARTITION BY team ORDER BY secs\n         ROWS BETWEEN UNBOUNDED PRECEDING\n                  AND UNBOUNDED FOLLOWING) AS second_fastest\nFROM legs;", "brief": "Sort each team by time and pick the <b>2nd<\/b> row of the full frame: the runner-up sprinter, shown on every row.", "cols": ["team", "runner", "secs", "second_fastest"], "answer": [["Blue", "Gu", 48, "Ed"], ["Blue", "Ed", 50, "Ed"], ["Blue", "Fi", 51, "Ed"], ["Blue", "Ha", 53, "Ed"], ["Red", "Di", 47, "Bo"], ["Red", "Bo", 49, "Bo"], ["Red", "Anu", 52, "Bo"], ["Red", "Cy", 55, "Bo"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Relay Race: LAST_VALUE frame trap / full frame / NTH_VALUE */
+(function(){
+const TC = {Red:'#ef4444', Blue:'#3b82f6'};
+function runner(c, e, S){
+  const col = TC[e.data.team];
+  c.strokeStyle = '#e8ecff'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 4); c.lineTo(-5, 16); c.moveTo(0, 4); c.lineTo(6, 15); c.stroke();
+  c.fillStyle = col; S.rr(c, -6, -10, 12, 15, 3); c.fill();
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(0, -15, 5, 0, 7); c.fill();
+  c.fillStyle = '#fbbf24'; c.fillRect(7, -6, 10, 3);
+  S.text(c, String(e.data.leg), 0, -2, {size:8, color:'#fff'});
+  return true;
+}
+const byLeg = (a, b) => a.leg - b.leg, bySecs = (a, b) => a.secs - b.secs;
+const base = o => Object.assign({table:'legs', color:'#ef4444', part:r => r.team, laneColor:k => TC[k], partLabel:'team ', dx:110}, o);
+SQLGAME.init({
+  slug:'41-relay-race',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? runner(c, e, S) : false; },
+  levels:[
+    Kit.lineup(base({tokLabel:r => r.runner, order:byLeg, phase2:'default frame: start → CURRENT ROW',
+      annotate:({r}) => ({tag:'last = ' + r.runner, tagBg:'#ff5f7a', say:'frame ends at me!', sayColor:'#ff5f7a', vals:[r.team, r.leg, r.runner, r.runner]})})),
+    Kit.lineup(base({tokLabel:r => r.runner, order:byLeg, phase2:'frame: UNBOUNDED PRECEDING → UNBOUNDED FOLLOWING',
+      annotate:({r, list}) => { const a = list[list.length - 1].runner; return {tag:'last = ' + a, say:'I can see leg 4', vals:[r.team, r.leg, r.runner, a]}; }})),
+    Kit.lineup(base({tokLabel:r => `${r.runner} ${r.secs}s`, order:bySecs, phase1:'PARTITION BY team ORDER BY secs', phase2:'NTH_VALUE(runner, 2) = 2nd row of the frame',
+      annotate:({r, list, i}) => ({tag:'2nd = ' + list[1].runner, say:i === 1 ? "that's me!" : '', vals:[r.team, r.runner, r.secs, list[1].runner]})})),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

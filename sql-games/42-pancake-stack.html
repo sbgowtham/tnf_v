@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pancake Stack · RANGE vs ROWS frames · ties · RANGE offsets | SQL Arcade</title>
+<meta name="description" content="Learn SQL window frames: default RANGE with ties, explicit ROWS frames, and RANGE with numeric offsets.">
+<meta property="og:title" content="Pancake Stack: an animated SQL game">
+<meta property="og:description" content="Learn SQL window frames: default RANGE with ties, explicit ROWS frames, and RANGE with numeric offsets.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Pancake Stack", "intro": "A running total with <code>ORDER BY pancakes<\/code> hides a gotcha: the default frame is <b>RANGE<\/b>, so rows that tie are added <b>together<\/b>. Switch to <code>ROWS<\/code> and they're added one at a time.", "tips": [["RANGE = peers together", "With ORDER BY and no frame, SQL uses RANGE … CURRENT ROW, which includes every row with the same value."], ["ROWS = one by one", "ROWS counts physical rows, so ties get different running totals. Add a tiebreaker (id) to make it deterministic."], ["RANGE with offsets", "<code>RANGE BETWEEN 1 PRECEDING AND 1 FOLLOWING<\/code> means \"values within ±1 of mine\", not \"1 row before\"."]], "tables": [{"name": "orders", "cols": ["id", "table_no", "pancakes"], "rows": [[1, "T1", 2], [2, "T2", 3], [3, "T3", 3], [4, "T4", 5], [5, "T5", 5], [6, "T6", 5], [7, "T7", 8]]}], "levels": [{"diff": "easy", "title": "Ties Stack Together", "sql": "SELECT table_no, pancakes,\n       SUM(pancakes) OVER (ORDER BY pancakes) AS running\nFROM orders;", "brief": "Plates stack in order. Watch the three 5-pancake orders: the default RANGE frame adds all of them at once, so they share one total.", "cols": ["table_no", "pancakes", "running"], "answer": [["T1", 2, 2], ["T2", 3, 8], ["T3", 3, 8], ["T4", 5, 23], ["T5", 5, 23], ["T6", 5, 23], ["T7", 8, 31]], "ordered": false}, {"diff": "medium", "title": "One Plate at a Time", "sql": "SELECT table_no, pancakes,\n       SUM(pancakes) OVER (\n         ORDER BY pancakes, id\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running\nFROM orders;", "brief": "A ROWS frame adds exactly one plate per row. Ties now get different running totals.", "cols": ["table_no", "pancakes", "running"], "answer": [["T1", 2, 2], ["T2", 3, 5], ["T3", 3, 8], ["T4", 5, 13], ["T5", 5, 18], ["T6", 5, 23], ["T7", 8, 31]], "ordered": false}, {"diff": "hard", "title": "Similar Orders", "sql": "SELECT table_no, pancakes,\n       COUNT(*) OVER (\n         ORDER BY pancakes\n         RANGE BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS similar\nFROM orders;", "brief": "For each order, count orders within ±1 pancake of it. RANGE offsets measure <b>values<\/b>, not row positions.", "cols": ["table_no", "pancakes", "similar"], "answer": [["T1", 2, 3], ["T2", 3, 3], ["T3", 3, 3], ["T4", 5, 3], ["T5", 5, 3], ["T6", 5, 3], ["T7", 8, 1]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Pancake Stack: RANGE vs ROWS frames */
+(function(){
+const C = '#fbbf24';
+function stack(c, e, S){
+  const n = e.data.pancakes;
+  c.fillStyle = '#c9d3e8'; c.beginPath(); c.ellipse(0, 14, 20, 5, 0, 0, 7); c.fill();
+  for(let k = 0; k < n; k++){ c.fillStyle = k % 2 ? '#e0a050' : '#d18b3c'; c.beginPath(); c.ellipse(0, 10 - k*4, 15, 4, 0, 0, 7); c.fill(); }
+  c.fillStyle = '#7c2d12'; c.beginPath(); c.ellipse(0, 8 - (n - 1)*4, 7, 2, 0, 0, 7); c.fill();
+  return true;
+}
+const ord = (a, b) => a.pancakes - b.pancakes || a.id - b.id;
+SQLGAME.init({
+  slug:'42-pancake-stack',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? stack(c, e, S) : false; },
+  levels:[
+    Kit.lineup({table:'orders', color:C, tokLabel:r => `${r.table_no} · ${r.pancakes}`, labelY:30, order:ord, dx:80, phase2:'default RANGE: ties are added together',
+      annotate:({r, list}) => { const run = list.filter(x => x.pancakes <= r.pancakes).reduce((s, x) => s + x.pancakes, 0); const ties = list.filter(x => x.pancakes === r.pancakes).length;
+        return {tag:'running ' + run, say:ties > 1 ? `includes all ${ties} ties` : '', vals:[r.table_no, r.pancakes, run]}; }}),
+    Kit.lineup({table:'orders', color:C, tokLabel:r => `${r.table_no} · ${r.pancakes}`, labelY:30, order:ord, dx:80, phase2:'ROWS: exactly one plate at a time',
+      annotate:({r, list, i}) => { const run = list.slice(0, i + 1).reduce((s, x) => s + x.pancakes, 0); return {tag:'running ' + run, vals:[r.table_no, r.pancakes, run]}; }}),
+    Kit.lineup({table:'orders', color:C, tokLabel:r => `${r.table_no} · ${r.pancakes}`, labelY:30, order:ord, dx:80, phase2:'RANGE ±1: values within one pancake',
+      annotate:({r, list}) => { const n = list.filter(x => Math.abs(x.pancakes - r.pancakes) <= 1).length; return {tag:'similar ' + n, say:`${r.pancakes - 1}…${r.pancakes + 1}`, vals:[r.table_no, r.pancakes, n]}; }}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

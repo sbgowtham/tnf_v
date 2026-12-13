@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coffee Club · First visit MIN · cohorts · returning customers | SQL Arcade</title>
+<meta name="description" content="Learn SQL cohort basics: first visit with MIN, grouping customers by first month, and finding returning customers.">
+<meta property="og:title" content="Coffee Club: an animated SQL game">
+<meta property="og:description" content="Learn SQL cohort basics: first visit with MIN, grouping customers by first month, and finding returning customers.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Coffee Club", "intro": "Every coffee is a visit row. To understand loyalty you need each customer's <b>first<\/b> visit (MIN), which month they joined (their <b>cohort<\/b>), and whether they came back in a later month.", "tips": [["MIN works on dates", "ISO dates sort as text correctly, so MIN(visit_date) is the earliest visit."], ["Cohort = first month", "Compute the first visit per customer in a CTE, then group <b>customers<\/b> (not visits) by that month."], ["Returning", "<code>COUNT(DISTINCT month) &gt; 1<\/code> means they visited in more than one month. Two visits in the same month don't count."]], "tables": [{"name": "visits", "cols": ["customer", "visit_date"], "rows": [["Amy", "2026-01-05"], ["Amy", "2026-02-10"], ["Ben", "2026-01-20"], ["Cal", "2026-02-03"], ["Cal", "2026-02-25"], ["Cal", "2026-03-08"], ["Dee", "2026-03-15"], ["Ben", "2026-01-28"]]}], "levels": [{"diff": "easy", "title": "First Sip", "sql": "SELECT customer,\n       MIN(visit_date) AS first_visit,\n       COUNT(*) AS visits\nFROM visits\nGROUP BY customer;", "brief": "Every visit drops into its customer's cup. Each cup reports the earliest date and the number of visits.", "cols": ["customer", "first_visit", "visits"], "answer": [["Amy", "2026-01-05", 2], ["Ben", "2026-01-20", 2], ["Cal", "2026-02-03", 3], ["Dee", "2026-03-15", 1]], "ordered": false}, {"diff": "medium", "title": "Monthly Cohorts", "sql": "WITH f AS (\n  SELECT customer, MIN(visit_date) AS first_visit\n  FROM visits GROUP BY customer\n)\nSELECT strftime('%m', first_visit) AS cohort,\n       COUNT(*) AS customers\nFROM f\nGROUP BY cohort;", "brief": "First find each customer's first visit, then drop the <b>customers<\/b> into the month they joined.", "cols": ["cohort", "customers"], "answer": [["01", 2], ["02", 1], ["03", 1]], "ordered": false}, {"diff": "hard", "title": "They Came Back", "sql": "SELECT customer\nFROM visits\nGROUP BY customer\nHAVING COUNT(DISTINCT strftime('%m', visit_date)) > 1;", "brief": "A regular visits in more than one month. Ben came twice, but both times in January: not a returner.", "cols": ["customer"], "answer": [["Amy"], ["Cal"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Coffee Club: MIN first visit, cohorts, returning customers */
+(function(){
+const C = '#b45309', CUS = {Amy:'#f472b6', Ben:'#60a5fa', Cal:'#a3e635', Dee:'#fbbf24'};
+function cup(c, e, S){
+  const col = CUS[e.data.customer] || '#fbbf24';
+  c.fillStyle = '#f4f6ff'; c.beginPath(); c.moveTo(-11, -12); c.lineTo(11, -12); c.lineTo(8, 12); c.lineTo(-8, 12); c.closePath(); c.fill();
+  c.fillStyle = col; c.fillRect(-10, -4, 20, 7);
+  c.strokeStyle = '#f4f6ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(12, 0, 5, -Math.PI/2, Math.PI/2); c.stroke();
+  c.fillStyle = '#6b3a1f'; c.beginPath(); c.ellipse(0, -12, 11, 3, 0, 0, 7); c.fill();
+  return true;
+}
+const custs = S => [...new Set(S.rows('visits').map(r => r.customer))].sort();
+const firsts = S => custs(S).map(cu => ({customer:cu, first_visit:S.rows('visits').filter(v => v.customer === cu).map(v => v.visit_date).sort()[0]}));
+SQLGAME.init({
+  slug:'45-coffee-club',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? cup(c, e, S) : false; },
+  levels:[
+    Kit.groups({table:'visits', color:C, tokLabel:r => r.visit_date.slice(5), key:r => r.customer, keys:custs, binColor:k => CUS[k], caption:'MIN(visit_date) · COUNT(*)',
+      binText:(k, rows) => rows.length ? `first ${rows.map(r => r.visit_date).sort()[0].slice(5)} · ${rows.length} visits` : '',
+      agg:(k, rows) => ({vals:[k, rows.map(r => r.visit_date).sort()[0], rows.length]})}),
+    Kit.groups({srcTitle:'f (first visits)', srcSub:'CTE: MIN per customer', color:C, tokLabel:r => `${r.customer} ${r.first_visit.slice(5)}`,
+      items:S => firsts(S).map(r => ({r, key:r.first_visit.slice(5, 7)})), keys:S => [...new Set(firsts(S).map(r => r.first_visit.slice(5, 7)))].sort(),
+      binTitle:k => `cohort '${k}'`, caption:"strftime('%m', first_visit) → GROUP BY cohort", binText:(k, rows) => rows.length + ' customer' + (rows.length === 1 ? '' : 's'),
+      agg:(k, rows) => ({vals:[k, rows.length]})}),
+    Kit.groups({table:'visits', color:C, tokLabel:r => r.visit_date.slice(5, 7), key:r => r.customer, keys:custs, binColor:k => CUS[k], having:true, caption:"HAVING COUNT(DISTINCT strftime('%m', visit_date)) > 1",
+      binText:(k, rows) => `months: ${[...new Set(rows.map(r => r.visit_date.slice(5, 7)))].join(', ')}`,
+      agg:(k, rows) => new Set(rows.map(r => r.visit_date.slice(5, 7))).size > 1 ? {vals:[k]} : {ok:false}, passText:'RETURNED ✔', failText:'one month'}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

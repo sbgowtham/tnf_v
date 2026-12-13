@@ -148,6 +148,7 @@ Kit.groups = cfg => {
         if(b.verdict){ c.save(); c.translate(b.x + b.w/2, b.y + b.h/2); c.rotate(-.2); c.strokeStyle = b.verdict === 'pass' ? '#3bff9e' : '#ff3b4e'; c.lineWidth = 3;
           S.rr(c, -54, -16, 108, 32, 6); c.stroke(); S.text(c, b.verdict === 'pass' ? (cfg.passText || 'KEEP ✔') : (cfg.failText || 'HAVING ✖'), 0, 0, {size:13, font:'Anton', weight:'400', color:c.strokeStyle}); c.restore(); }
         if(b.dim){ c.fillStyle = 'rgba(5,7,14,.55)'; S.rr(c, b.x - 2, b.y - 2, b.w + 4, b.h + 4, 10); c.fill(); }
+        if(b.rank) S.pill(c, '#' + b.rank, b.x + 14, b.y + 14, {bg:'#22d3ee', color:'#05070e', size:10});
       });
       if(cfg.over) cfg.over(c, S);
       phase(c, S);
@@ -173,16 +174,19 @@ Kit.groups = cfg => {
           gt.do(S.T.fd(1, .3)); b.members.push(gt); b.ghost = true; S.flash('bin' + b.key); });
       }), S.T.wt(cfg.ghosts ? .9 : .1), S.T.cl(() => {
         st.phase = cfg.phase2 || 'one row per group';
-        const out = [];
+        const res = [];
         BINS.forEach(b => {
           const real = b.members.filter(e => e.kind !== 'ghost').map(e => e.data);
-          const res = cfg.agg(b.key, real, {ghost:!!b.ghost, members:b.members});
-          if(res === null) return;
-          if(res.ok === false){ ctl.do(S.T.cl(() => { b.verdict = 'fail'; b.dim = true; }), S.T.wt(.6)); return; }
+          const r = cfg.agg(b.key, real, {ghost:!!b.ghost, members:b.members});
+          if(r === null) return;
+          if(r.ok === false){ ctl.do(S.T.cl(() => { b.verdict = 'fail'; b.dim = true; }), S.T.wt(.6)); return; }
           if(cfg.having) ctl.do(S.T.cl(() => { b.verdict = 'pass'; }), S.T.wt(.4));
-          out.push({vals:res.vals, x:b.x + b.w/2, y:b.y + 30});
-          emitChips(S, ctl, [out[out.length - 1]], cfg.chipColor || cfg.color);
+          res.push({vals:r.vals, b, x:b.x + b.w/2, y:b.y + 30});
         });
+        if(cfg.sortOut){ res.sort((a, c) => cfg.sortOut(a.vals, c.vals)); ctl.do(S.T.cl(() => { st.phase = cfg.sortPhase || 'ORDER BY'; res.forEach((it, k) => it.b.rank = k + 1); }), S.T.wt(.6)); }
+        const keep = cfg.limit !== undefined ? res.slice(0, cfg.limit) : res;
+        if(cfg.limit !== undefined) res.slice(cfg.limit).forEach(it => ctl.do(S.T.cl(() => { it.b.verdict = 'fail'; it.b.dim = true; }), S.T.wt(.4)));
+        emitChips(S, ctl, keep, cfg.chipColor || cfg.color);
         ctl.do(S.T.cl(() => { st.queued = true; }));
       }));
       S.finishWhen(() => st.queued);
@@ -259,7 +263,9 @@ Kit.lineup = cfg => {
           emitChips(S, ctl, pick.map(g => ({vals:cfg.collapse.agg(g), x:(g.toks[0].x + g.toks[g.toks.length - 1].x)/2, y:g.toks[0].y + 52})), cfg.chipColor || cfg.color);
         } else {
           seq.forEach(s => { const e = tokOf(s.r); if(!e.keep) ctl.do(S.T.cl(() => e.do(S.T.fd(.2, .35))), S.T.wt(.1)); });
-          emitChips(S, ctl, seq.map(s => tokOf(s.r)).filter(e => e.keep).map(e => ({vals:e.val, x:e.x, y:e.y - 30})), cfg.chipColor || cfg.color);
+          const items = seq.map(s => tokOf(s.r)).filter(e => e.keep).map(e => ({vals:e.val, x:e.x, y:e.y - 30}));
+          if(cfg.sortOut){ items.sort((a, b) => cfg.sortOut(a.vals, b.vals)); ctl.do(S.T.cl(() => { st.phase = cfg.sortPhase || 'ORDER BY'; }), S.T.wt(.4)); }
+          emitChips(S, ctl, items, cfg.chipColor || cfg.color);
         }
         ctl.do(S.T.cl(() => { st.queued = true; }));
       }));
@@ -304,12 +310,14 @@ Kit.pairs = cfg => {
         const hits = others.filter(o => driveRight ? cfg.match(o.data, d.data) : cfg.match(d.data, o.data));
         others.forEach(o => ctl.do(S.T.cl(() => { const ok = hits.includes(o); st.lines.push({x:o.x, y:o.y, ok, t:S.time}); if(ok){ S.bubble(o, 'match ✔', '#3bff9e', .6); matched.add(o); } }), S.T.wt(.12)));
         ctl.do(S.T.cl(() => {
-          if(!hits.length){
+          if(cfg.mode === 'anti'){ S.bubble(d, hits.length ? (cfg.antiHitSay || 'has a match → dropped') : (cfg.antiMissSay || 'no match → kept ✔'), hits.length ? '#ff3b4e' : '#3bff9e', .9, !hits.length); }
+          else if(!hits.length){
             if(cfg.mode === 'inner'){ S.bubble(d, 'no match → dropped', '#ff3b4e', .9, false); }
             else S.bubble(d, 'no match → kept with NULLs', '#a78bfa', .9, false);
           }
         }), S.T.wt(.3));
-        const vals = hits.length ? hits.map(o => driveRight ? cfg.out(o.data, d.data) : cfg.out(d.data, o.data))
+        const vals = cfg.mode === 'anti' ? (hits.length ? [] : [cfg.out(d.data, null)])
+                   : hits.length ? hits.map(o => driveRight ? cfg.out(o.data, d.data) : cfg.out(d.data, o.data))
                                  : (cfg.mode === 'inner' ? [] : [driveRight ? cfg.out(null, d.data) : cfg.out(d.data, null)]);
         emitChips(S, ctl, vals.map(v => ({vals:v, x:MID.x, y:MID.y, color:hits.length ? '#3bff9e' : '#a78bfa'})));
         ctl.do(S.T.cl(() => { d.do(S.T.mv(...home), S.T.fd(.35, .3)); }), S.T.wt(.2));
@@ -322,5 +330,89 @@ Kit.pairs = cfg => {
       S.finishWhen(() => st.queued);
     }
   };
+};
+})();
+
+/* ------------------------------------------------------------------ shelf (DML · views · transactions) */
+(function(){
+const Kit = window.Kit;
+const STMT = {x:660, y:40, w:176, h:200};
+Kit.shelf = cfg => {
+  const tables = cfg.tables;                       // [{name, title, y, rows (optional override)}]
+  const rowY = (t, k) => t.y + 40 + k*(cfg.rowH || 38);
+  return {
+    draw(c, S){
+      tables.forEach(t => S.panel(c, 200, t.y, 444, t.h, {title:t.title || t.name, color:t.color || cfg.color}));
+      S.panel(c, STMT.x, STMT.y, STMT.w, STMT.h, {title:'RUNNING', color:cfg.color});
+      S.lot(c, STMT.x, 300, STMT.w, 96, cfg.binLabel || 'DELETED / UNDONE', '#ff3b4e');
+      S.panel(c, Kit.RES.x, Kit.RES.y, Kit.RES.w, Kit.RES.h, {title:'RESULT', color:'#3bff9e'});
+      if(cfg.draw) cfg.draw(c, S);
+    },
+    over(c, S){
+      const st = S.store;
+      if(st.stmt) String(st.stmt).split('\n').forEach((l, i) => S.text(c, l, STMT.x + STMT.w/2, STMT.y + 34 + i*17, {size:10, color:i ? '#cfe6ff' : '#fbbf24'}));
+      if(st.scanY !== undefined){ c.save(); c.strokeStyle = '#fbbf24'; c.lineWidth = 2; c.shadowColor = '#fbbf24'; c.shadowBlur = 12; S.rr(c, 214, st.scanY - 18, 416, 36, 8); c.stroke(); c.restore(); }
+      if(st.badge) S.pill(c, st.badge.text, 422, 24, {bg:st.badge.color, color:'#05070e', size:11});
+      if(st.phase) S.pill(c, st.phase, 422, st.badge ? 528 : 24, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
+    },
+    play(S){
+      const st = S.store, ents = {};
+      tables.forEach(t => { ents[t.name] = S.rows(t.name).map((r, k) => S.spawn({kind:'srow', table:t.name, tcolor:t.color || cfg.color, data:Object.assign({}, r), x:422, y:rowY(t, k), z:2, spd:260})); });
+      const live = name => ents[name].filter(e => !e.dead);
+      const compact = name => { const t = tables.find(x => x.name === name); live(name).forEach((e, k) => e.do(S.T.mv(422, rowY(t, k)))); };
+      const snaps = {};
+      const ctl = S.ctrl().do(S.T.wt(.4));
+      let binK = 0;
+      cfg.steps.forEach(step => {
+        ctl.do(S.T.cl(() => { st.stmt = step.stmt; st.phase = step.phase || ''; if(step.badge) st.badge = step.badge; }), S.T.wt(step.pause || .6));
+        if(step.type === 'scan'){
+          ctl.do(S.T.cl(() => {
+            const list = live(step.table);
+            list.forEach(e => ctl.do(S.T.cl(() => {
+              st.scanY = e.y;
+              const r = step.each(e.data, S, e) || {};
+              if(r.say) S.bubble(e, r.say, r.color || (r.hit ? '#3bff9e' : '#5b6280'), .8, !!r.hit);
+              if(r.set){ Object.assign(e.data, r.set); S.flash('row' + e.id); }
+              if(r.del){ e.dead = true; const k = binK++; e.do(S.T.wt(.25), S.T.mv(STMT.x + STMT.w/2, 340 + (k % 3)*16, 320), S.T.sc(.45, .2), S.T.fd(.3, .2)); }
+            }), S.T.wt(step.gap || .5)));
+            ctl.do(S.T.cl(() => { st.scanY = undefined; compact(step.table); }), S.T.wt(.5));
+          }));
+        } else if(step.type === 'insert'){
+          ctl.do(S.T.cl(() => step.rows.forEach((r, i) => {
+            const t = tables.find(x => x.name === step.table), k = live(step.table).length;
+            const e = S.spawn({kind:'srow', table:step.table, tcolor:t.color || cfg.color, data:Object.assign({}, r), x:422, y:560, z:3, spd:300, isNew:true, alpha:0});
+            ents[step.table].push(e); e.do(S.T.wt(i*.4), S.T.fd(1, .2), S.T.mv(422, rowY(t, k)), S.T.cl(() => S.bubble(e, 'INSERTED', '#3bff9e', .8)));
+          })), S.T.wt(1.2));
+        } else if(step.type === 'snapshot'){
+          ctl.do(S.T.cl(() => { snaps[step.name] = Object.fromEntries(Object.keys(ents).map(n => [n, ents[n].map(e => ({e, data:Object.assign({}, e.data), dead:!!e.dead}))])); }));
+        } else if(step.type === 'restore'){
+          ctl.do(S.T.cl(() => { const snap = snaps[step.name];
+            Object.keys(ents).forEach(n => { ents[n].forEach(e => { const s = snap[n].find(x => x.e === e);
+              if(!s){ e.dead = true; e.do(S.T.fd(0, .3)); return; }
+              const changed = JSON.stringify(s.data) !== JSON.stringify(e.data);
+              e.data = Object.assign({}, s.data); e.dead = s.dead; if(changed){ S.flash('row' + e.id); S.bubble(e, 'restored ↺', '#a78bfa', .9, false); } }); compact(n); }); }), S.T.wt(.8));
+        } else if(step.type === 'custom'){
+          ctl.do(S.T.cl(() => step.run(S, ents, ctl)), S.T.wt(step.wait || .5));
+        }
+      });
+      ctl.do(S.T.wt(.3), S.T.cl(() => {
+        st.stmt = cfg.read.stmt; st.phase = cfg.read.phase || 'read it back';
+        const liveData = Object.fromEntries(Object.keys(ents).map(n => [n, live(n)]));
+        const outs = cfg.read.rows(liveData, S);
+        if(cfg.read.reorder){ const t = tables.find(x => x.name === cfg.read.reorder); outs.forEach((o, k) => o.e && o.e.do(S.T.mv(422, rowY(t, k)))); ctl.do(S.T.wt(.9)); }
+        ctl.do(S.T.cl(() => { const c2 = S.ctrl(); Kit.emitChips(S, c2, outs.map(o => ({vals:o.vals, x:o.e ? o.e.x + 150 : 422, y:o.e ? o.e.y : 300})), cfg.chipColor || cfg.color); c2.do(S.T.cl(() => { st.queued = true; })); }));
+      }));
+      S.finishWhen(() => st.queued);
+    }
+  };
+};
+Kit.drawRow = (c, e, S, text, right) => {
+  const w = 400, h = 32;
+  c.fillStyle = e.dead ? '#3a1018' : '#111830'; S.rr(c, -w/2, -h/2, w, h, 6); c.fill();
+  c.strokeStyle = S.flashing('row' + e.id, .6) ? '#3bff9e' : e.isNew ? '#22d3ee' : '#2b3558'; c.lineWidth = 2; c.stroke();
+  c.fillStyle = e.tcolor; c.fillRect(-w/2 + 6, -h/2 + 6, 6, h - 12);
+  S.text(c, text, -w/2 + 22, 0, {size:12, color:'#fff', align:'left'});
+  if(right !== undefined) S.pill(c, String(right), w/2 - 40, 0, {bg:right === 'NULL' ? '#a78bfa' : '#2a3150', size:10});
+  return true;
 };
 })();
