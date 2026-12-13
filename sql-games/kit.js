@@ -248,6 +248,7 @@ Kit.lineup = cfg => {
       ctl.do(S.T.wt(.4), S.T.cl(() => {
         st.phase = cfg.phase3 || (cfg.collapse ? 'collapse each island into one row' : cfg.final ? 'summarise into one row' : 'SELECT the rows');
         if(cfg.final){
+          seq.forEach(s => { const e = tokOf(s.r); if(!e.keep) ctl.do(S.T.cl(() => e.do(S.T.fd(.2, .35))), S.T.wt(.08)); });
           emitChips(S, ctl, cfg.final(S, seq.map(s => tokOf(s.r))).map(vals => ({vals, x:540, y:300})), cfg.chipColor || cfg.color);
         } else if(cfg.collapse){
           const groups = [];

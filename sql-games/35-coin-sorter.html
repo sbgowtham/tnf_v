@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin Sorter · CAST · typeof · text vs number sorting | SQL Arcade</title>
+<meta name="description" content="Learn SQL CAST and type affinity: why numbers stored as text sort wrong and how CAST fixes it.">
+<meta property="og:title" content="Coin Sorter: an animated SQL game">
+<meta property="og:description" content="Learn SQL CAST and type affinity: why numbers stored as text sort wrong and how CAST fixes it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Coin Sorter", "intro": "These locker codes were saved as <b>text<\/b>. Text sorts character by character, so '100' comes before '25'. <code>CAST(code AS INTEGER)<\/code> turns each code into a real number before sorting or maths.", "tips": [["Text compares like a dictionary", "'100' &lt; '25' because '1' &lt; '2'. Same reason 'Apple' comes before 'Banana'."], ["typeof() tells the truth", "<code>typeof(code)<\/code> returns 'text', 'integer', 'real', 'blob' or 'null'."], ["+ vs ||", "<code>code + 1<\/code> converts to a number on the fly; <code>code || '1'<\/code> glues text. Same column, two very different results."]], "tables": [{"name": "lockers", "cols": ["id", "code"], "rows": [[1, "9"], [2, "10"], [3, "100"], [4, "25"], [5, "3"], [6, "42"]]}], "levels": [{"diff": "easy", "title": "Text Sort", "sql": "SELECT code\nFROM lockers\nORDER BY code;", "brief": "Sort the codes as stored: text. Watch the rack compare the first character first. Is 100 really smaller than 25?", "cols": ["code"], "answer": [["10"], ["100"], ["25"], ["3"], ["42"], ["9"]], "ordered": true}, {"diff": "medium", "title": "Number Sort", "sql": "SELECT code\nFROM lockers\nORDER BY CAST(code AS INTEGER);", "brief": "The CAST machine converts every code into a number, and then the rack sorts by value. The output column is still text.", "cols": ["code"], "answer": [["3"], ["9"], ["10"], ["25"], ["42"], ["100"]], "ordered": true}, {"diff": "hard", "title": "Big Codes Only", "sql": "SELECT code, typeof(code) AS t,\n       CAST(code AS INTEGER) + 1 AS next,\n       code || '1' AS glued\nFROM lockers\nWHERE CAST(code AS INTEGER) > 20\nORDER BY CAST(code AS INTEGER);", "brief": "Filter by numeric value, then compare maths (+) with text gluing (||) on the same column.", "cols": ["code", "t", "next", "glued"], "answer": [["25", "text", 26, "251"], ["42", "text", 43, "421"], ["100", "text", 101, "1001"]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Coin Sorter: CAST / typeof / text vs numeric sort */
+(function(){
+const C = '#fbbf24';
+function coin(c, e, S){
+  const num = e.v && e.v.num;
+  c.fillStyle = num ? '#fbbf24' : '#d1d5db'; c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill();
+  c.strokeStyle = num ? '#b45309' : '#6b7280'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 12, 0, 7); c.stroke();
+  S.text(c, num ? String(Number(e.data.code)) : `'${e.data.code}'`, 0, 1, {size:10, color:'#05070e'});
+  return true;
+}
+const txt = (a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0);
+const num = (a, b) => Number(a.code) - Number(b.code);
+SQLGAME.init({
+  slug:'35-coin-sorter',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? coin(c, e, S) : false; },
+  levels:[
+    Kit.pipeline({table:'lockers', color:C, tokLabel:r => 'locker ' + r.id, stations:[{title:'typeof(code)', sub:"stored as 'text'", act:r => ({tag:'text', say:`'${r.code}' is text`, color:'#d1d5db'})}],
+      sort:txt, sortPhase:"text order: compare the first character first", rackLabel:'ORDER BY code (as text)', out:r => [r.code]}),
+    Kit.pipeline({table:'lockers', color:C, tokLabel:r => 'locker ' + r.id, stations:[{title:'CAST(… AS INTEGER)', sub:'text → number', act:(r, e) => { e.v.num = true; return {tag:'int', say:`'${r.code}' → ${Number(r.code)}`}; }}],
+      sort:num, sortPhase:'numeric order', rackLabel:'ORDER BY CAST(code AS INTEGER)', out:r => [r.code]}),
+    Kit.pipeline({table:'lockers', color:C, tokLabel:r => 'locker ' + r.id, stations:[
+      {title:'CAST > 20', sub:'WHERE CAST(code AS\nINTEGER) > 20', filter:true, act:(r, e) => { e.v.num = true; const ok = Number(r.code) > 20; return {ok, say:`${Number(r.code)} ${ok ? '>' : '≤'} 20`}; }},
+      {title:'code + 1', sub:'maths converts', act:r => ({tag:'next ' + (Number(r.code) + 1), say:`${r.code} + 1 = ${Number(r.code) + 1}`})},
+      {title:"code || '1'", sub:'|| glues text', act:r => ({say:`'${r.code}' || '1' = '${r.code}1'`, color:'#d1d5db'})}],
+      sort:num, sortPhase:'ORDER BY CAST(code AS INTEGER)', out:r => [r.code, 'text', Number(r.code) + 1, r.code + '1']}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

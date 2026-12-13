@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Membership · date() modifiers · +N days · julianday | SQL Arcade</title>
+<meta name="description" content="Learn SQL date arithmetic: date() modifiers to add days, comparing dates, and days remaining with julianday.">
+<meta property="og:title" content="Gym Membership: an animated SQL game">
+<meta property="og:description" content="Learn SQL date arithmetic: date() modifiers to add days, comparing dates, and days remaining with julianday.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Gym Membership", "intro": "Each membership starts on <code>joined<\/code> and lasts <code>plan_days<\/code>. SQLite's <code>date()<\/code> takes <b>modifiers<\/b> like <code>'+30 days'<\/code>, so you can build the expiry date right in the query. Today is 2026-12-13.", "tips": [["Modifiers stack", "<code>date('2026-01-31', '+1 month', 'start of month')<\/code>: you can chain several modifiers."], ["Build them with ||", "<code>'+' || plan_days || ' days'<\/code> turns the number 30 into the modifier '+30 days'."], ["julianday for gaps", "Subtract two julianday values to get days between them, then CAST to drop the decimals."]], "tables": [{"name": "members", "cols": ["name", "joined", "plan_days"], "rows": [["Asha", "2026-10-01", 30], ["Bala", "2026-11-20", 30], ["Cyra", "2026-09-15", 90], ["Dev", "2026-12-01", 7], ["Eli", "2026-11-01", 60]]}], "levels": [{"diff": "easy", "title": "Expiry Dates", "sql": "SELECT name,\n       date(joined, '+' || plan_days || ' days') AS expires\nFROM members;", "brief": "Each card goes through the date machine: start on <code>joined<\/code>, jump forward <code>plan_days<\/code> days, stamp the expiry.", "cols": ["name", "expires"], "answer": [["Asha", "2026-10-31"], ["Bala", "2026-12-20"], ["Cyra", "2026-12-14"], ["Dev", "2026-12-08"], ["Eli", "2026-12-31"]], "ordered": false}, {"diff": "medium", "title": "Already Expired", "sql": "SELECT name,\n       date(joined, '+' || plan_days || ' days') AS expires\nFROM members\nWHERE date(joined, '+' || plan_days || ' days') < '2026-12-13';", "brief": "Same expiry dates, then a gate compares each one with today. Anyone before 2026-12-13 has run out.", "cols": ["name", "expires"], "answer": [["Asha", "2026-10-31"], ["Dev", "2026-12-08"]], "ordered": false}, {"diff": "hard", "title": "Countdown", "sql": "SELECT name,\n       CAST(julianday(date(joined, '+' || plan_days || ' days'))\n            - julianday('2026-12-13') AS INTEGER) AS days_left\nFROM members\nORDER BY days_left;", "brief": "Turn both dates into day numbers, subtract, and sort. Negative means expired that many days ago.", "cols": ["name", "days_left"], "answer": [["Asha", -43], ["Dev", -5], ["Cyra", 1], ["Bala", 7], ["Eli", 18]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Gym Membership: date() modifiers, comparisons, julianday */
+(function(){
+const C = '#fb7185', TODAY = '2026-12-13';
+const add = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const exp = r => add(r.joined, r.plan_days);
+const diff = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z'))/86400000);
+function pass(c, e, S){
+  c.fillStyle = '#1f2a4a'; S.rr(c, -22, -14, 44, 28, 5); c.fill();
+  c.fillStyle = C; c.fillRect(-22, -14, 44, 7);
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(-11, 3, 5, 0, 7); c.fill();
+  S.text(c, r_days(e), 8, 3, {size:8, color:'#cfe6ff'});
+  return true;
+}
+const r_days = e => e.data.plan_days + 'd';
+const mk = {title:"date(joined, '+N days')", sub:"'+' || plan_days || ' days'", act:r => ({tag:exp(r), say:`${r.joined} + ${r.plan_days} days`, color:'#fb7185'})};
+SQLGAME.init({
+  slug:'36-gym-membership',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? pass(c, e, S) : false; },
+  levels:[
+    Kit.pipeline({table:'members', color:C, tokLabel:r => r.name, stations:[mk], out:r => [r.name, exp(r)], w:44}),
+    Kit.pipeline({table:'members', color:C, tokLabel:r => r.name, stations:[mk, {title:"< '2026-12-13'", sub:'expired before today?', filter:true, act:r => ({ok:exp(r) < TODAY, say:`${exp(r)} ${exp(r) < TODAY ? '<' : '≥'} today`})}], out:r => [r.name, exp(r)]}),
+    Kit.pipeline({table:'members', color:C, tokLabel:r => r.name, stations:[mk, {title:'julianday − julianday', sub:'expires − today\nCAST AS INTEGER', act:(r, e) => { const d = diff(exp(r), TODAY); e.v.d = d; return {tag:(d >= 0 ? '+' : '') + d + ' days', say:d < 0 ? `expired ${-d} days ago` : `${d} days left`, color:d < 0 ? '#ff5f7a' : '#3bff9e'}; }}],
+      sort:(a, b) => diff(exp(a), TODAY) - diff(exp(b), TODAY), rackLabel:'ORDER BY days_left', sortPhase:'most overdue first', out:r => [r.name, diff(exp(r), TODAY)]}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bus Depot · UNION ALL unpivot · UNION dedup | SQL Arcade</title>
+<meta name="description" content="Learn SQL UNION ALL to unpivot columns into rows, aggregate the result, and how UNION removes duplicates.">
+<meta property="og:title" content="Bus Depot: an animated SQL game">
+<meta property="og:description" content="Learn SQL UNION ALL to unpivot columns into rows, aggregate the result, and how UNION removes duplicates.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Bus Depot", "intro": "The depot sheet has one row per route with <b>two<\/b> rider columns: morning and evening. To analyse shifts, split every bus into two rows with <code>UNION ALL<\/code>. That's called unpivoting.", "tips": [["UNION ALL to unpivot", "One SELECT per column, glued with UNION ALL, turns wide columns into tall rows."], ["Label the source", "<code>'morning' AS shift<\/code> stamps each half so you remember where it came from."], ["UNION dedups values", "Plain UNION removes duplicate rows. Route 47 has 60 in both shifts, so one 60 disappears."]], "tables": [{"name": "buses", "cols": ["route", "morning", "evening"], "rows": [["21A", 120, 90], ["5C", 80, 140], ["47", 60, 60]]}], "levels": [{"diff": "easy", "title": "Split the Shifts", "sql": "SELECT route, 'morning' AS shift, morning AS riders FROM buses\nUNION ALL\nSELECT route, 'evening', evening FROM buses;", "brief": "Every bus splits into a morning half and an evening half. Three buses in, six rows out.", "cols": ["route", "shift", "riders"], "answer": [["21A", "morning", 120], ["5C", "morning", 80], ["47", "morning", 60], ["21A", "evening", 90], ["5C", "evening", 140], ["47", "evening", 60]], "ordered": false}, {"diff": "medium", "title": "Riders per Shift", "sql": "SELECT shift, SUM(riders) AS riders\nFROM (\n  SELECT 'morning' AS shift, morning AS riders FROM buses\n  UNION ALL\n  SELECT 'evening', evening FROM buses\n)\nGROUP BY shift;", "brief": "Unpivot first, then the halves pile into a morning bin and an evening bin and get summed.", "cols": ["shift", "riders"], "answer": [["evening", 290], ["morning", 260]], "ordered": false}, {"diff": "hard", "title": "UNION Eats a Bus", "sql": "SELECT morning AS riders FROM buses\nUNION\nSELECT evening FROM buses;", "brief": "Plain UNION de-duplicates. Route 47 carried 60 riders both times, so its two 60s collapse into one. Six values in, five out.", "cols": ["riders"], "answer": [[60], [80], [90], [120], [140]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Bus Depot: UNION ALL unpivot / aggregate / UNION dedup (custom choreography) */
+(function(){
+const SPLIT = {x:400, y:300}, LANE = {morning:170, evening:420}, SC = {morning:'#fbbf24', evening:'#818cf8'};
+function bus(c, e, S){
+  const col = e.kind === 'half' ? SC[e.shift] : '#facc15', w = e.kind === 'half' ? 34 : 56;
+  c.fillStyle = col; S.rr(c, -w/2, -14, w, 26, 5); c.fill();
+  c.fillStyle = 'rgba(180,230,255,.7)'; for(let x = -w/2 + 5; x < w/2 - 8; x += 11) c.fillRect(x, -10, 8, 8);
+  c.fillStyle = '#0b0d18'; c.beginPath(); c.arc(-w/2 + 9, 13, 4, 0, 7); c.arc(w/2 - 9, 13, 4, 0, 7); c.fill();
+  if(e.kind === 'half') S.text(c, String(e.riders), 0, 4, {size:9, color:'#05070e'});
+  return true;
+}
+function lvl(mode){
+  const K = Kit;
+  return {
+    draw(c, S){
+      S.panel(c, K.SRC.x, K.SRC.y, K.SRC.w, K.SRC.h, {title:'buses', color:'#facc15', sub:'FROM'});
+      S.panel(c, K.RES.x, K.RES.y, K.RES.w, K.RES.h, {title:'RESULT', color:'#3bff9e'});
+      c.fillStyle = '#0d1222'; c.strokeStyle = '#facc15'; c.lineWidth = 2; S.rr(c, SPLIT.x - 70, SPLIT.y - 50, 140, 100, 12); c.fill(); c.stroke();
+      S.text(c, mode === 'hard' ? 'UNION' : 'UNION ALL', SPLIT.x, SPLIT.y - 30, {size:14, font:'Anton', weight:'400', color:'#facc15'});
+      S.text(c, 'one SELECT per column', SPLIT.x, SPLIT.y + 30, {size:9, color:'#8a93b8', weight:'400'});
+      Object.entries(LANE).forEach(([k, y]) => { c.fillStyle = 'rgba(255,255,255,.03)'; S.rr(c, 500, y - 50, 320, 100, 10); c.fill(); S.pill(c, mode === 'hard' ? (k === 'morning' ? 'SELECT morning' : 'SELECT evening') : `'${k}' AS shift`, 560, y - 58, {bg:SC[k], color:'#05070e', size:10}); });
+      if(mode === 'medium') S.text(c, 'GROUP BY shift → SUM(riders)', 660, 300, {size:11, color:'#facc15'});
+      if(mode === 'hard') S.text(c, 'UNION removes duplicate values', 660, 300, {size:11, color:'#facc15'});
+    },
+    over(c, S){
+      const st = S.store;
+      if(mode === 'medium' && st.sum) Object.entries(LANE).forEach(([k, y]) => S.pill(c, `SUM = ${st.sum[k] || 0}`, 760, y - 58, {bg:'#0b1122', size:11}));
+      if(st.phase) S.pill(c, st.phase, 527, 18, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
+    },
+    play(S){
+      const rows = S.rows('buses'), st = S.store, halves = [];
+      const bs = rows.map((r, i) => S.spawn({kind:'bus', data:r, x:K.SRC.x + K.SRC.w/2, y:K.SRC.y + 80 + i*120, z:3, spd:240, label:`${r.route} · ${r.morning}/${r.evening}`, labelY:26}));
+      const ctl = S.ctrl().do(S.T.wt(.3)), count = {morning:0, evening:0};
+      st.phase = 'every bus splits into two rows'; st.sum = {};
+      bs.forEach(b => ctl.do(S.T.cl(() => b.do(S.T.mv(SPLIT.x, SPLIT.y), S.T.cl(() => {
+        ['morning', 'evening'].forEach(k => { const h = S.spawn({kind:'half', shift:k, riders:b.data[k], route:b.data.route, x:SPLIT.x, y:SPLIT.y, z:4, spd:260, label:mode === 'hard' ? '' : b.data.route, labelY:24});
+          const j = count[k]++; h.do(S.T.mv(530 + j*90, LANE[k]), S.T.cl(() => { h.placed = true; if(mode === 'medium'){ st.sum[k] = (st.sum[k] || 0) + h.riders; } })); halves.push(h); });
+      }), S.T.fd(0, .2))), S.T.wt(1.1)));
+      ctl.do(S.T.un(() => halves.length === rows.length*2 && halves.every(h => h.placed)), S.T.wt(.4), S.T.cl(() => {
+        const c2 = S.ctrl();
+        if(mode === 'easy'){
+          st.phase = 'UNION ALL: all six halves, nothing removed';
+          Kit.emitChips(S, c2, halves.map(h => ({vals:[h.route, h.shift, h.riders], x:h.x, y:h.y - 26})), '#facc15');
+        } else if(mode === 'medium'){
+          st.phase = 'one row per shift';
+          Kit.emitChips(S, c2, ['evening', 'morning'].map(k => ({vals:[k, st.sum[k]], x:760, y:LANE[k]})), '#facc15');
+        } else {
+          st.phase = 'UNION: a value already in the result is dropped';
+          const seen = new Set(), keep = [];
+          ['morning', 'evening'].forEach(k => halves.filter(h => h.shift === k).forEach(h => {
+            c2.do(S.T.cl(() => { if(seen.has(h.riders)){ S.bubble(h, `${h.riders} already in → removed`, '#ff3b4e', 1, false); h.do(S.T.sc(.1, .3), S.T.fd(0, .1)); } else { seen.add(h.riders); S.bubble(h, 'new value ✔', '#3bff9e', .6); keep.push(h); } }), S.T.wt(.45));
+          }));
+          c2.do(S.T.cl(() => { const c3 = S.ctrl(); Kit.emitChips(S, c3, keep.slice().sort((a, b) => a.riders - b.riders).map(h => ({vals:[h.riders], x:h.x, y:h.y - 26})), '#facc15'); c3.do(S.T.cl(() => { st.queued = true; })); }));
+          return;
+        }
+        c2.do(S.T.cl(() => { st.queued = true; }));
+      }));
+      S.finishWhen(() => st.queued);
+    }
+  };
+}
+SQLGAME.init({ slug:'32-bus-depot', drawEntity(c, e, S){ return (e.kind === 'bus' || e.kind === 'half') ? bus(c, e, S) : false; }, levels:[lvl('easy'), lvl('medium'), lvl('hard')] });
+})();
+
+</script>
+</body>
+</html>

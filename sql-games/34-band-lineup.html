@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Band Lineup · GROUP_CONCAT · ORDER BY inside · DISTINCT | SQL Arcade</title>
+<meta name="description" content="Learn SQL GROUP_CONCAT to combine strings per group, with ORDER BY inside the aggregate and DISTINCT.">
+<meta property="og:title" content="Band Lineup: an animated SQL game">
+<meta property="og:description" content="Learn SQL GROUP_CONCAT to combine strings per group, with ORDER BY inside the aggregate and DISTINCT.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Band Lineup", "intro": "<code>GROUP_CONCAT<\/code> is the aggregate that <b>glues text<\/b>: every member that drops into a band's bin gets added to that band's name tag. You can choose the separator, the order and whether to drop repeats.", "tips": [["Separator", "<code>GROUP_CONCAT(name, ', ')<\/code>. The default separator is a comma with no space."], ["Order inside", "SQLite 3.44+ supports <code>GROUP_CONCAT(name ORDER BY joined)<\/code>. Without it, the order is whatever rows arrive in."], ["Other databases", "PostgreSQL calls it <code>STRING_AGG<\/code>, MySQL <code>GROUP_CONCAT<\/code>, SQL Server <code>STRING_AGG<\/code>."]], "tables": [{"name": "members", "cols": ["band", "name", "joined", "instrument"], "rows": [["Echo Park", "Ravi", 2019, "guitar"], ["Echo Park", "Meena", 2017, "vocals"], ["Echo Park", "Sam", 2021, "drums"], ["Neon Tide", "Kiran", 2020, "bass"], ["Neon Tide", "Lata", 2018, "vocals"], ["Paper Kites", "Zoe", 2016, "guitar"], ["Paper Kites", "Om", 2022, "guitar"], ["Paper Kites", "Ira", 2019, "keys"]]}], "levels": [{"diff": "easy", "title": "Who's in the Band", "sql": "SELECT band, COUNT(*) AS size,\n       GROUP_CONCAT(name, ', ') AS lineup\nFROM members\nGROUP BY band;", "brief": "Members walk into their band's room and get added to the band's lineup string as they arrive.", "cols": ["band", "size", "lineup"], "answer": [["Echo Park", 3, "Ravi, Meena, Sam"], ["Neon Tide", 2, "Kiran, Lata"], ["Paper Kites", 3, "Zoe, Om, Ira"]], "ordered": false}, {"diff": "medium", "title": "By Seniority", "sql": "SELECT band,\n       GROUP_CONCAT(name, ' → ' ORDER BY joined) AS seniority\nFROM members\nGROUP BY band;", "brief": "Same rooms, but the string is built in <code>joined<\/code> order: founding members first.", "cols": ["band", "seniority"], "answer": [["Echo Park", "Meena → Ravi → Sam"], ["Neon Tide", "Lata → Kiran"], ["Paper Kites", "Zoe → Ira → Om"]], "ordered": false}, {"diff": "hard", "title": "Doubled Up", "sql": "SELECT band,\n       GROUP_CONCAT(DISTINCT instrument) AS instruments\nFROM members\nGROUP BY band\nHAVING COUNT(DISTINCT instrument) < COUNT(*);", "brief": "Which bands have two people on the same instrument? Fewer distinct instruments than members gives it away.", "cols": ["band", "instruments"], "answer": [["Paper Kites", "guitar,keys"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Band Lineup: GROUP_CONCAT */
+(function(){
+const BC = {'Echo Park':'#f472b6', 'Neon Tide':'#22d3ee', 'Paper Kites':'#fbbf24'};
+const IC = {guitar:'🎸', vocals:'🎤', drums:'🥁', bass:'🎻', keys:'🎹'};
+function member(c, e, S){
+  c.fillStyle = BC[e.data.band]; c.beginPath(); c.arc(0, -10, 7, 0, 7); c.fill(); S.rr(c, -10, -2, 20, 18, 6); c.fill();
+  c.font = '14px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(IC[e.data.instrument], 15, -14);
+  return true;
+}
+const keys = S => [...new Set(S.rows('members').map(r => r.band))].sort();
+const wrap = s => s.length > 22 ? s.replace(/, | → /g, m => m + '\n').split('\n').reduce((a, p) => { if(a.length && (a[a.length - 1] + p).length <= 22) a[a.length - 1] += p; else a.push(p); return a; }, []).join('\n') : s;
+SQLGAME.init({
+  slug:'34-band-lineup',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? member(c, e, S) : false; },
+  levels:[
+    Kit.groups({table:'members', color:'#f472b6', tokLabel:r => r.name, key:r => r.band, keys, binColor:k => BC[k], caption:"GROUP_CONCAT(name, ', ')",
+      binText:(k, rows) => wrap(rows.map(r => r.name).join(', ') || '…'), agg:(k, rows) => ({vals:[k, rows.length, rows.map(r => r.name).join(', ')]})}),
+    Kit.groups({table:'members', color:'#f472b6', tokLabel:r => `${r.name} '${String(r.joined).slice(2)}`, key:r => r.band, keys, binColor:k => BC[k], caption:"GROUP_CONCAT(name, ' → ' ORDER BY joined)",
+      binText:(k, rows) => wrap(rows.slice().sort((a, b) => a.joined - b.joined).map(r => r.name).join(' → ') || '…'), agg:(k, rows) => ({vals:[k, rows.slice().sort((a, b) => a.joined - b.joined).map(r => r.name).join(' → ')]})}),
+    Kit.groups({table:'members', color:'#f472b6', tokLabel:r => r.instrument, key:r => r.band, keys, binColor:k => BC[k], having:true, caption:'HAVING COUNT(DISTINCT instrument) < COUNT(*)',
+      binText:(k, rows) => { const d = [...new Set(rows.map(r => r.instrument))]; return `${d.length} distinct · ${rows.length} members`; },
+      agg:(k, rows) => { const d = [...new Set(rows.map(r => r.instrument))]; return d.length < rows.length ? {vals:[k, d.join(',')]} : {ok:false}; },
+      passText:'DOUBLED ✔', failText:'all different'}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

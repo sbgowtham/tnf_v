@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savings Jar · Running balance · CTE filter · summary | SQL Arcade</title>
+<meta name="description" content="Learn SQL running balances with SUM OVER, finding overdrafts, and summarising a running total.">
+<meta property="og:title" content="Savings Jar: an animated SQL game">
+<meta property="og:description" content="Learn SQL running balances with SUM OVER, finding overdrafts, and summarising a running total.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Savings Jar", "intro": "Money in, money out. A running SUM turns a list of transactions into a <b>balance<\/b> on every day. Then you can ask: when did the jar go negative, and how low did it get?", "tips": [["Running balance", "<code>SUM(amount) OVER (ORDER BY day)<\/code> adds every transaction up to the current one."], ["Filter after the window", "You can't put a window function in WHERE. Compute it in a CTE, then filter the CTE."], ["Summarise a window", "Aggregates over the CTE (<code>MIN<\/code>, <code>MAX<\/code>, conditional SUM) answer questions about the whole timeline."]], "tables": [{"name": "txns", "cols": ["day", "note", "amount"], "rows": [[1, "Salary", 500], [2, "Rent", -350], [3, "Groceries", -120], [4, "Bonus", 80], [5, "Phone", -150], [6, "Refund", 60], [7, "Trip", -90]]}], "levels": [{"diff": "easy", "title": "Running Balance", "sql": "SELECT day, note, amount,\n       SUM(amount) OVER (ORDER BY day) AS balance\nFROM txns;", "brief": "Each day drops its coins in or takes them out, and the jar shows the balance after every transaction.", "cols": ["day", "note", "amount", "balance"], "answer": [[1, "Salary", 500, 500], [2, "Rent", -350, 150], [3, "Groceries", -120, 30], [4, "Bonus", 80, 110], [5, "Phone", -150, -40], [6, "Refund", 60, 20], [7, "Trip", -90, -70]], "ordered": false}, {"diff": "medium", "title": "In the Red", "sql": "WITH b AS (\n  SELECT day, note, SUM(amount) OVER (ORDER BY day) AS balance\n  FROM txns\n)\nSELECT day, note, balance FROM b WHERE balance < 0;", "brief": "Compute the balance in a CTE, then keep only the days that ended below zero.", "cols": ["day", "note", "balance"], "answer": [[5, "Phone", -40], [7, "Trip", -70]], "ordered": false}, {"diff": "hard", "title": "Jar Report", "sql": "WITH b AS (\n  SELECT day, SUM(amount) OVER (ORDER BY day) AS balance\n  FROM txns\n)\nSELECT MIN(balance) AS lowest,\n       MAX(balance) AS highest,\n       SUM(CASE WHEN balance < 0 THEN 1 ELSE 0 END) AS days_in_red\nFROM b;", "brief": "Summarise the whole timeline in one row: lowest point, highest point and how many days ended in the red.", "cols": ["lowest", "highest", "days_in_red"], "answer": [[-70, 500, 2]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Savings Jar: running balance */
+(function(){
+const C = '#a3e635';
+function coin(c, e, S){
+  const inc = e.data.amount > 0;
+  c.fillStyle = inc ? '#a3e635' : '#fb7185'; c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fill();
+  S.text(c, (inc ? '+' : '') + e.data.amount, 0, 1, {size:9, color:'#05070e'});
+  return true;
+}
+const ord = (a, b) => a.day - b.day;
+const bal = ({list, i}) => list.slice(0, i + 1).reduce((s, r) => s + r.amount, 0);
+const base = {table:'txns', color:C, tokLabel:r => r.note, order:ord, dx:76, phase2:'SUM(amount) OVER (ORDER BY day)'};
+SQLGAME.init({
+  slug:'39-savings-jar',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? coin(c, e, S) : false; },
+  levels:[
+    Kit.lineup(Object.assign({}, base, {annotate:ctx => { const b = bal(ctx); return {tag:'bal ' + b, tagBg:b < 0 ? '#ff5f7a' : C, vals:[ctx.r.day, ctx.r.note, ctx.r.amount, b]}; }})),
+    Kit.lineup(Object.assign({}, base, {phase3:'WHERE balance < 0', annotate:ctx => { const b = bal(ctx); return {tag:'bal ' + b, tagBg:b < 0 ? '#ff5f7a' : C, keep:b < 0, say:b < 0 ? 'in the red!' : '', vals:[ctx.r.day, ctx.r.note, b]}; }})),
+    Kit.lineup(Object.assign({}, base, {phase3:'MIN · MAX · SUM(CASE balance < 0)', annotate:ctx => { const b = bal(ctx); return {tag:'bal ' + b, tagBg:b < 0 ? '#ff5f7a' : C, vals:[b]}; },
+      final:(S, toks) => { const bs = toks.map(t => t.val[0]); return [[Math.min(...bs), Math.max(...bs), bs.filter(b => b < 0).length]]; }})),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

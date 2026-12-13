@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard · INSERT OR IGNORE · ON CONFLICT DO UPDATE | SQL Arcade</title>
+<meta name="description" content="Learn SQL upserts: INSERT OR IGNORE and INSERT … ON CONFLICT DO UPDATE with a game leaderboard.">
+<meta property="og:title" content="Leaderboard: an animated SQL game">
+<meta property="og:description" content="Learn SQL upserts: INSERT OR IGNORE and INSERT … ON CONFLICT DO UPDATE with a game leaderboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Leaderboard", "intro": "<code>player<\/code> is the PRIMARY KEY, so each name can appear only once. When a new score arrives for an existing player you must choose: ignore it, overwrite it, or keep the better one. That's an <b>upsert<\/b>.", "tips": [["OR IGNORE", "<code>INSERT OR IGNORE<\/code> silently skips any row that would break a unique constraint."], ["excluded.", "Inside DO UPDATE, <code>excluded.best<\/code> is the value you tried to insert; plain <code>best<\/code> is the value already stored."], ["MAX(a, b)", "With two arguments, SQLite's MAX is a scalar function: it returns the bigger value, so you never lower a high score."]], "tables": [{"name": "scores", "cols": ["player", "best"], "rows": [["Ana", 120], ["Raj", 300], ["Lee", 210]], "ddl": "CREATE TABLE scores (player TEXT PRIMARY KEY, best INTEGER)"}], "levels": [{"diff": "easy", "title": "Ignore Repeats", "sql": "INSERT OR IGNORE INTO scores\nVALUES ('Raj', 999), ('Mo', 150);\n\nSELECT * FROM scores ORDER BY best DESC;", "brief": "Two scores arrive. Raj already has a row, so his 999 bounces off the PRIMARY KEY; newcomer Mo gets in.", "cols": ["player", "best"], "answer": [["Raj", 300], ["Lee", 210], ["Mo", 150], ["Ana", 120]], "ordered": true}, {"diff": "medium", "title": "Overwrite", "sql": "INSERT INTO scores VALUES ('Ana', 180), ('Zed', 90)\nON CONFLICT(player) DO UPDATE SET best = excluded.best;\n\nSELECT * FROM scores ORDER BY best DESC;", "brief": "Now a conflict <b>updates<\/b> the existing row with the incoming value. Zed is new, so he's simply inserted.", "cols": ["player", "best"], "answer": [["Raj", 300], ["Lee", 210], ["Ana", 180], ["Zed", 90]], "ordered": true}, {"diff": "hard", "title": "Keep the Best", "sql": "INSERT INTO scores VALUES ('Raj', 250), ('Lee', 260)\nON CONFLICT(player)\nDO UPDATE SET best = MAX(best, excluded.best);\n\nSELECT player, best FROM scores ORDER BY best DESC;", "brief": "Overwrite only if the new score is higher. Raj's 250 can't beat his 300; Lee's 260 beats 210.", "cols": ["player", "best"], "answer": [["Raj", 300], ["Lee", 260], ["Ana", 120]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Leaderboard: INSERT OR IGNORE / ON CONFLICT DO UPDATE (custom choreography) */
+(function(){
+const C = '#22d3ee', BOARD = {x:300, y:40, w:400, h:380}, rowY = k => BOARD.y + 56 + k*60, RX = BOARD.x + BOARD.w/2;
+function row(c, e, S){
+  const w = 300, h = 42;
+  c.fillStyle = '#111830'; S.rr(c, -w/2, -h/2, w, h, 8); c.fill();
+  c.strokeStyle = S.flashing('r' + e.player, .6) ? '#3bff9e' : e.isNew ? '#22d3ee' : '#2b3558'; c.lineWidth = 2; c.stroke();
+  S.text(c, '🏆', -w/2 + 22, 0, {size:16, font:'serif', weight:'400'});
+  S.text(c, e.player, -w/2 + 48, 0, {size:14, color:'#fff', align:'left'});
+  S.pill(c, 'PK', -w/2 + 140, 0, {bg:'#2a3150', size:9});
+  S.text(c, String(e.best), w/2 - 30, 1, {size:18, font:'Bungee', weight:'400', color:'#ffcc33'});
+  return true;
+}
+const parseVals = sql => [...sql.matchAll(/\('(\w+)', (\d+)\)/g)].map(m => ({player:m[1], best:Number(m[2])}));
+function lvl(mode){
+  const sqlByMode = {easy:"('Raj', 999), ('Mo', 150)", medium:"('Ana', 180), ('Zed', 90)", hard:"('Raj', 250), ('Lee', 260)"};
+  const incoming = parseVals(sqlByMode[mode]);
+  return {
+    draw(c, S){
+      S.panel(c, Kit.SRC.x, Kit.SRC.y, Kit.SRC.w, 260, {title:'VALUES (new)', color:'#fbbf24', sub:'incoming rows'});
+      S.panel(c, BOARD.x, BOARD.y, BOARD.w, BOARD.h, {title:'scores', color:C, sub:'player is the PRIMARY KEY'});
+      S.panel(c, Kit.RES.x, Kit.RES.y, Kit.RES.w, Kit.RES.h, {title:'RESULT', color:'#3bff9e'});
+      const rule = mode === 'easy' ? 'OR IGNORE: conflict → skip' : mode === 'medium' ? 'DO UPDATE SET best = excluded.best' : 'DO UPDATE SET best = MAX(best, excluded.best)';
+      S.text(c, rule, BOARD.x + BOARD.w/2, BOARD.y + BOARD.h + 34, {size:11, color:'#fbbf24'});
+    },
+    over(c, S){ if(S.store.phase) S.pill(c, S.store.phase, 527, 18, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11}); },
+    play(S){
+      const st = S.store, rows = S.rows('scores').map(r => Object.assign({}, r));
+      let board = rows.map((r, k) => S.spawn({kind:'row', player:r.player, best:r.best, x:RX, y:rowY(k), z:2, spd:260}));
+      const cards = incoming.map((v, i) => S.spawn({kind:'card', w:150, h:32, color:'#fbbf24', text:`('${v.player}', ${v.best})`, v, x:Kit.SRC.x + Kit.SRC.w/2, y:Kit.SRC.y + 70 + i*70, z:5, spd:300}));
+      const ctl = S.ctrl().do(S.T.wt(.4));
+      st.phase = 'INSERT: each new row hits the PRIMARY KEY';
+      cards.forEach(cd => ctl.do(S.T.cl(() => {
+        const ex = board.find(b => b.player === cd.v.player);
+        if(ex){
+          cd.do(S.T.mv(BOARD.x - 10, ex.y), S.T.cl(() => {
+            S.flash('r' + ex.player);
+            if(mode === 'easy'){ S.bubble(cd, `'${cd.v.player}' exists → IGNORE`, '#ff3b4e', 1.1, false); cd.do(S.T.wt(.4), S.T.mv(BOARD.x - 10, 470), S.T.fd(0, .4), S.T.cl(S.done)); return; }
+            const nb = mode === 'medium' ? cd.v.best : Math.max(ex.best, cd.v.best);
+            S.bubble(cd, mode === 'medium' ? `conflict → best = ${cd.v.best}` : `MAX(${ex.best}, ${cd.v.best}) = ${nb}`, nb !== ex.best ? '#3bff9e' : '#fbbf24', 1.2);
+            cd.do(S.T.wt(.5), S.T.cl(() => { ex.best = nb; S.flash('r' + ex.player); }), S.T.mv(RX, ex.y), S.T.fd(0, .2), S.T.cl(S.done));
+          }));
+        } else {
+          const k = board.length;
+          cd.do(S.T.mv(BOARD.x - 10, rowY(k)), S.T.cl(() => S.bubble(cd, 'new key → INSERT ✔', '#3bff9e', .9)), S.T.wt(.3), S.T.mv(RX, rowY(k)), S.T.cl(() => {
+            board.push(S.spawn({kind:'row', player:cd.v.player, best:cd.v.best, x:RX, y:rowY(k), z:2, spd:260, isNew:true})); }), S.T.fd(0, .2), S.T.cl(S.done));
+        }
+      }), S.T.wt(.3), S.T.un(() => cd.finished), S.T.wt(.3)));
+      ctl.do(S.T.cl(() => {
+        st.phase = 'SELECT … ORDER BY best DESC';
+        const sorted = board.slice().sort((a, b) => b.best - a.best);
+        sorted.forEach((b, k) => b.do(S.T.mv(RX, rowY(k))));
+        const c2 = S.ctrl().do(S.T.wt(1));
+        Kit.emitChips(S, c2, sorted.map((b, k) => ({vals:[b.player, b.best], x:RX + 120, y:rowY(k)})), C);
+        c2.do(S.T.cl(() => { st.queued = true; }));
+      }));
+      S.finishWhen(() => st.queued);
+    }
+  };
+}
+SQLGAME.init({ slug:'38-leaderboard', drawEntity(c, e, S){ return e.kind === 'row' ? row(c, e, S) : false; }, levels:[lvl('easy'), lvl('medium'), lvl('hard')] });
+})();
+
+</script>
+</body>
+</html>

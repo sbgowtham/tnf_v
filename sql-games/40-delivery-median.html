@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery Median · Median with ROW_NUMBER + COUNT OVER | SQL Arcade</title>
+<meta name="description" content="Learn how to compute a median in SQL with ROW_NUMBER and COUNT window functions, for odd and even row counts.">
+<meta property="og:title" content="Delivery Median: an animated SQL game">
+<meta property="og:description" content="Learn how to compute a median in SQL with ROW_NUMBER and COUNT window functions, for odd and even row counts.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Delivery Median", "intro": "SQLite has no MEDIAN function, so we build one. Line the deliveries up by time, number them, and count them. The median is the middle position, or the <b>average of the two middle ones<\/b> when the count is even.", "tips": [["Why not AVG?", "One 40-minute disaster pulls the average up. The median ignores how extreme the outliers are."], ["Integer division helps", "With n = 7, (n + 1) / 2 = 4. With n = 8, (n + 1) / 2 = 4 and (n + 2) / 2 = 5: the two middle positions."], ["COUNT(*) OVER ()", "Puts the total count on every row, so the middle position can be computed in WHERE without a second query."]], "tables": [{"name": "deliveries", "cols": ["id", "minutes"], "rows": [[1, 18], [2, 25], [3, 22], [4, 40], [5, 31], [6, 19], [7, 27]]}, {"name": "deliveries_8", "cols": ["id", "minutes"], "rows": [[1, 18], [2, 25], [3, 22], [4, 40], [5, 31], [6, 19], [7, 27], [8, 35]]}], "levels": [{"diff": "easy", "title": "Line Them Up", "sql": "SELECT minutes,\n       ROW_NUMBER() OVER (ORDER BY minutes) AS rn,\n       COUNT(*) OVER () AS n\nFROM deliveries;", "brief": "Deliveries line up fastest to slowest. Each gets its position (rn) and the total count (n), the two ingredients of a median.", "tables": ["deliveries"], "cols": ["minutes", "rn", "n"], "answer": [[18, 1, 7], [19, 2, 7], [22, 3, 7], [25, 4, 7], [27, 5, 7], [31, 6, 7], [40, 7, 7]], "ordered": false}, {"diff": "medium", "title": "Odd Count Median", "sql": "WITH r AS (\n  SELECT minutes,\n         ROW_NUMBER() OVER (ORDER BY minutes) AS rn,\n         COUNT(*) OVER () AS n\n  FROM deliveries\n)\nSELECT minutes AS median FROM r WHERE rn = (n + 1) / 2;", "brief": "Seven deliveries: the median is position (7 + 1) / 2 = 4. Everything else steps aside.", "tables": ["deliveries"], "cols": ["median"], "answer": [[25]], "ordered": false}, {"diff": "hard", "title": "Even Count Median", "sql": "WITH r AS (\n  SELECT minutes,\n         ROW_NUMBER() OVER (ORDER BY minutes) AS rn,\n         COUNT(*) OVER () AS n\n  FROM deliveries_8\n)\nSELECT AVG(minutes) AS median\nFROM r\nWHERE rn IN ((n + 1) / 2, (n + 2) / 2);", "brief": "Eight deliveries have two middles (positions 4 and 5). Keep both and average them.", "tables": ["deliveries_8"], "cols": ["median"], "answer": [[26.0]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Delivery Median: ROW_NUMBER + COUNT OVER */
+(function(){
+const C = '#f97316';
+function scooter(c, e, S){
+  c.fillStyle = C; S.rr(c, -14, -8, 26, 12, 4); c.fill();
+  c.fillStyle = '#fde68a'; c.fillRect(-6, -18, 12, 10);
+  c.fillStyle = '#0b0d18'; c.beginPath(); c.arc(-10, 7, 5, 0, 7); c.arc(10, 7, 5, 0, 7); c.fill();
+  S.text(c, e.data.minutes + "'", 0, -13, {size:8, color:'#05070e'});
+  return true;
+}
+const ord = (a, b) => a.minutes - b.minutes;
+SQLGAME.init({
+  slug:'40-delivery-median',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? scooter(c, e, S) : false; },
+  levels:[
+    Kit.lineup({table:'deliveries', color:C, tokLabel:r => '#' + r.id, order:ord, dx:80, phase2:'ROW_NUMBER() and COUNT(*) OVER ()',
+      annotate:({r, i, list}) => ({tag:`rn ${i + 1} · n ${list.length}`, vals:[r.minutes, i + 1, list.length]})}),
+    Kit.lineup({table:'deliveries', color:C, tokLabel:r => '#' + r.id, order:ord, dx:80, phase2:'middle = (n + 1) / 2 = 4', phase3:'WHERE rn = (n + 1) / 2',
+      annotate:({r, i, list}) => { const mid = Math.floor((list.length + 1)/2), keep = i + 1 === mid; return {tag:'rn ' + (i + 1), keep, say:keep ? 'the middle ✔' : '', vals:[r.minutes]}; }}),
+    Kit.lineup({table:'deliveries_8', color:C, srcTitle:'deliveries_8', tokLabel:r => '#' + r.id, order:ord, dx:70, phase2:'two middles: (8+1)/2 = 4 and (8+2)/2 = 5', phase3:'AVG of the two middles',
+      annotate:({r, i, list}) => { const n = list.length, a = Math.floor((n + 1)/2), b = Math.floor((n + 2)/2), keep = i + 1 === a || i + 1 === b; return {tag:'rn ' + (i + 1), keep, say:keep ? 'middle ✔' : '', vals:[r.minutes]}; },
+      final:(S, toks) => { const m = toks.filter(t => t.keep).map(t => t.data.minutes); return [[m.reduce((s, x) => s + x, 0)/m.length]]; }}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

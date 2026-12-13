@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone Book · COALESCE chains · NULLIF · COUNT | SQL Arcade</title>
+<meta name="description" content="Learn SQL COALESCE fallbacks, NULLIF to turn blanks into NULL, and how COUNT treats them.">
+<meta property="og:title" content="Phone Book: an animated SQL game">
+<meta property="og:description" content="Learn SQL COALESCE fallbacks, NULLIF to turn blanks into NULL, and how COUNT treats them.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Phone Book", "intro": "Contact data is messy: some phones are missing (NULL), some emails are <b>empty strings<\/b> that look filled but aren't. <code>COALESCE<\/code> picks the first value that exists; <code>NULLIF<\/code> turns fake values into real NULLs.", "tips": [["COALESCE takes any number", "<code>COALESCE(mobile, work, 'no phone')<\/code> tries each in order and returns the first non-NULL."], ["'' is not NULL", "An empty string is a real value. <code>IS NULL<\/code> misses it, and <code>COUNT(email)<\/code> counts it."], ["NULLIF(x, y)", "Returns NULL when x = y, else x. <code>NULLIF(email, '')<\/code> turns blanks into proper NULLs."]], "tables": [{"name": "contacts", "cols": ["name", "mobile", "work", "email"], "rows": [["Arjun", "98400", null, "arjun@x.in"], ["Bina", null, "044-22", ""], ["Chandru", null, null, null], ["Divya", "99001", "080-11", ""], ["Elan", null, "022-77", "elan@x.in"]]}], "levels": [{"diff": "easy", "title": "Best Number", "sql": "SELECT name,\n       COALESCE(mobile, work, 'no phone') AS call_on\nFROM contacts;", "brief": "The COALESCE machine tries mobile first, then work, then gives up with a fallback label.", "cols": ["name", "call_on"], "answer": [["Arjun", "98400"], ["Bina", "044-22"], ["Chandru", "no phone"], ["Divya", "99001"], ["Elan", "022-77"]], "ordered": false}, {"diff": "medium", "title": "Missing Emails", "sql": "SELECT name, NULLIF(email, '') AS email\nFROM contacts\nWHERE NULLIF(email, '') IS NULL;", "brief": "Blank emails sneak past <code>IS NULL<\/code>. Run them through NULLIF first, and blanks and NULLs both count as missing.", "cols": ["name", "email"], "answer": [["Bina", null], ["Chandru", null], ["Divya", null]], "ordered": false}, {"diff": "hard", "title": "Contact Audit", "sql": "SELECT COUNT(email) AS email_column,\n       COUNT(NULLIF(email, '')) AS real_emails,\n       COUNT(COALESCE(mobile, work)) AS reachable\nFROM contacts;", "brief": "Three counters. COUNT skips NULLs but happily counts blanks, so the \"email column\" count is inflated until NULLIF cleans it.", "cols": ["email_column", "real_emails", "reachable"], "answer": [[4, 2, 4]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Phone Book: COALESCE / NULLIF / COUNT */
+(function(){
+const C = '#a78bfa';
+function card(c, e, S){
+  c.fillStyle = '#f4f6ff'; S.rr(c, -18, -14, 36, 28, 4); c.fill();
+  c.fillStyle = C; c.beginPath(); c.arc(-8, -2, 5, 0, 7); c.fill(); c.fillRect(-13, 4, 10, 6);
+  c.fillStyle = '#9aa7c7'; c.fillRect(1, -6, 12, 2); c.fillRect(1, -1, 12, 2); c.fillRect(1, 4, 8, 2);
+  return true;
+}
+const show = v => v === null ? 'NULL' : v === '' ? "''" : v;
+const coal = r => r.mobile !== null ? r.mobile : r.work !== null ? r.work : 'no phone';
+const nif = r => r.email === '' ? null : r.email;
+SQLGAME.init({
+  slug:'33-phone-book',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? card(c, e, S) : false; },
+  levels:[
+    Kit.pipeline({table:'contacts', color:C, tokLabel:r => r.name, stations:[{title:'COALESCE(…)', sub:"mobile → work →\n'no phone'", wait:.8,
+      act:r => ({tag:coal(r), say:`mobile ${show(r.mobile)} · work ${show(r.work)}`, color:'#a78bfa'})}], out:r => [r.name, coal(r)]}),
+    Kit.pipeline({table:'contacts', color:C, tokLabel:r => r.name, stations:[
+      {title:"NULLIF(email, '')", sub:"blank → NULL", act:r => ({tag:show(nif(r)), say:`${show(r.email)} → ${show(nif(r))}`, color:'#a78bfa'})},
+      {title:'WHERE … IS NULL', sub:'missing email?', filter:true, act:r => ({ok:nif(r) === null, say:nif(r) === null ? 'missing ✔' : 'has email ✖'})}], out:r => [r.name, null]}),
+    Kit.pipeline({table:'contacts', color:C, tokLabel:r => r.name, gap:1.6, summary:(S) => [[S.store.c1, S.store.c2, S.store.c3]],
+      start:S => { S.store.c1 = 0; S.store.c2 = 0; S.store.c3 = 0; },
+      over:(c, S) => [[330, 'c1'], [470, 'c2'], [610, 'c3']].forEach(([x, k]) => S.pill(c, `count = ${S.store[k] || 0}`, x, 136, {bg:'#a78bfa', color:'#05070e', size:10})),
+      stations:[
+        {title:'COUNT(email)', sub:"counts '' too", act:(r, e, S) => { const ok = r.email !== null; if(ok) S.store.c1++; return {say:ok ? `${show(r.email)} counted` : 'NULL skipped', color:ok ? '#3bff9e' : '#8a93b8'}; }},
+        {title:'COUNT(NULLIF)', sub:'blanks become NULL', act:(r, e, S) => { const ok = nif(r) !== null && r.email !== null; if(ok) S.store.c2++; return {say:ok ? 'real email +1' : 'skipped', color:ok ? '#3bff9e' : '#8a93b8'}; }},
+        {title:'COUNT(COALESCE)', sub:'mobile or work', act:(r, e, S) => { const ok = r.mobile !== null || r.work !== null; if(ok) S.store.c3++; return {say:ok ? 'reachable +1' : 'no phone, skipped', color:ok ? '#3bff9e' : '#8a93b8'}; }},
+        {title:'(aggregate)', sub:'one row for the\nwhole table', act:() => ({})}], out:() => []}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

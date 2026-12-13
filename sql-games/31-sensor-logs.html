@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensor Logs · Dedup · ROW_NUMBER per partition · HAVING COUNT &gt; 1 | SQL Arcade</title>
+<meta name="description" content="Learn SQL de-duplication: ROW_NUMBER per partition to keep the latest row, and GROUP BY HAVING to find duplicates.">
+<meta property="og:title" content="Sensor Logs: an animated SQL game">
+<meta property="og:description" content="Learn SQL de-duplication: ROW_NUMBER per partition to keep the latest row, and GROUP BY HAVING to find duplicates.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Sensor Logs", "intro": "Three sensors send temperature pings, and the network sometimes sends the same ping twice. Learn the two everyday fixes: rank rows inside each sensor to keep the newest, and group identical rows to catch the copies.", "tips": [["Latest per group", "<code>ROW_NUMBER() OVER (PARTITION BY sensor ORDER BY ts DESC)<\/code> puts the newest row at rn = 1 for every sensor."], ["Exact duplicates", "<code>GROUP BY<\/code> every column + <code>HAVING COUNT(*) &gt; 1<\/code> lists rows that appear more than once."], ["Ties need a tiebreaker", "Two identical rows get rn 1 and 2 in no promised order. That's fine here because they're identical."]], "tables": [{"name": "logs", "cols": ["sensor", "ts", "temp"], "rows": [["A", "10:00", 21], ["A", "10:05", 22], ["A", "10:10", 24], ["B", "10:00", 30], ["B", "10:05", 29], ["C", "10:00", 18], ["C", "10:00", 18], ["B", "10:05", 29]]}], "levels": [{"diff": "easy", "title": "Number the Pings", "sql": "SELECT sensor, ts, temp,\n       ROW_NUMBER() OVER (PARTITION BY sensor\n                          ORDER BY ts DESC) AS rn\nFROM logs;", "brief": "Each sensor gets its own lane, newest ping first, numbered from 1. Numbering restarts in every lane.", "cols": ["sensor", "ts", "temp", "rn"], "answer": [["A", "10:10", 24, 1], ["A", "10:05", 22, 2], ["A", "10:00", 21, 3], ["B", "10:05", 29, 1], ["B", "10:05", 29, 2], ["B", "10:00", 30, 3], ["C", "10:00", 18, 1], ["C", "10:00", 18, 2]], "ordered": false}, {"diff": "medium", "title": "Latest Reading", "sql": "WITH r AS (\n  SELECT sensor, ts, temp,\n         ROW_NUMBER() OVER (PARTITION BY sensor\n                            ORDER BY ts DESC) AS rn\n  FROM logs\n)\nSELECT sensor, ts, temp FROM r WHERE rn = 1;", "brief": "Same lanes, then keep only rn = 1: the newest ping from every sensor. Everything else fades out.", "cols": ["sensor", "ts", "temp"], "answer": [["A", "10:10", 24], ["B", "10:05", 29], ["C", "10:00", 18]], "ordered": false}, {"diff": "hard", "title": "Catch the Copies", "sql": "SELECT sensor, ts, temp, COUNT(*) AS copies\nFROM logs\nGROUP BY sensor, ts, temp\nHAVING COUNT(*) > 1;", "brief": "Identical pings land in the same bin. Bins holding more than one ping are the duplicates.", "cols": ["sensor", "ts", "temp", "copies"], "answer": [["B", "10:05", 29, 2], ["C", "10:00", 18, 2]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Sensor Logs: ROW_NUMBER per partition, keep latest, find duplicates */
+(function(){
+const SC = {A:'#2dd4bf', B:'#f472b6', C:'#fbbf24'};
+function ping(c, e, S){
+  const col = SC[e.data.sensor];
+  c.strokeStyle = col; c.lineWidth = 2; for(let k = 1; k <= 2; k++){ c.beginPath(); c.arc(0, -4, 5 + k*5, -Math.PI*.8, -Math.PI*.2); c.stroke(); }
+  c.fillStyle = col; c.beginPath(); c.arc(0, -4, 4, 0, 7); c.fill();
+  c.fillStyle = '#0b1122'; S.rr(c, -16, 4, 32, 14, 4); c.fill(); S.text(c, e.data.temp + '°', 0, 11, {size:9, color:'#fff'});
+  return true;
+}
+const desc = (a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0);
+const lab = r => r.ts;
+SQLGAME.init({
+  slug:'31-sensor-logs',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? ping(c, e, S) : false; },
+  levels:[
+    Kit.lineup({table:'logs', color:'#2dd4bf', tokLabel:lab, order:desc, part:r => r.sensor, partLabel:'sensor ', laneColor:k => SC[k], dx:80, phase1:'PARTITION BY sensor ORDER BY ts DESC',
+      annotate:({r, i}) => ({tag:'rn ' + (i + 1), say:i === 0 ? 'newest' : '', vals:[r.sensor, r.ts, r.temp, i + 1]})}),
+    Kit.lineup({table:'logs', color:'#2dd4bf', tokLabel:lab, order:desc, part:r => r.sensor, partLabel:'sensor ', laneColor:k => SC[k], dx:80, phase1:'PARTITION BY sensor ORDER BY ts DESC', phase3:'WHERE rn = 1: newest ping per sensor',
+      annotate:({r, i}) => ({tag:'rn ' + (i + 1), keep:i === 0, say:i === 0 ? 'rn = 1 ✔' : 'older ✖', vals:[r.sensor, r.ts, r.temp]})}),
+    Kit.groups({table:'logs', color:'#2dd4bf', tokLabel:lab, key:r => `${r.sensor} ${r.ts} ${r.temp}°`, binColor:k => SC[k[0]], having:true, inBinScale:.8,
+      keys:S => [...new Set(S.rows('logs').map(r => `${r.sensor} ${r.ts} ${r.temp}°`))].sort(),
+      binText:(k, rows) => 'COUNT ' + rows.length, phase1:'GROUP BY sensor, ts, temp: identical pings share a bin',
+      agg:(k, rows) => rows.length > 1 ? {vals:[rows[0].sensor, rows[0].ts, rows[0].temp, rows.length]} : {ok:false},
+      passText:'DUPLICATE ✔', failText:'unique', caption:'HAVING COUNT(*) > 1'}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

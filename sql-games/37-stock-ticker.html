@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Ticker · LAG PARTITION BY · daily change · best day | SQL Arcade</title>
+<meta name="description" content="Learn SQL LAG with PARTITION BY for day-over-day change per stock, and finding each stock&#x27;s best day.">
+<meta property="og:title" content="Stock Ticker: an animated SQL game">
+<meta property="og:description" content="Learn SQL LAG with PARTITION BY for day-over-day change per stock, and finding each stock&#x27;s best day.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Stock Ticker", "intro": "Two stocks, four days each. <code>LAG<\/code> looks at the previous row, but only within the same <code>PARTITION<\/code>, so ZEN never compares itself with ORB.", "tips": [["PARTITION resets LAG", "The first day of each stock gets NULL, because LAG never peeks into another partition."], ["Change = close − LAG", "Positive is a gain, negative a loss, NULL \"no previous day\"."], ["Best day per stock", "Compute changes in a CTE, then compare each with its stock's MAX using a correlated subquery."]], "tables": [{"name": "prices", "cols": ["stock", "day", "close"], "rows": [["ZEN", 1, 100], ["ZEN", 2, 104], ["ZEN", 3, 101], ["ZEN", 4, 110], ["ORB", 1, 50], ["ORB", 2, 47], ["ORB", 3, 52], ["ORB", 4, 52]]}], "levels": [{"diff": "easy", "title": "Yesterday's Close", "sql": "SELECT stock, day, close,\n       LAG(close) OVER (PARTITION BY stock\n                        ORDER BY day) AS prev\nFROM prices;", "brief": "Each stock gets its own track. Every day looks one step back for yesterday's close; day 1 has nothing behind it.", "cols": ["stock", "day", "close", "prev"], "answer": [["ORB", 1, 50, null], ["ORB", 2, 47, 50], ["ORB", 3, 52, 47], ["ORB", 4, 52, 52], ["ZEN", 1, 100, null], ["ZEN", 2, 104, 100], ["ZEN", 3, 101, 104], ["ZEN", 4, 110, 101]], "ordered": false}, {"diff": "medium", "title": "Daily Change", "sql": "SELECT stock, day, close,\n       close - LAG(close) OVER (PARTITION BY stock\n                                ORDER BY day) AS change\nFROM prices;", "brief": "Subtract yesterday from today to get a green or red change on every day.", "cols": ["stock", "day", "close", "change"], "answer": [["ORB", 1, 50, null], ["ORB", 2, 47, -3], ["ORB", 3, 52, 5], ["ORB", 4, 52, 0], ["ZEN", 1, 100, null], ["ZEN", 2, 104, 4], ["ZEN", 3, 101, -3], ["ZEN", 4, 110, 9]], "ordered": false}, {"diff": "hard", "title": "Best Day", "sql": "WITH c AS (\n  SELECT stock, day,\n         close - LAG(close) OVER (PARTITION BY stock\n                                  ORDER BY day) AS change\n  FROM prices\n)\nSELECT stock, day, change\nFROM c\nWHERE change = (SELECT MAX(change) FROM c c2\n                WHERE c2.stock = c.stock);", "brief": "Compute every change, then each stock keeps only its biggest jump.", "cols": ["stock", "day", "change"], "answer": [["ORB", 3, 5], ["ZEN", 4, 9]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Stock Ticker: LAG PARTITION BY */
+(function(){
+const SC = {ORB:'#22d3ee', ZEN:'#3bff9e'};
+function bar(c, e, S){
+  const col = SC[e.data.stock], h = e.data.stock === 'ZEN' ? (e.data.close - 90)*2 : (e.data.close - 40)*2.2;
+  c.fillStyle = '#1f2a4a'; c.fillRect(-12, 16 - 46, 24, 46);
+  c.fillStyle = col; c.fillRect(-12, 16 - h, 24, h);
+  S.text(c, String(e.data.close), 0, 8, {size:9, color:'#05070e'});
+  return true;
+}
+const ord = (a, b) => a.day - b.day;
+const prev = ({list, i}) => i ? list[i - 1].close : null;
+const chg = ctx => { const p = prev(ctx); return p === null ? null : ctx.r.close - p; };
+SQLGAME.init({
+  slug:'37-stock-ticker',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? bar(c, e, S) : false; },
+  levels:[
+    Kit.lineup({table:'prices', color:'#3bff9e', tokLabel:r => 'day ' + r.day, order:ord, part:r => r.stock, laneColor:k => SC[k], dx:110, phase1:'PARTITION BY stock ORDER BY day',
+      link:({prev}) => '', annotate:ctx => { const p = prev(ctx); return {tag:'prev ' + (p === null ? 'NULL' : p), say:p === null ? 'first day → NULL' : '', vals:[ctx.r.stock, ctx.r.day, ctx.r.close, p]}; }}),
+    Kit.lineup({table:'prices', color:'#3bff9e', tokLabel:r => 'day ' + r.day, order:ord, part:r => r.stock, laneColor:k => SC[k], dx:110, phase1:'PARTITION BY stock ORDER BY day',
+      link:({r, prev}) => { const d = r.close - prev.close; return (d > 0 ? '+' : '') + d; },
+      annotate:ctx => { const d = chg(ctx); return {tag:d === null ? 'NULL' : (d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= ') + d, tagBg:d === null ? '#a78bfa' : d > 0 ? '#3bff9e' : d < 0 ? '#ff5f7a' : '#9aa7c7', vals:[ctx.r.stock, ctx.r.day, ctx.r.close, d]}; }}),
+    Kit.lineup({table:'prices', color:'#3bff9e', tokLabel:r => 'day ' + r.day, order:ord, part:r => r.stock, laneColor:k => SC[k], dx:110, phase1:'PARTITION BY stock ORDER BY day', phase3:'keep each stock\'s MAX(change)',
+      link:({r, prev}) => { const d = r.close - prev.close; return (d > 0 ? '+' : '') + d; },
+      annotate:ctx => { const d = chg(ctx); const all = ctx.list.map((r, i) => i ? r.close - ctx.list[i - 1].close : null).filter(x => x !== null); const best = Math.max(...all);
+        return {tag:d === null ? 'NULL' : (d > 0 ? '+' : '') + d, keep:d === best, say:d === best ? 'best day ★' : '', vals:[ctx.r.stock, ctx.r.day, d]}; }}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>
