@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Rankings · ROW_NUMBER · RANK · DENSE_RANK · PARTITION BY | SQL Arcade</title>
+<meta name="description" content="Learn SQL window ranking functions ROW_NUMBER, RANK, DENSE_RANK and PARTITION BY with rockets.">
+<meta property="og:title" content="Rocket Rankings: an animated SQL game">
+<meta property="og:description" content="Learn SQL window ranking functions ROW_NUMBER, RANK, DENSE_RANK and PARTITION BY with rockets.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Rocket Rankings", "intro": "Window functions number rows <b>without collapsing them<\/b>. Every rocket launches to the height of its score, then the ranking crew paints a number on it. The difference between <code>ROW_NUMBER<\/code>, <code>RANK<\/code> and <code>DENSE_RANK<\/code> is all about the tie at 95 and the tie at 88.", "tips": [["ROW_NUMBER never ties", "Ties get different numbers anyway, so add a tie-breaker (<code>, name<\/code>) to make it deterministic."], ["RANK skips, DENSE_RANK doesn't", "Two rockets tied for 2nd: <code>RANK<\/code> goes 1, 2, 2, 4; <code>DENSE_RANK<\/code> goes 1, 2, 2, 3."], ["Top-N per group", "<code>ROW_NUMBER() OVER (PARTITION BY team …)<\/code> restarts numbering per team; keep <code>rn = 1<\/code> for each team's best."]], "tables": [{"name": "pilots", "cols": ["name", "team", "score"], "rows": [["Asha", "Nova", 95], ["Ben", "Orbit", 88], ["Chen", "Nova", 95], ["Dia", "Orbit", 92], ["Eli", "Comet", 88], ["Fay", "Comet", 99], ["Gus", "Nova", 80]]}], "levels": [{"diff": "easy", "title": "Launch Order", "sql": "SELECT name, score,\n       ROW_NUMBER() OVER (ORDER BY score DESC, name) AS pos\nFROM pilots;", "brief": "Every rocket launches to its score. Then <code>ROW_NUMBER<\/code> paints 1, 2, 3… from the top. Asha and Chen both hit 95; the tie-breaker <code>name<\/code> puts Asha first.", "cols": ["name", "score", "pos"], "answer": [["Fay", 99, 1], ["Asha", 95, 2], ["Chen", 95, 3], ["Dia", 92, 4], ["Ben", 88, 5], ["Eli", 88, 6], ["Gus", 80, 7]], "ordered": false}, {"diff": "medium", "title": "Podium Ties", "sql": "SELECT name, score,\n       RANK() OVER (ORDER BY score DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY score DESC) AS drnk\nFROM pilots;", "brief": "Two ranking crews paint side by side. Tied rockets share a number in both, but watch what happens to the <b>next<\/b> rocket after a tie.", "cols": ["name", "score", "rnk", "drnk"], "answer": [["Fay", 99, 1, 1], ["Asha", 95, 2, 2], ["Chen", 95, 2, 2], ["Dia", 92, 4, 3], ["Ben", 88, 5, 4], ["Eli", 88, 5, 4], ["Gus", 80, 7, 5]], "ordered": false}, {"diff": "hard", "title": "Team Captains", "sql": "WITH r AS (\n  SELECT name, team, score,\n         ROW_NUMBER() OVER (PARTITION BY team\n                            ORDER BY score DESC, name) AS rn\n  FROM pilots\n)\nSELECT team, name, score\nFROM r\nWHERE rn = 1;", "brief": "<code>PARTITION BY team<\/code> builds a separate launch zone per team, and numbering restarts in each. The CTE keeps only <code>rn = 1<\/code>: each team's captain.", "cols": ["team", "name", "score"], "answer": [["Comet", "Fay", 99], ["Nova", "Asha", 95], ["Orbit", "Dia", 92]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Rocket Rankings: ROW_NUMBER / RANK / DENSE_RANK / PARTITION BY */
+(function(){
+const GROUND = 486, alt = s => GROUND - 40 - (s - 75)*12.5;
+const TEAMC = {Nova:'#3bff9e', Orbit:'#22e4ff', Comet:'#ff8a1f'};
+const RES = {x:836, y:190, w:150, h:200};
+const ZONES = {Comet:{x:80, w:170}, Nova:{x:290, w:250}, Orbit:{x:580, w:170}};
+
+function drawRocket(c, e, S){
+  const col = TEAMC[e.data.team];
+  if(e.flame){ const f = 12 + Math.sin(S.time*40 + e.x)*5;
+    c.fillStyle = '#ffcc33'; c.shadowColor = '#ff8a1f'; c.shadowBlur = 16; c.beginPath(); c.moveTo(-6, 20); c.lineTo(6, 20); c.lineTo(0, 20 + f + 8); c.fill();
+    c.fillStyle = '#fff6c0'; c.beginPath(); c.moveTo(-3, 20); c.lineTo(3, 20); c.lineTo(0, 20 + f); c.fill(); c.shadowBlur = 0; }
+  c.fillStyle = col; c.beginPath(); c.moveTo(-9, 10); c.lineTo(-16, 22); c.lineTo(-9, 20); c.fill(); c.beginPath(); c.moveTo(9, 10); c.lineTo(16, 22); c.lineTo(9, 20); c.fill();
+  c.fillStyle = '#e8ecff'; S.rr(c, -9, -16, 18, 38, 6); c.fill();
+  c.fillStyle = col; c.beginPath(); c.moveTo(-9, -14); c.quadraticCurveTo(0, -34, 9, -14); c.fill();
+  c.fillStyle = col; c.fillRect(-9, 8, 18, 5);
+  c.fillStyle = '#0b1530'; c.beginPath(); c.arc(0, -4, 4.5, 0, 7); c.fill(); c.strokeStyle = col; c.lineWidth = 1.5; c.stroke();
+  if(e.crown){ c.fillStyle = '#ffcc33'; c.beginPath(); c.moveTo(-9, -36); c.lineTo(-9, -44); c.lineTo(-4.5, -39); c.lineTo(0, -46); c.lineTo(4.5, -39); c.lineTo(9, -44); c.lineTo(9, -36); c.fill(); }
+  return true;
+}
+
+function level(mode){
+  return {
+    draw(c, S){
+      // sky gradient + stars
+      const g = c.createLinearGradient(0, 0, 0, GROUND); g.addColorStop(0, '#060418'); g.addColorStop(1, '#141032');
+      c.fillStyle = g; c.fillRect(0, 0, 1000, GROUND);
+      for(let k = 0; k < 80; k++){ c.fillStyle = `rgba(255,255,255,${.2 + (k*37 % 10)/14})`; c.fillRect((k*137) % 1000, (k*71) % (GROUND - 60), 1.5, 1.5); }
+      c.fillStyle = '#0b0f1c'; c.fillRect(0, GROUND, 1000, 54);
+      c.fillStyle = '#ff2e88'; c.fillRect(0, GROUND, 1000, 2);
+      // altitude axis
+      for(let s = 80; s <= 100; s += 5){ const y = alt(s);
+        c.strokeStyle = 'rgba(255,255,255,.06)'; c.setLineDash([3,6]); c.beginPath(); c.moveTo(56, y); c.lineTo(790, y); c.stroke(); c.setLineDash([]);
+        S.text(c, String(s), 34, y, {size:10, color:'#5b6696'}); }
+      S.text(c, 'score', 34, alt(100) - 22, {size:9, color:'#5b6696', weight:'400'});
+      if(mode === 'hard'){
+        Object.entries(ZONES).forEach(([t, z]) => { S.lot(c, z.x, 60, z.w, GROUND - 60, 'PARTITION: ' + t, TEAMC[t]); });
+      }
+      S.resultBox(c, RES.x, RES.y, RES.w, RES.h);
+      const over = mode === 'easy' ? 'ROW_NUMBER() OVER (ORDER BY score DESC, name)' : mode === 'medium' ? 'RANK() / DENSE_RANK() OVER (ORDER BY score DESC)' : 'ROW_NUMBER() OVER (PARTITION BY team ORDER BY score DESC, name)';
+      S.text(c, over, 430, 24, {size:12, color:'#3bff9e'});
+    },
+    over(c, S){
+      if(mode === 'medium' && S.store.levels){
+        S.store.levels.forEach((lv, i) => {
+          const y = alt(lv.score);
+          c.strokeStyle = 'rgba(255,204,51,.45)'; c.setLineDash([8,5]); c.beginPath(); c.moveTo(56, y); c.lineTo(lv.maxX + 30, y); c.stroke(); c.setLineDash([]);
+          S.pill(c, `level ${i+1}`, lv.maxX + 64, y, {bg:'#ffcc33', color:'#05070e', size:9});
+        });
+      }
+      if(S.store.phase) S.pill(c, S.store.phase, 430, 48, {bg:'rgba(5,7,14,.9)', color:'#ffcc33', size:11});
+    },
+    play(S){
+      const rows = S.rows('pilots');
+      let xs;
+      if(mode === 'hard'){
+        const cnt = {}; xs = rows.map(r => { const z = ZONES[r.team], k = cnt[r.team] = (cnt[r.team] || 0) + 1; return z.x + 50 + (k-1)*70; });
+      } else xs = rows.map((r, i) => 110 + i*96);
+      const rs = rows.map((r, i) => S.spawn({kind:'rocket', data:r, x:xs[i], y:GROUND - 24, label:r.name + ' · ' + r.score, labelY:40, z:2, spd:150}));
+      S.store.phase = 'LAUNCHING: every row keeps its own rocket';
+      rs.forEach((e, i) => e.do(S.T.wt(i*.6), S.T.cl(() => { e.flame = true; }), S.T.mv(e.x, alt(e.data.score)), S.T.cl(() => { e.flame = false; e.up = true; })));
+      const out = [];
+      S.after(() => rs.every(e => e.up), () => {
+        const byScore = (a, b) => b.data.score - a.data.score || (a.data.name < b.data.name ? -1 : 1);
+        const ctl = S.ctrl().do(S.T.wt(.5));
+        if(mode === 'easy' || mode === 'medium'){
+          const sorted = rs.slice().sort(byScore);
+          S.store.phase = mode === 'easy' ? 'ROW_NUMBER: 1, 2, 3… no ties allowed' : 'RANK skips after ties · DENSE_RANK never skips';
+          if(mode === 'medium'){
+            const lvls = []; sorted.forEach(e => { let l = lvls.find(x => x.score === e.data.score); if(!l) lvls.push(l = {score:e.data.score, maxX:0}); l.maxX = Math.max(l.maxX, e.x); });
+            S.store.levels = [];
+            lvls.forEach(l => ctl.do(S.T.cl(() => S.store.levels.push(l)), S.T.wt(.25)));
+          }
+          sorted.forEach((e, k) => ctl.do(S.T.cl(() => {
+            if(mode === 'easy'){ e.val = [e.data.name, e.data.score, k+1]; e.tag = {text:'pos ' + (k+1), bg:'#3bff9e'}; }
+            else {
+              const rnk = 1 + sorted.filter(o => o.data.score > e.data.score).length;
+              const drnk = 1 + new Set(sorted.filter(o => o.data.score > e.data.score).map(o => o.data.score)).size;
+              e.val = [e.data.name, e.data.score, rnk, drnk]; e.tag = {text:`RANK ${rnk} · DENSE ${drnk}`, bg:'#ffcc33', size:9};
+            }
+          }), S.T.wt(.45)));
+          ctl.do(S.T.wt(.4), S.T.cl(() => { S.store.phase = 'SELECT: every rocket is still a row'; }));
+          sorted.forEach(e => ctl.do(S.T.cl(() => fly(e)), S.T.wt(.45)));
+          out.push(...sorted);
+        } else {
+          S.store.phase = 'numbering restarts in every PARTITION';
+          Object.keys(ZONES).forEach(team => {
+            const inTeam = rs.filter(e => e.data.team === team).sort(byScore);
+            inTeam.forEach((e, k) => ctl.do(S.T.cl(() => { e.tag = {text:'rn ' + (k+1), bg:k === 0 ? '#ffcc33' : '#5b6280', color:k === 0 ? '#05070e' : '#fff'}; if(k === 0) e.crown = true; }), S.T.wt(.4)));
+          });
+          ctl.do(S.T.wt(.4), S.T.cl(() => { S.store.phase = 'WHERE rn = 1: captains only'; }));
+          Object.keys(ZONES).forEach(team => {
+            rs.filter(e => e.data.team === team).sort(byScore).forEach((e, k) => {
+              if(k === 0){ e.val = [team, e.data.name, e.data.score]; out.push(e); ctl.do(S.T.cl(() => fly(e)), S.T.wt(.5)); }
+              else ctl.do(S.T.cl(() => { S.bubble(e, 'rn ≠ 1 ✖', '#ff3b4e', .8, false); e.do(S.T.fd(.25, .4), S.T.cl(S.done)); }), S.T.wt(.2));
+            });
+          });
+        }
+        ctl.do(S.T.cl(() => { S.store.queued = true; }));
+      });
+      function fly(e){
+        e.flame = true; e.label = '';
+        e.do(S.T.mv(e.x, 140, 260), S.T.mv(RES.x + RES.w/2, RES.y + 80, 330), S.T.cl(() => { S.addRow(e.val); e.flame = false; }), S.T.sc(.4, .3), S.T.fd(0, .2), S.T.cl(S.done));
+      }
+      S.finishWhen(() => S.store.queued && out.every(e => e.finished));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'06-rocket-rankings',
+  backdrop(c){ c.fillStyle = '#060418'; c.fillRect(0, 0, 1000, 540); },
+  drawEntity(c, e, S){ return e.kind === 'rocket' ? drawRocket(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

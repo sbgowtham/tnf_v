@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candy Factory · GROUP BY · COUNT · SUM · AVG · HAVING | SQL Arcade</title>
+<meta name="description" content="Learn SQL GROUP BY, COUNT, SUM, AVG and HAVING as a robot sorts candies into colour jars.">
+<meta property="og:title" content="Candy Factory: an animated SQL game">
+<meta property="og:description" content="Learn SQL GROUP BY, COUNT, SUM, AVG and HAVING as a robot sorts candies into colour jars.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Candy Factory", "intro": "<code>GROUP BY color<\/code> gives every distinct colour its own jar. Ten candies go in, but each jar comes out as <b>one row<\/b> with aggregates like <code>COUNT<\/code>, <code>SUM<\/code> and <code>AVG<\/code>. <code>HAVING<\/code> then inspects the finished jars.", "tips": [["Many rows in, one row per group", "After <code>GROUP BY<\/code> you can only SELECT the grouped column(s) and aggregates. Individual candies are gone."], ["WHERE vs HAVING", "<code>WHERE<\/code> filters candies <b>before<\/b> they enter jars. <code>HAVING<\/code> filters whole jars <b>after<\/b> counting."], ["AVG = SUM / COUNT", "Blue: 4 + 8 + 5 = 17 grams over 3 candies = 5.67. <code>ROUND(x, 1)<\/code> keeps it tidy."]], "tables": [{"name": "candies", "cols": ["id", "color", "shape", "weight_g"], "rows": [[1, "red", "star", 5], [2, "blue", "round", 4], [3, "red", "round", 6], [4, "green", "heart", 7], [5, "red", "star", 5], [6, "yellow", "round", 3], [7, "blue", "heart", 8], [8, "green", "star", 4], [9, "red", "heart", 6], [10, "blue", "star", 5]]}], "levels": [{"diff": "easy", "title": "Count the Jars", "sql": "SELECT color, COUNT(*) AS candies\nFROM candies\nGROUP BY color;", "brief": "Each candy drops into the jar for its colour. When every candy is sorted, each jar reports how many it holds. 10 rows in, one row per colour out.", "cols": ["color", "candies"], "answer": [["blue", 3], ["green", 2], ["red", 4], ["yellow", 1]], "ordered": false}, {"diff": "medium", "title": "Weigh Every Jar", "sql": "SELECT color,\n       SUM(weight_g) AS total_g,\n       ROUND(AVG(weight_g), 1) AS avg_g\nFROM candies\nGROUP BY color;", "brief": "Same jars, different aggregates. Every jar sits on a scale: <code>SUM<\/code> adds the grams, <code>AVG<\/code> divides by the count.", "cols": ["color", "total_g", "avg_g"], "answer": [["blue", 17, 5.7], ["green", 11, 5.5], ["red", 22, 5.5], ["yellow", 3, 3.0]], "ordered": false}, {"diff": "hard", "title": "Quality Inspector", "sql": "SELECT color, COUNT(*) AS candies\nFROM candies\nGROUP BY color\nHAVING COUNT(*) >= 3;", "brief": "The inspector only ships jars with at least 3 candies. <code>HAVING<\/code> runs <b>after<\/b> grouping, so it can test <code>COUNT(*)<\/code>. <code>WHERE<\/code> can't.", "cols": ["color", "candies"], "answer": [["blue", 3], ["red", 4]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Candy Factory: GROUP BY / aggregates / HAVING */
+(function(){
+const HOP = {x:20, y:40, w:150, h:230};
+const BELT_Y = 462, PICK_X = 470;
+const COLORS = {blue:'#4f8bff', green:'#3bd16f', red:'#ff4d5e', yellow:'#ffd23f'};
+const ORDER = ['blue','green','red','yellow'];                // GROUP BY output order (SQLite sorts the groups)
+const JAR = i => ({x:250 + i*122, y:64, w:96, h:156});
+const TRAY = {x:770, y:250, w:218, h:272};
+
+function star(c, r){ c.beginPath(); for(let k = 0; k < 10; k++){ const a = -Math.PI/2 + k*Math.PI/5, d = k%2 ? r*.45 : r; c.lineTo(Math.cos(a)*d, Math.sin(a)*d); } c.closePath(); }
+function heart(c, r){ c.beginPath(); c.moveTo(0, r*.9); c.bezierCurveTo(-r*1.4, -r*.1, -r*.6, -r*1.1, 0, -r*.35); c.bezierCurveTo(r*.6, -r*1.1, r*1.4, -r*.1, 0, r*.9); c.closePath(); }
+function drawCandy(c, e){
+  const col = COLORS[e.data.color], r = 11;
+  c.shadowColor = col; c.shadowBlur = 10; c.fillStyle = col;
+  if(e.data.shape === 'star'){ star(c, r+2); c.fill(); }
+  else if(e.data.shape === 'heart'){ heart(c, r); c.fill(); }
+  else {
+    c.beginPath(); c.moveTo(-r-8, -6); c.lineTo(-r+1, 0); c.lineTo(-r-8, 6); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(r+8, -6); c.lineTo(r-1, 0); c.lineTo(r+8, 6); c.closePath(); c.fill();
+    c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+  }
+  c.shadowBlur = 0; c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(-3.5, -4, 3, 0, 7); c.fill();
+  return true;
+}
+function drawCard(c, e, S){
+  const w = e.w, h = e.h;
+  c.fillStyle = '#0b1122'; c.strokeStyle = e.color; c.lineWidth = 2; S.rr(c, -w/2, -h/2, w, h, 8); c.fill(); c.stroke();
+  c.fillStyle = e.color; S.rr(c, -w/2, -h/2, 10, h, [8, 0, 0, 8]); c.fill();
+  S.text(c, e.text, 5, 0, {size:12, color:'#fff'});
+  return true;
+}
+
+function level(mode){
+  const cols = mode === 'medium' ? ['color','total_g','avg_g'] : ['color','candies'];
+  return {
+    draw(c, S){
+      S.panel(c, HOP.x, HOP.y, HOP.w, HOP.h, {title:'candies', color:'#ff4fa3', sub:'FROM'});
+      ORDER.forEach((col, i) => {
+        const j = JAR(i);
+        c.save(); c.fillStyle = 'rgba(255,255,255,.04)'; c.strokeStyle = COLORS[col]; c.lineWidth = 2.5;
+        S.rr(c, j.x, j.y, j.w, j.h, [6, 6, 22, 22]); c.fill(); c.stroke();
+        c.fillStyle = COLORS[col]; c.globalAlpha = .9; S.rr(c, j.x-6, j.y-10, j.w+12, 14, 4); c.fill(); c.restore();
+        S.text(c, col.toUpperCase(), j.x + j.w/2, j.y + j.h + 16, {size:12, color:COLORS[col]});
+      });
+      S.text(c, 'GROUP BY color · one jar per distinct value', 250 + 2*122 - 13, 20, {size:11, color:'#ff4fa3', weight:'400'});
+      S.panel(c, TRAY.x, TRAY.y, TRAY.w, TRAY.h, {title:'RESULT', color:'#3bff9e'});
+      S.text(c, cols.join(' · '), TRAY.x + TRAY.w/2, TRAY.y + 26, {size:10, color:'#3bff9e', weight:'400'});
+      if(mode === 'hard') S.text(c, 'HAVING COUNT(*) >= 3', TRAY.x + TRAY.w/2, TRAY.y - 30, {size:11, color:'#ffcc33'});
+    },
+    under(c, S, t){
+      S.belt(c, 30, 520, BELT_Y, 46, t, 70, '#3a2440');
+    },
+    over(c, S, t){
+      // jar badges
+      ORDER.forEach((col, i) => {
+        const j = JAR(i), g = S.store.jars && S.store.jars[col]; if(!g) return;
+        const txt = mode === 'medium' ? `Σ ${g.sum} g · avg ${g.n ? (Math.round(g.sum/g.n*10)/10) : '-'}` : `COUNT ${g.n}`;
+        const pulse = S.flashing('jar'+col, .3);
+        S.pill(c, txt, j.x + j.w/2, j.y + j.h + 36, {bg:pulse ? COLORS[col] : 'rgba(5,7,14,.9)', color:pulse ? '#05070e' : '#fff', size:10});
+        if(g.verdict){
+          c.save(); c.globalAlpha = .92; c.translate(j.x + j.w/2, j.y + j.h/2); c.rotate(-.25);
+          c.strokeStyle = g.verdict === 'pass' ? '#3bff9e' : '#ff3b4e'; c.lineWidth = 3; S.rr(c, -40, -16, 80, 32, 6); c.stroke();
+          S.text(c, g.verdict === 'pass' ? 'SHIP ✔' : 'TOO FEW', 0, 0, {size:13, font:'Anton', weight:'400', color:c.strokeStyle});
+          c.restore();
+        }
+        if(g.dim){ c.fillStyle = 'rgba(5,7,14,.55)'; S.rr(c, j.x-2, j.y-12, j.w+4, j.h+14, 8); c.fill(); }
+      });
+      // robot arm
+      const swing = S.flashing('arm', .35) ? 1 : 0;
+      c.save(); c.strokeStyle = '#8a93b8'; c.lineWidth = 8; c.lineCap = 'round';
+      const bx = PICK_X + 30, by = BELT_Y + 50, ex = PICK_X + (swing ? -6 : 22), ey = swing ? BELT_Y - 22 : BELT_Y - 70;
+      c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + 16, BELT_Y - 40); c.lineTo(ex, ey); c.stroke();
+      c.fillStyle = '#ff4fa3'; c.beginPath(); c.arc(ex, ey, 7, 0, 7); c.fill();
+      c.fillStyle = '#1a2038'; c.beginPath(); c.arc(bx, by, 12, 0, 7); c.fill(); c.restore();
+      if(S.store.phase) S.pill(c, S.store.phase, 430, 318, {bg:'rgba(5,7,14,.9)', color:'#ffcc33', size:11});
+    },
+    play(S){
+      const rows = S.rows('candies');
+      const jars = S.store.jars = Object.fromEntries(ORDER.map(c => [c, {n:0, sum:0, members:[]}]));
+      const cs = rows.map((r, i) => S.spawn({kind:'candy', data:r, x:HOP.x + 44 + (i%2)*62, y:HOP.y + 34 + Math.floor(i/2)*42, z:2, spd:190}));
+      cs.forEach((e, i) => {
+        e.do(S.T.wt(i*.55), S.T.cl(() => { e.z = 3; }), S.T.hop(200, BELT_Y, 50, .45), S.T.mv(PICK_X, BELT_Y), S.T.cl(() => S.flash('arm')), S.T.wt(.12),
+          S.T.cl(() => {
+            const g = jars[e.data.color], ji = ORDER.indexOf(e.data.color), j = JAR(ji), k = g.members.length;
+            g.members.push(e);
+            e.do(S.T.hop(j.x + 26 + (k%3)*22, j.y + j.h - 18 - Math.floor(k/3)*22, 150, .75), S.T.cl(() => {
+              g.n++; g.sum += e.data.weight_g; S.flash('jar'+e.data.color); S.bubble(e, mode === 'medium' ? `+${e.data.weight_g} g` : `+1`, COLORS[e.data.color], .6);
+              e.finished = true;
+            }));
+          }));
+      });
+      const cards = [];
+      S.after(() => cs.every(e => e.finished), () => {
+        S.store.phase = mode === 'hard' ? 'HAVING: INSPECTING JARS…' : 'EVERY CANDY IS IN A JAR → ONE ROW PER JAR';
+        const ctl = S.ctrl(); let slot = 0;
+        ORDER.forEach((col, i) => {
+          ctl.do(S.T.wt(.7), S.T.cl(() => {
+            const g = jars[col];
+            if(mode === 'hard'){
+              g.verdict = g.n >= 3 ? 'pass' : 'fail';
+              if(g.n < 3){ g.dim = true; return; }
+            }
+            const j = JAR(i), k = slot++;
+            const vals = mode === 'medium' ? [col, g.sum, Math.round(g.sum/g.n*10)/10] : [col, g.n];
+            const card = S.spawn({kind:'card', w:150, h:34, color:COLORS[col], text:vals.map(S.fmt).join('  ·  '), x:j.x + j.w/2, y:j.y + 30, alpha:0, z:5, spd:420});
+            cards.push(card);
+            card.do(S.T.fd(1, .2), S.T.hop(j.x + j.w/2, j.y - 6, 20, .3), S.T.mv(TRAY.x + TRAY.w/2, TRAY.y - 6 + 0*k), S.T.mv(TRAY.x + TRAY.w/2, TRAY.y + 64 + k*48),
+              S.T.cl(() => S.addRow(vals)), S.T.cl(S.done));
+          }));
+        });
+        ctl.do(S.T.cl(() => { S.store.cardsQueued = true; }));
+      });
+      S.finishWhen(() => S.store.cardsQueued && cards.every(c => c.finished));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'03-candy-factory',
+  drawEntity(c, e, S){ return e.kind === 'candy' ? drawCandy(c, e) : e.kind === 'card' ? drawCard(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spy Agency · Scalar subquery · IN (subquery) · correlated | SQL Arcade</title>
+<meta name="description" content="Learn SQL subqueries: scalar subqueries, IN (subquery) and correlated subqueries with secret agents.">
+<meta property="og:title" content="Spy Agency: an animated SQL game">
+<meta property="og:description" content="Learn SQL subqueries: scalar subqueries, IN (subquery) and correlated subqueries with secret agents.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Spy Agency", "intro": "A subquery is a query inside a query. The <b>briefing room<\/b> runs it first and hands a result (a number or a list) to the outer query's laser gate. In the hard level the briefing runs again <b>for every single agent<\/b>: that's a correlated subquery.", "tips": [["Scalar subquery", "<code>(SELECT AVG(missions) FROM agents)<\/code> returns one value, so it can sit anywhere a number can."], ["IN (subquery)", "The inner query returns a list of ids; the outer <code>WHERE id IN (…)<\/code> checks membership. Shadow's two assignments don't duplicate him."], ["Correlated = runs per row", "The inner query refers to <code>a.city<\/code> from the outer row, so it re-runs for every agent: 6 runs here."]], "tables": [{"name": "agents", "cols": ["id", "codename", "city", "missions", "salary"], "rows": [[1, "Falcon", "Delhi", 12, 90], [2, "Viper", "Mumbai", 7, 70], [3, "Shadow", "Delhi", 15, 120], [4, "Echo", "Chennai", 4, 55], [5, "Raven", "Mumbai", 9, 85], [6, "Ghost", "Chennai", 11, 95]]}, {"name": "assignments", "cols": ["agent_id", "op"], "rows": [[1, "Op Monsoon"], [3, "Op Monsoon"], [3, "Op Tiger"], [5, "Op Tiger"], [6, "Op Lotus"]]}], "levels": [{"diff": "easy", "title": "Above Average", "sql": "SELECT codename, missions\nFROM agents\nWHERE missions > (SELECT AVG(missions)\n                  FROM agents);", "brief": "Step 1: the briefing room averages everyone's missions. Step 2: that single number becomes the laser line. Only agents above it get through.", "tables": ["agents"], "cols": ["codename", "missions"], "answer": [["Falcon", 12], ["Shadow", 15], ["Ghost", 11]], "ordered": false}, {"diff": "medium", "title": "Operation Tiger", "sql": "SELECT codename\nFROM agents\nWHERE id IN (SELECT agent_id\n             FROM assignments\n             WHERE op = 'Op Tiger');", "brief": "The subquery reads the assignments board and builds a <b>watchlist<\/b> of agent ids. The outer query lets in only agents whose id is on the list.", "cols": ["codename"], "answer": [["Shadow"], ["Raven"]], "ordered": false}, {"diff": "hard", "title": "Best in Their City", "sql": "SELECT codename, city, salary\nFROM agents a\nWHERE salary > (SELECT AVG(salary)\n                FROM agents b\n                WHERE b.city = a.city);", "brief": "Agents beat the average <b>of their own city<\/b>. The inner query uses <code>a.city<\/code> from the outer row, so it re-runs for each agent. Watch the run counter.", "tables": ["agents"], "cols": ["codename", "city", "salary"], "answer": [["Shadow", "Delhi", 120], ["Raven", "Mumbai", 85], ["Ghost", "Chennai", 95]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Spy Agency: scalar subquery / IN (subquery) / correlated subquery */
+(function(){
+const HQ = {x:20, y:40, w:180, h:470};
+const ROOM = {x:280, y:34, w:460, h:176};
+const CY = 330, GATE_X = 560;
+const VAULT = {x:832, y:240, w:156, h:180};
+const DENY = {x:390, y:440, w:340, h:88};
+const COAT = ['#ef4444','#22e4ff','#a78bfa','#ffcc33','#3bff9e','#f472b6'];
+
+function drawAgent(c, e, S){
+  const col = COAT[e.data.id - 1];
+  c.fillStyle = col; c.beginPath(); c.moveTo(-11, -2); c.lineTo(11, -2); c.lineTo(14, 22); c.lineTo(-14, 22); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(-1, -2, 2, 24);
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(0, -10, 7, 0, 7); c.fill();
+  c.fillStyle = '#0b0d18'; c.fillRect(-12, -15, 24, 3); S.rr(c, -7, -24, 14, 10, 3); c.fill();
+  c.fillStyle = '#0b0d18'; c.fillRect(-6, -11, 12, 3);
+  return true;
+}
+
+function level(mode){
+  const cols = mode === 'easy' ? ['codename','missions'] : mode === 'medium' ? ['codename'] : ['codename','city','salary'];
+  const cities = ['Delhi','Mumbai','Chennai'];
+  return {
+    draw(c, S){
+      S.panel(c, HQ.x, HQ.y, HQ.w, HQ.h, {title:'agents', color:'#ef4444', sub:'outer query: FROM agents'});
+      S.panel(c, ROOM.x, ROOM.y, ROOM.w, ROOM.h, {title:mode === 'hard' ? 'CORRELATED SUBQUERY' : 'SUBQUERY · briefing room', color:'#22e4ff'});
+      S.road(c, [[HQ.x + HQ.w, CY], [VAULT.x, CY]], 56, true);
+      S.panel(c, VAULT.x, VAULT.y, VAULT.w, VAULT.h, {title:'RESULT', color:'#3bff9e'});
+      S.text(c, '🔒', VAULT.x + VAULT.w/2, VAULT.y + VAULT.h/2, {size:40, color:'rgba(59,255,158,.25)'});
+      S.lot(c, DENY.x, DENY.y, DENY.w, DENY.h, 'ACCESS DENIED · filtered out by WHERE', '#ef4444');
+      if(mode === 'medium'){
+        S.text(c, "FROM assignments WHERE op = 'Op Tiger'", ROOM.x + 150, ROOM.y + 22, {size:10, color:'#22e4ff', weight:'400'});
+      }
+    },
+    over(c, S, t){
+      const st = S.store;
+      // room contents
+      if(mode === 'easy' && st.bars){
+        st.bars.forEach((b, k) => { const x = ROOM.x + 40 + k*58, h = b.v*8;
+          c.fillStyle = COAT[b.id - 1]; c.globalAlpha = .85; c.fillRect(x, ROOM.y + ROOM.h - 26 - h, 34, h); c.globalAlpha = 1;
+          S.text(c, String(b.v), x + 17, ROOM.y + ROOM.h - 34 - h, {size:10, color:'#fff'}); S.text(c, b.name, x + 17, ROOM.y + ROOM.h - 14, {size:8, color:'#8a93b8', weight:'400'}); });
+        if(st.avg){ const y = ROOM.y + ROOM.h - 26 - st.avg*8; c.strokeStyle = '#ffcc33'; c.setLineDash([6,4]); c.lineWidth = 2; c.beginPath(); c.moveTo(ROOM.x + 30, y); c.lineTo(ROOM.x + 400, y); c.stroke(); c.setLineDash([]);
+          S.pill(c, 'AVG(missions) = ' + st.avg.toFixed(2), ROOM.x + 400, y - 12, {bg:'#ffcc33', color:'#05070e', size:10}); }
+      }
+      if(mode === 'medium' && st.asg){
+        st.asg.forEach((a, k) => { const y = ROOM.y + 46 + k*24, hit = a.op === 'Op Tiger', on = st.scan === k;
+          c.fillStyle = on ? (hit ? 'rgba(59,255,158,.25)' : 'rgba(239,68,68,.18)') : 'rgba(255,255,255,.03)'; c.fillRect(ROOM.x + 20, y - 10, 250, 20);
+          S.text(c, `agent_id ${a.agent_id} · ${a.op}`, ROOM.x + 30, y, {size:11, color:a.done && hit ? '#3bff9e' : '#cfe6ff', align:'left'}); });
+        S.text(c, 'WATCHLIST', ROOM.x + 370, ROOM.y + 50, {size:11, color:'#ffcc33'});
+        S.text(c, `{ ${[...(st.watch || [])].join(', ')} }`, ROOM.x + 370, ROOM.y + 92, {size:24, font:'Bungee', weight:'400', color:'#fff'});
+        S.text(c, 'ids returned by the subquery', ROOM.x + 370, ROOM.y + 126, {size:9, color:'#5b6696', weight:'400'});
+      }
+      if(mode === 'hard'){
+        const agents = S.rows('agents');
+        cities.forEach((city, ci) => {
+          const x = ROOM.x + 80 + ci*150, on = st.city === city && S.time - st.cityT < 1.6;
+          c.fillStyle = on ? 'rgba(34,228,255,.16)' : 'rgba(255,255,255,.03)'; S.rr(c, x - 62, ROOM.y + 30, 124, 112, 8); c.fill();
+          S.text(c, city, x, ROOM.y + 46, {size:12, color:on ? '#22e4ff' : '#8a93b8'});
+          agents.filter(a => a.city === city).forEach((a, k) => S.text(c, `${a.codename} ${a.salary}`, x, ROOM.y + 70 + k*20, {size:11, color:on ? '#fff' : '#5b6696', weight:'400'}));
+          if(st.avgs && st.avgs[city] !== undefined) S.pill(c, 'AVG ' + st.avgs[city], x, ROOM.y + 126, {bg:on ? '#ffcc33' : '#2a3150', color:on ? '#05070e' : '#cfe6ff', size:10});
+        });
+        S.pill(c, `subquery runs: ${st.runs || 0}`, ROOM.x + ROOM.w - 70, ROOM.y + ROOM.h - 16, {bg:'#ef4444', size:10});
+      }
+      // laser gate
+      const g = st.gate, recent = g && S.time - g.t < .6;
+      c.save();
+      c.fillStyle = '#1a2038'; c.fillRect(GATE_X - 30, CY - 62, 10, 124); c.fillRect(GATE_X + 20, CY - 62, 10, 124);
+      for(let k = 0; k < 5; k++){ const y = CY - 48 + k*24; c.strokeStyle = recent ? (g.ok ? '#3bff9e' : '#ef4444') : (st.thrText ? '#ef4444' : '#3a2030');
+        c.globalAlpha = .45 + .3*Math.sin(t*12 + k); c.lineWidth = 2; c.beginPath(); c.moveTo(GATE_X - 20, y); c.lineTo(GATE_X + 20, y); c.stroke(); }
+      c.restore();
+      if(st.thrText) S.pill(c, st.thrText, GATE_X, CY - 80, {bg:'#ef4444', size:11});
+      if(st.phase) S.pill(c, st.phase, 500, 236, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
+    },
+    play(S){
+      const rows = S.rows('agents');
+      const as = rows.map((r, i) => S.spawn({kind:'agent', data:r, x:HQ.x + HQ.w/2, y:HQ.y + 52 + i*72, z:2, spd:190, label:r.codename, labelY:34}));
+      const st = S.store; let denied = 0, passed = 0;
+      function walk(list, gap, test){
+        const ctl = S.ctrl();
+        list.forEach((e, i) => ctl.do(S.T.cl(() => {
+          e.z = 3;
+          e.do(S.T.mv(HQ.x + HQ.w + 20, e.y), S.T.mv(HQ.x + HQ.w + 30, CY), S.T.mv(GATE_X - 56, CY), S.T.wt(.25), S.T.cl(() => {
+            const res = test(e.data);
+            const go = () => {
+              st.gate = {t:S.time, ok:res.ok};
+              S.bubble(e, res.why, res.ok ? '#3bff9e' : '#ef4444', 1.1, res.ok);
+              if(res.ok){ const k = passed++; e.do(S.T.mv(VAULT.x + 40, CY), S.T.cl(() => S.addRow(cols.map(c => e.data[c]))), S.T.cl(() => { e.label = ''; }), S.T.sc(.4, .3), S.T.fd(0, .2), S.T.cl(S.done)); }
+              else { const k = denied++; e.do(S.T.wt(.2), S.T.mv(GATE_X - 56, CY + 50), S.T.mv(DENY.x + 40 + k*60, DENY.y + 50), S.T.fd(.4, .3), S.T.cl(S.done)); }
+            };
+            if(res.pre) res.pre(e, go); else go();
+          }));
+        }), S.T.wt(gap)));
+        return ctl;
+      }
+      if(mode === 'easy'){
+        st.phase = 'STEP 1 · inner query runs first'; st.bars = [];
+        const docs = as.map((e, i) => { const d = S.spawn({kind:'chip', text:`${e.data.missions}`, x:e.x, y:e.y, z:6, spd:380, alpha:0});
+          d.do(S.T.wt(.3 + i*.35), S.T.fd(1, .1), S.T.mv(ROOM.x + 57 + i*58, ROOM.y + ROOM.h - 40), S.T.cl(() => { st.bars.push({v:e.data.missions, id:e.data.id, name:e.data.codename}); }), S.T.fd(0, .15), S.T.cl(S.done)); return d; });
+        S.after(() => docs.every(d => d.finished), () => {
+          const avg = rows.reduce((a, r) => a + r.missions, 0)/rows.length; st.avg = avg;
+          st.phase = `STEP 2 · outer query: missions > ${avg.toFixed(2)}`; st.thrText = `missions > ${avg.toFixed(2)}`;
+          walk(as, 1.25, r => ({ok:r.missions > avg, why:`${r.missions} ${r.missions > avg ? '>' : '≤'} ${avg.toFixed(2)}`}));
+        });
+      } else if(mode === 'medium'){
+        st.phase = 'STEP 1 · subquery builds the id list'; st.asg = S.rows('assignments'); st.watch = new Set();
+        const ctl = S.ctrl().do(S.T.wt(.4));
+        st.asg.forEach((a, k) => ctl.do(S.T.cl(() => { st.scan = k; a.done = true; if(a.op === 'Op Tiger'){
+          const chip = S.spawn({kind:'chip', text:String(a.agent_id), x:ROOM.x + 220, y:ROOM.y + 46 + k*24, z:6, spd:300});
+          chip.do(S.T.mv(ROOM.x + 370, ROOM.y + 92), S.T.cl(() => st.watch.add(a.agent_id)), S.T.fd(0, .15), S.T.cl(S.done)); } }), S.T.wt(.6)));
+        ctl.do(S.T.wt(.6), S.T.cl(() => { st.scan = -1; st.phase = 'STEP 2 · WHERE id IN (watchlist)'; st.thrText = `id IN (${[...st.watch].join(', ')})`;
+          walk(as, 1.2, r => ({ok:st.watch.has(r.id), why:`id ${r.id} ${st.watch.has(r.id) ? 'IN list ✔' : 'not in list ✖'}`})); }));
+      } else {
+        st.phase = 'the inner query re-runs for EVERY agent'; st.avgs = {}; st.runs = 0; st.thrText = 'salary > AVG(same city)';
+        walk(as, 1.9, r => {
+          const same = rows.filter(x => x.city === r.city), avg = same.reduce((a, x) => a + x.salary, 0)/same.length;
+          return {ok:r.salary > avg, why:`${r.salary} ${r.salary > avg ? '>' : '≤'} ${S.fmt(avg)} (${r.city})`,
+            pre:(e, go) => { st.city = r.city; st.cityT = S.time; st.runs++; st.avgs[r.city] = S.fmt(avg); st.thrText = `salary > ${S.fmt(avg)}  (${r.city} avg)`;
+              S.bubble(e, `run #${st.runs}: AVG where city = '${r.city}'`, '#22e4ff', .8); e.do(S.T.wt(.8), S.T.cl(go)); }};
+        });
+      }
+      S.finishWhen(() => as.every(e => e.finished));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'09-spy-agency',
+  drawEntity(c, e, S){
+    if(e.kind === 'agent') return drawAgent(c, e, S);
+    if(e.kind === 'chip'){ S.pill(c, e.text, 0, 0, {bg:'#22e4ff', color:'#05070e', size:12, pad:14}); return true; }
+    return false;
+  },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

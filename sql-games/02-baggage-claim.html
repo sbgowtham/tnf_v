@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baggage Claim · ORDER BY · multi-key · LIMIT · OFFSET | SQL Arcade</title>
+<meta name="description" content="Learn SQL ORDER BY, multi-column sorting, LIMIT and OFFSET with suitcases on an airport carousel.">
+<meta property="og:title" content="Baggage Claim: an animated SQL game">
+<meta property="og:description" content="Learn SQL ORDER BY, multi-column sorting, LIMIT and OFFSET with suitcases on an airport carousel.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Baggage Claim", "intro": "Rows come back in no promised order, like bags tumbling onto a carousel. <code>ORDER BY<\/code> is the sorting rack: it waits until <b>every<\/b> bag has been weighed, then lines them up. <code>LIMIT<\/code> and <code>OFFSET<\/code> decide which slice of the line leaves.", "tips": [["No ORDER BY, no promise", "Without <code>ORDER BY<\/code> the database may return rows in any order. If order matters, say so."], ["Sort keys stack", "<code>ORDER BY flight, weight_kg DESC<\/code> sorts by flight first; weight only breaks ties <b>within<\/b> a flight."], ["Text sorts character by character", "<code>'6E-202'<\/code> comes before <code>'AI-101'<\/code> because digits sort before letters."]], "tables": [{"name": "bags", "cols": ["tag", "flight", "owner", "weight_kg"], "rows": [["B1", "AI-101", "Asha", 23], ["B2", "6E-202", "Ravi", 15], ["B3", "AI-101", "Meena", 30], ["B4", "UK-303", "Kiran", 18], ["B5", "6E-202", "Arjun", 27], ["B6", "UK-303", "Divya", 12], ["B7", "AI-101", "Sanjay", 19], ["B8", "6E-202", "Priya", 21]]}], "levels": [{"diff": "easy", "title": "Lightest First", "sql": "SELECT tag, owner, weight_kg\nFROM bags\nORDER BY weight_kg;", "brief": "The porter wants to load the lightest bags first. <code>ORDER BY weight_kg<\/code> sorts ascending by default (<code>ASC<\/code>).", "cols": ["tag", "owner", "weight_kg"], "answer": [["B6", "Divya", 12], ["B2", "Ravi", 15], ["B4", "Kiran", 18], ["B7", "Sanjay", 19], ["B8", "Priya", 21], ["B1", "Asha", 23], ["B5", "Arjun", 27], ["B3", "Meena", 30]], "ordered": true}, {"diff": "medium", "title": "By Flight, Heaviest Up Top", "sql": "SELECT flight, owner, weight_kg\nFROM bags\nORDER BY flight, weight_kg DESC;", "brief": "Two sort keys. The rack splits into one lane per flight (first key), then each lane is sorted heaviest-first (second key, <code>DESC<\/code>).", "cols": ["flight", "owner", "weight_kg"], "answer": [["6E-202", "Arjun", 27], ["6E-202", "Priya", 21], ["6E-202", "Ravi", 15], ["AI-101", "Meena", 30], ["AI-101", "Asha", 23], ["AI-101", "Sanjay", 19], ["UK-303", "Kiran", 18], ["UK-303", "Divya", 12]], "ordered": true}, {"diff": "hard", "title": "Page Two of the Heavyweights", "sql": "SELECT owner, weight_kg\nFROM bags\nORDER BY weight_kg DESC\nLIMIT 3 OFFSET 2;", "brief": "Pagination! Sort heaviest first, <b>skip<\/b> the first 2 (<code>OFFSET 2<\/code>), then take the next 3 (<code>LIMIT 3<\/code>). That's how page 2 of a list is built.", "cols": ["owner", "weight_kg"], "answer": [["Asha", 23], ["Priya", 21], ["Sanjay", 19]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Baggage Claim: ORDER BY / multi-key / LIMIT OFFSET */
+(function(){
+const CH = {x:20, y:36, w:150, h:170};                    // arrival chute (FROM bags)
+const EL = {cx:330, cy:340, rx:190, ry:118}, N = 24;      // carousel
+const RACK = {x:612, y:40, w:236, h:470};
+const BOX = {x:872, y:200, w:116, h:160};
+const SKIP = {x:420, y:448, w:170, h:78};
+const FLIGHT = {'AI-101':'#ff5f6d', '6E-202':'#4f8bff', 'UK-303':'#b36bff'};
+const pt = k => { const a = (k % N)*2*Math.PI/N; return [EL.cx + EL.rx*Math.cos(a), EL.cy + EL.ry*Math.sin(a)]; };
+
+function drawBag(c, e){
+  const w = 44, h = 30, col = FLIGHT[e.data.flight];
+  c.strokeStyle = '#c9d3e8'; c.lineWidth = 3; c.beginPath(); c.arc(0, -h/2, 7, Math.PI, 0); c.stroke();
+  c.shadowColor = col; c.shadowBlur = 10; c.fillStyle = col; S_rr(c, -w/2, -h/2, w, h, 6); c.fill(); c.shadowBlur = 0;
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-w/2+9, -h/2, 4, h); c.fillRect(w/2-13, -h/2, 4, h);
+  c.fillStyle = '#fff'; c.font = '700 9px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(e.data.tag, 0, 1);
+  return true;
+}
+let S_rr;
+
+function level(mode){
+  const sortKey = mode === 'medium'
+    ? (a, b) => (a.flight < b.flight ? -1 : a.flight > b.flight ? 1 : 0) || (b.weight_kg - a.weight_kg)
+    : mode === 'hard' ? (a, b) => b.weight_kg - a.weight_kg : (a, b) => a.weight_kg - b.weight_kg;
+  const lanes = ['6E-202','AI-101','UK-303'];
+  function slot(rank, row){
+    if(mode !== 'medium') return [RACK.x + RACK.w/2 - 10, RACK.y + 44 + rank*54];
+    const li = lanes.indexOf(row.flight), within = S_rank[row.tag];
+    return [RACK.x + 46 + li*74, RACK.y + 92 + within*68];
+  }
+  let S_rank = {};
+  const cols = mode === 'easy' ? ['tag','owner','weight_kg'] : mode === 'medium' ? ['flight','owner','weight_kg'] : ['owner','weight_kg'];
+  return {
+    draw(c, S){
+      S_rr = S.rr;
+      S.panel(c, CH.x, CH.y, CH.w, CH.h, {title:'bags', color:'#22e4ff', sub:'FROM'});
+      // carousel
+      c.save(); c.lineWidth = 46; c.strokeStyle = '#141a2e'; c.beginPath(); c.ellipse(EL.cx, EL.cy, EL.rx, EL.ry, 0, 0, 7); c.stroke();
+      c.lineWidth = 2; c.strokeStyle = '#2b3558'; c.beginPath(); c.ellipse(EL.cx, EL.cy, EL.rx+24, EL.ry+24, 0, 0, 7); c.stroke();
+      c.beginPath(); c.ellipse(EL.cx, EL.cy, EL.rx-24, EL.ry-24, 0, 0, 7); c.stroke();
+      c.fillStyle = '#0b1020'; c.beginPath(); c.ellipse(EL.cx, EL.cy, EL.rx-26, EL.ry-26, 0, 0, 7); c.fill(); c.restore();
+      S.text(c, 'CAROUSEL', EL.cx, EL.cy-8, {size:16, font:'Anton', weight:'400', color:'#2f3a62'});
+      S.text(c, 'rows arrive in any order', EL.cx, EL.cy+14, {size:10, color:'#3a4672', weight:'400'});
+      // scale at angle 0
+      const [sx, sy] = pt(0);
+      c.fillStyle = '#1a2038'; c.strokeStyle = '#ffcc33'; c.lineWidth = 2; S.rr(c, sx+28, sy-22, 58, 44, 6); c.fill(); c.stroke();
+      S.text(c, 'SCALE', sx+57, sy-8, {size:10, color:'#ffcc33'}); S.text(c, 'kg', sx+57, sy+8, {size:10, color:'#fff', weight:'400'});
+      // rack
+      S.panel(c, RACK.x, RACK.y, RACK.w, RACK.h, {title:'SORTING RACK', color:'#22e4ff'});
+      const label = mode === 'easy' ? 'ORDER BY weight_kg' : mode === 'medium' ? 'ORDER BY flight, weight_kg DESC' : 'ORDER BY weight_kg DESC';
+      S.text(c, label, RACK.x + RACK.w/2, RACK.y + RACK.h + 14, {size:10, color:'#22e4ff', weight:'400'});
+      if(mode === 'medium'){
+        lanes.forEach((f, i) => { const x = RACK.x + 46 + i*74; S.pill(c, f, x, RACK.y + 34, {bg:FLIGHT[f], size:10});
+          c.strokeStyle = 'rgba(34,228,255,.12)'; c.beginPath(); c.moveTo(x, RACK.y + 50); c.lineTo(x, RACK.y + RACK.h - 20); c.stroke(); });
+      } else {
+        for(let k = 0; k < 8; k++){ const y = RACK.y + 44 + k*54; S.text(c, String(k+1), RACK.x + 24, y, {size:12, color:'rgba(34,228,255,.5)'});
+          if(mode === 'hard'){ const tag = k < 2 ? 'OFFSET' : k < 5 ? 'LIMIT 3' : ''; if(tag) S.text(c, tag, RACK.x + RACK.w - 30, y, {size:9, color:k < 2 ? '#ff5f7a' : '#3bff9e'}); } }
+        if(mode === 'hard'){ c.strokeStyle = '#3bff9e'; c.setLineDash([5,5]); S.rr(c, RACK.x + 12, RACK.y + 44 + 2*54 - 26, RACK.w - 24, 3*54, 8); c.stroke(); c.setLineDash([]); }
+      }
+      if(mode === 'hard') S.lot(c, SKIP.x, SKIP.y, SKIP.w, SKIP.h, 'SKIPPED · OFFSET 2', '#ff5f7a');
+      S.resultBox(c, BOX.x, BOX.y, BOX.w, BOX.h);
+    },
+    under(c, S, t){
+      c.save(); c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 2;
+      for(let k = 0; k < 36; k++){ const a = k*Math.PI/18 + t*.55;
+        c.beginPath(); c.moveTo(EL.cx + (EL.rx-22)*Math.cos(a), EL.cy + (EL.ry-22)*Math.sin(a)); c.lineTo(EL.cx + (EL.rx+22)*Math.cos(a), EL.cy + (EL.ry+22)*Math.sin(a)); c.stroke(); }
+      c.restore();
+    },
+    over(c, S){
+      const st = S.store;
+      const msg = st.sorted ? (st.releasing ? 'RELEASING IN ORDER' : 'SORTING…') : `WAITING FOR EVERY BAG · ${st.weighed || 0}/8 weighed`;
+      S.pill(c, msg, 390, 178, {bg:'rgba(5,7,14,.9)', color:st.sorted ? '#3bff9e' : '#ffcc33', size:10});
+    },
+    play(S){
+      const rows = S.rows('bags');
+      S.store.weighed = 0;
+      const bags = rows.map((r, i) => S.spawn({kind:'bag', data:r, x:CH.x + 44 + (i%2)*62, y:CH.y + 34 + Math.floor(i/2)*38, z:2, spd:170}));
+      const entry = Math.round(N*0.64);
+      bags.forEach((e, i) => {
+        e.do(S.T.wt(i*.62), S.T.cl(() => { e.z = 3; }), S.T.hop(...pt(entry), 50, .5), S.T.cl(() => { e.label = e.data.owner; orbit(e, entry); }));
+      });
+      function orbit(e, k){
+        const nk = k + 1;
+        e.do(S.T.mv(...pt(nk)), S.T.cl(() => {
+          if(nk % N === 0){
+            if(!e.weighed){
+              e.do(S.T.wt(.35), S.T.cl(() => { e.weighed = true; S.store.weighed++; e.tag = {text:e.data.weight_kg + ' kg'}; S.bubble(e, '⚖ ' + e.data.weight_kg + ' kg', '#ffcc33', .8); orbit(e, nk); }));
+              return;
+            }
+            if(S.store.sorted) return toRack(e);
+          }
+          orbit(e, nk);
+        }));
+      }
+      function toRack(e){
+        e.inTransit = true;
+        const [x, y] = slot(e.rank, e.data);
+        e.do(S.T.mv(560, e.y), S.T.mv(560, y), S.T.mv(x, y), S.T.cl(() => { e.racked = true; }));
+      }
+      S.after(() => S.store.weighed === bags.length, () => {
+        const sorted = rows.slice().sort(sortKey);
+        const perLane = {};
+        sorted.forEach((r, k) => { const b = bags.find(x => x.data === r); b.rank = k; perLane[r.flight] = (perLane[r.flight] || 0); S_rank[r.tag] = perLane[r.flight]++; });
+        S.store.sorted = true;
+        S.after(() => bags.every(b => b.racked), () => {
+          S.store.releasing = true;
+          const order = bags.slice().sort((a, b) => a.rank - b.rank);
+          const ctl = S.ctrl();
+          order.forEach(b => ctl.do(S.T.cl(() => release(b)), S.T.wt(.35), S.T.un(() => b.delivered || b.finished)));
+        });
+      });
+      function release(e){
+        if(mode === 'hard' && e.rank < 2){
+          S.bubble(e, 'OFFSET · skip', '#ff5f7a', 1, false);
+          e.do(S.T.wt(.2), S.T.hop(SKIP.x + 40 + e.rank*80, SKIP.y + 44, 70, .7), S.T.fd(.45, .3), S.T.cl(S.done));
+          return;
+        }
+        if(mode === 'hard' && e.rank >= 5){
+          S.bubble(e, 'LIMIT reached', '#ff3b4e', 1, false);
+          e.do(S.T.wt(.3), S.T.fd(.18, .5), S.T.cl(S.done));
+          return;
+        }
+        const tx = BOX.x + 40;
+        const ly = mode === 'medium' ? RACK.y + 58 : e.y;
+        if(mode === 'medium') e.do(S.T.mv(e.x, ly));
+        e.do(S.T.mv(RACK.x + RACK.w - 8, ly), S.T.mv(RACK.x + RACK.w + 8, 280), S.T.mv(tx, 280),
+             S.T.cl(() => { S.addRow(cols.map(c => e.data[c])); e.delivered = true; }), S.T.cl(() => { e.label = ''; e.tag = null; }), S.T.sc(.4, .3), S.T.fd(0, .25), S.T.cl(S.done));
+      }
+      S.finishWhen(() => bags.every(b => b.finished));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'02-baggage-claim',
+  drawEntity(c, e, S){ S_rr = S.rr; return e.kind === 'bag' ? drawBag(c, e) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Arcade · 10 animated SQL games, 30 levels | TableNotFound</title>
+<meta name="description" content="Learn SQL by watching it run. 10 animated games with easy, medium and hard levels: WHERE, ORDER BY, GROUP BY, JOINs, NULLs, window functions, set operators, subqueries and CASE.">
+<meta property="og:title" content="SQL Arcade: 10 animated SQL games">
+<meta property="og:description" content="Every row is a token, every clause is a machine. Watch real SQL run, predict the row count, then try it in a live SQLite playground.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./">SQL<span>·</span>ARCADE</a>
+  <div class="crumbs"><a href="/">TableNotFound</a> / SQL Arcade</div>
+  <div class="hud"><div class="coins" id="coins">🪙 0</div></div>
+</header>
+<main class="wrap">
+  <section class="hub-hero">
+    <div class="logo">SQL<br>ARCADE</div>
+    <p>Every <b>row</b> is a token. Every <b>clause</b> is a machine. Pick a game, call the row count before the query runs, then watch the rows prove you right (or wrong). Every result is checked against real SQLite.</p>
+    <div class="hub-stats">
+      <span class="chip"><b>10</b> games</span><span class="chip"><b>30</b> levels · easy / medium / hard</span>
+      <span class="chip"><b id="cleared">0</b> / 30 cleared</span><span class="chip">live SQLite playground in every game</span>
+    </div>
+  </section>
+  <div class="filters" id="filters">
+    <button class="filter on" data-t="all" type="button">All</button>
+    <button class="filter" data-t="Beginner" type="button">Beginner</button>
+    <button class="filter" data-t="Intermediate" type="button">Intermediate</button>
+    <button class="filter" data-t="Advanced" type="button">Advanced</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>Part of <a href="/">TableNotFound</a>, the free in-browser SQL practice site. All names and data are fictional.</footer>
+<script src="list.js"></script>
+<script>
+(function(){
+'use strict';
+const G = window.SQL_ARCADE_GAMES;
+const get = (k, d) => { try{ const v = localStorage.getItem('sqlarcade:' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cleared = 0;
+document.getElementById('grid').innerHTML = G.map(g => {
+  const p = get('prog:' + g.slug, [false,false,false]); cleared += p.filter(Boolean).length;
+  return `<a class="gcard" href="${g.slug}.html" data-t="${g.track}" style="--a:${g.accent}">
+    <canvas width="520" height="300" data-n="${g.n}" aria-hidden="true"></canvas>
+    <span class="num">${String(g.n).padStart(2,'0')}</span><span class="trk">${g.track}</span>
+    <div class="body"><h3>${g.icon} ${esc(g.title)}</h3><div class="cpt">${esc(g.concept)}</div><p>${esc(g.blurb)}</p>
+      <div class="lv">${['easy','medium','hard'].map((d, i) => `<span class="${p[i] ? 'done' : ''}" style="--c:var(--${d})">${p[i] ? '★ ' : ''}${d}</span>`).join('')}</div></div></a>`;
+}).join('');
+document.getElementById('cleared').textContent = cleared;
+document.getElementById('coins').textContent = '🪙 ' + get('coins', 0).toLocaleString();
+document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.filter').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.gcard').forEach(c => { c.style.display = b.dataset.t === 'all' || c.dataset.t === b.dataset.t ? '' : 'none'; });
+}));
+
+/* tiny animated previews: rows stream through a gate, some pass, some drop */
+const cards = [...document.querySelectorAll('.gcard canvas')].map(cv => {
+  const g = G[+cv.dataset.n - 1];
+  const tokens = Array.from({length:7}, (_, i) => ({off:i/7, pass:((i*7 + g.n*3) % 5) > 1}));
+  return {cv, cx:cv.getContext('2d'), g, tokens, on:false};
+});
+const io = new IntersectionObserver(es => es.forEach(e => { const c = cards.find(k => k.cv === e.target); if(c) c.on = e.isIntersecting; }));
+cards.forEach(c => io.observe(c.cv));
+function frame(now){
+  const t = now/1000;
+  for(const k of cards){ if(!k.on) continue;
+    const c = k.cx, W = 520, H = 300, a = k.g.accent;
+    c.fillStyle = '#070a14'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(34,228,255,.06)'; for(let x = 0; x < W; x += 40){ c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } for(let y = 0; y < H; y += 40){ c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    c.fillStyle = '#141a2e'; c.fillRect(0, 168, W, 44);
+    c.strokeStyle = a; c.lineWidth = 3; c.strokeRect(244, 120, 32, 110); c.globalAlpha = .18 + .1*Math.sin(t*6); c.fillStyle = a; c.fillRect(244, 120, 32, 110); c.globalAlpha = 1;
+    c.fillStyle = 'rgba(59,255,158,.12)'; c.strokeStyle = '#3bff9e'; c.lineWidth = 2; c.fillRect(430, 140, 70, 100); c.strokeRect(430, 140, 70, 100);
+    for(const tk of k.tokens){
+      const p = (t*.12 + tk.off) % 1, x = -30 + p*500;
+      let y = 190, alpha = 1;
+      if(x > 260 && !tk.pass){ y = 190 + (x - 260)*.9; alpha = Math.max(0, 1 - (x - 260)/120); }
+      if(x > 440 && tk.pass) alpha = Math.max(0, 1 - (x - 440)/40);
+      c.globalAlpha = alpha; c.fillStyle = tk.pass || x < 260 ? a : '#ff3b4e'; c.shadowColor = c.fillStyle; c.shadowBlur = 12;
+      c.beginPath(); c.roundRect ? c.roundRect(x - 18, y - 12, 36, 24, 7) : c.rect(x - 18, y - 12, 36, 24); c.fill(); c.shadowBlur = 0; c.globalAlpha = 1;
+    }
+    c.font = '72px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.globalAlpha = .9; c.fillText(k.g.icon, 120, 82 + Math.sin(t*2 + k.g.n)*6); c.globalAlpha = 1;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

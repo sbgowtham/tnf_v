@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargo River · SUM OVER · LAG · moving average frames | SQL Arcade</title>
+<meta name="description" content="Learn SQL running totals with SUM OVER, LAG for day-over-day change, and moving averages with window frames.">
+<meta property="og:title" content="Cargo River: an animated SQL game">
+<meta property="og:description" content="Learn SQL running totals with SUM OVER, LAG for day-over-day change, and moving averages with window frames.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Cargo River", "intro": "One barge sails in per day. Window functions let each row <b>look at other rows<\/b> without grouping them away: a running total remembers everything so far, <code>LAG<\/code> peeks at the previous barge, and a <code>ROWS BETWEEN<\/code> frame slides along the river.", "tips": [["Running total", "<code>SUM(crates) OVER (ORDER BY day)<\/code> uses a frame from the first row up to the current row."], ["LAG returns NULL on day 1", "There is no previous barge, so <code>crates - LAG(crates)<\/code> is NULL for the first row. Use <code>COALESCE<\/code> if you want 0."], ["Frames on the first rows", "<code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW<\/code> averages only 1 row on day 1 and 2 rows on day 2."]], "tables": [{"name": "shipments", "cols": ["day", "crates"], "rows": [[1, 12], [2, 8], [3, 15], [4, 10], [5, 20], [6, 5], [7, 14]]}], "levels": [{"diff": "easy", "title": "Fill the Warehouse", "sql": "SELECT day, crates,\n       SUM(crates) OVER (ORDER BY day) AS running_total\nFROM shipments;", "brief": "Each barge unloads into the warehouse. The warehouse meter is the running total: every row sees the sum of all barges up to and including itself.", "cols": ["day", "crates", "running_total"], "answer": [[1, 12, 12], [2, 8, 20], [3, 15, 35], [4, 10, 45], [5, 20, 65], [6, 5, 70], [7, 14, 84]], "ordered": false}, {"diff": "medium", "title": "Up or Down?", "sql": "SELECT day, crates,\n       crates - LAG(crates) OVER (ORDER BY day) AS change\nFROM shipments;", "brief": "The harbour master compares each barge with yesterday's. <code>LAG<\/code> brings back the previous row's value. Day 1 has nobody to compare with: NULL.", "cols": ["day", "crates", "change"], "answer": [[1, 12, null], [2, 8, -4], [3, 15, 7], [4, 10, -5], [5, 20, 10], [6, 5, -15], [7, 14, 9]], "ordered": false}, {"diff": "hard", "title": "3-Day Moving Average", "sql": "SELECT day, crates,\n       ROUND(AVG(crates) OVER (\n         ORDER BY day\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3day\nFROM shipments;", "brief": "A window frame three berths wide slides down the river. Each row averages the barges currently inside the frame: itself plus up to two before it.", "cols": ["day", "crates", "avg_3day"], "answer": [[1, 12, 12.0], [2, 8, 10.0], [3, 15, 11.7], [4, 10, 11.0], [5, 20, 15.0], [6, 5, 11.7], [7, 14, 13.0]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Cargo River: SUM OVER / LAG / moving-average frames */
+(function(){
+const LANE = 382, OUT_LANE = 452, RIVER = {y:318, h:200};
+const BERTH = 440, BERTHS = [300, 440, 580];
+const RES = {x:836, y:84, w:152, h:196};
+const WH = {x:370, y:70, w:140, h:190};
+
+function drawBarge(c, e, S){
+  const w = 100, h = 26, n = Math.min(6, Math.ceil(e.data.crates/4));
+  c.fillStyle = '#1b2a4a'; c.beginPath(); c.moveTo(-w/2, -4); c.lineTo(w/2, -4); c.lineTo(w/2-12, h-4); c.lineTo(-w/2+12, h-4); c.closePath(); c.fill();
+  c.strokeStyle = '#38bdf8'; c.lineWidth = 2; c.stroke();
+  c.fillStyle = '#38bdf8'; c.fillRect(-w/2, -6, w, 3);
+  for(let k = 0; k < n; k++){ const x = -w/2 + 10 + (k%3)*26, y = -20 - Math.floor(k/3)*14;
+    c.fillStyle = ['#ff8a1f','#ffcc33','#ff4d5e'][k%3]; c.fillRect(x, y, 22, 13); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 1; c.strokeRect(x, y, 22, 13); }
+  S.text(c, 'DAY ' + e.data.day, 0, h - 14, {size:10, color:'#cfe6ff'});
+  return true;
+}
+
+function level(mode){
+  const exprs = {easy:'SUM(crates) OVER (ORDER BY day)', medium:'crates - LAG(crates) OVER (ORDER BY day)', hard:'AVG(crates) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)'};
+  return {
+    draw(c, S){
+      const g = c.createLinearGradient(0, RIVER.y, 0, RIVER.y + RIVER.h); g.addColorStop(0, '#0a2a4a'); g.addColorStop(1, '#06182c');
+      c.fillStyle = g; c.fillRect(0, RIVER.y, 1000, RIVER.h);
+      c.fillStyle = '#1a2038'; c.fillRect(0, RIVER.y - 8, 1000, 8);
+      // dock pier
+      const piers = mode === 'hard' ? BERTHS : [BERTH];
+      piers.forEach(x => { c.fillStyle = '#3a2a20'; c.fillRect(x - 60, RIVER.y - 20, 120, 14); c.fillStyle = '#2a1d16'; for(let k = -50; k <= 50; k += 25) c.fillRect(x + k - 3, RIVER.y - 6, 6, 26); });
+      S.resultBox(c, RES.x, RES.y, RES.w, RES.h);
+      S.text(c, exprs[mode], 500, 24, {size:11.5, color:'#38bdf8'});
+      S.text(c, 'shipments: one barge per row, sailing in ORDER BY day', 500, RIVER.y + RIVER.h - 14, {size:10, color:'#2f5b85', weight:'400'});
+      if(mode === 'easy'){
+        S.panel(c, WH.x, WH.y, WH.w, WH.h, {title:'WAREHOUSE', color:'#38bdf8'});
+      }
+      if(mode === 'medium'){
+        S.panel(c, WH.x - 20, WH.y + 20, WH.w + 40, 150, {title:'HARBOUR MASTER', color:'#38bdf8'});
+      }
+    },
+    under(c, S, t){
+      c.save(); c.strokeStyle = 'rgba(120,200,255,.12)'; c.lineWidth = 2;
+      for(let k = 0; k < 14; k++){ const y = RIVER.y + 20 + (k*29) % (RIVER.h - 30), x = ((k*173 + t*40) % 1100) - 80; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 20, y - 5, x + 40, y); c.stroke(); }
+      c.restore();
+    },
+    over(c, S, t){
+      const st = S.store;
+      if(mode === 'easy'){
+        const tot = st.total || 0, fh = (WH.h - 50) * tot / 84;
+        c.fillStyle = 'rgba(56,189,248,.25)'; c.fillRect(WH.x + 14, WH.y + WH.h - 14 - fh, WH.w - 28, fh);
+        for(let y = WH.y + WH.h - 14 - 14; y > WH.y + WH.h - 14 - fh; y -= 14) for(let x = WH.x + 16; x < WH.x + WH.w - 30; x += 24){ c.fillStyle = 'rgba(255,138,31,.55)'; c.fillRect(x, y, 20, 12); }
+        S.pill(c, `running_total = ${tot}`, WH.x + WH.w/2, WH.y + 26, {bg:S.flashing('wh', .4) ? '#3bff9e' : '#38bdf8', color:'#05070e', size:11});
+      }
+      if(mode === 'medium'){
+        const prev = st.prev === undefined ? '—' : st.prev === null ? 'NULL' : st.prev;
+        S.text(c, 'LAG(crates) = yesterday', WH.x + WH.w/2, WH.y + 56, {size:10, color:'#8a93b8', weight:'400'});
+        S.text(c, st.prevShown === undefined ? '—' : st.prevShown === null ? 'NULL' : String(st.prevShown), WH.x + WH.w/2, WH.y + 96, {size:30, font:'Bungee', weight:'400', color:st.prevShown === null ? '#a78bfa' : '#fff'});
+        S.text(c, 'remembered from the previous row', WH.x + WH.w/2, WH.y + 140, {size:9, color:'#5b6696', weight:'400'});
+      }
+      if(mode === 'hard' && st.frame){
+        const xs = st.frame.map(b => b.x), x0 = Math.min(...xs) - 62, x1 = Math.max(...xs) + 62;
+        c.save(); c.strokeStyle = '#ffcc33'; c.lineWidth = 3; c.shadowColor = '#ffcc33'; c.shadowBlur = 12;
+        S.rr(c, x0, LANE - 66, x1 - x0, 104, 10); c.stroke(); c.restore();
+        S.pill(c, `frame: ${st.frame.length} row${st.frame.length > 1 ? 's' : ''} → AVG = ${S.fmt(st.avg)}`, (x0 + x1)/2, LANE - 92, {bg:'#ffcc33', color:'#05070e', size:11});
+        S.text(c, '2 PRECEDING', BERTHS[0], 250, {size:10, color:'#5b6696'}); S.text(c, '1 PRECEDING', BERTHS[1], 250, {size:10, color:'#5b6696'}); S.text(c, 'CURRENT ROW', BERTHS[2], 250, {size:10, color:'#5b6696'});
+      }
+    },
+    play(S){
+      const rows = S.rows('shipments');
+      const bs = rows.map(r => S.spawn({kind:'barge', data:r, x:-80, y:LANE, z:2, spd:230, label:r.crates + ' crates', labelY:30}));
+      const chips = [];
+      function emit(e, vals){
+        const ch = S.spawn({kind:'chip', text:vals.map(S.fmt).join(' · '), x:e.x, y:e.y - 40, z:6, spd:420, alpha:0});
+        chips.push(ch);
+        ch.do(S.T.fd(1, .15), S.T.mv(RES.x + RES.w/2, RES.y + 40), S.T.cl(() => S.addRow(vals)), S.T.sc(.5, .2), S.T.fd(0, .15), S.T.cl(S.done));
+      }
+      if(mode !== 'hard'){
+        let total = 0, prev = null, first = true;
+        bs.forEach((e, i) => e.do(S.T.wt(i*2.1), S.T.mv(BERTH, LANE), S.T.wt(.3), S.T.cl(() => {
+          const r = e.data;
+          if(mode === 'easy'){
+            for(let k = 0; k < 3; k++){ const cr = S.spawn({kind:'crate', x:BERTH - 20 + k*20, y:LANE - 24, z:5});
+              cr.do(S.T.wt(k*.12), S.T.hop(WH.x + 40 + k*30, WH.y + WH.h - 30, 120, .55), S.T.fd(0, .15), S.T.cl(S.done)); }
+            e.do(S.T.wt(.6), S.T.cl(() => { total += r.crates; S.store.total = total; S.flash('wh'); S.bubble(e, `+${r.crates} → ${total}`, '#38bdf8', 1); emit(e, [r.day, r.crates, total]); }));
+          } else {
+            const ch = first ? null : r.crates - prev;
+            S.store.prevShown = first ? null : prev;
+            e.do(S.T.wt(.35), S.T.cl(() => {
+              S.bubble(e, first ? 'no previous row → NULL' : `${r.crates} − ${prev} = ${ch > 0 ? '+' : ''}${ch} ${ch > 0 ? '▲' : '▼'}`, first ? '#a78bfa' : ch > 0 ? '#3bff9e' : '#ff5f7a', 1.2);
+              emit(e, [r.day, r.crates, ch]); prev = r.crates; first = false;
+            }));
+          }
+          e.do(S.T.wt(.7), S.T.mv(1100, LANE), S.T.cl(S.done));
+        })));
+      } else {
+        const inFrame = [];
+        bs.forEach(e => { e.y = OUT_LANE; });
+        bs.forEach((e, i) => e.do(S.T.wt(i*2.4), S.T.mv(BERTHS[2], OUT_LANE), S.T.cl(() => {
+          // make room: the oldest barge leaves the frame upstream, the rest slide one berth left
+          if(inFrame.length === 3){ const old = inFrame.shift(); old.label = ''; S.bubble(old, 'out of frame', '#5b6696', .8, false); old.do(S.T.mv(-140, LANE), S.T.cl(S.done)); }
+          inFrame.forEach((b, k) => b.do(S.T.mv(BERTHS[2 - inFrame.length + k], LANE)));
+          e.do(S.T.wt(.45), S.T.mv(BERTHS[2], LANE), S.T.wt(.25), S.T.cl(() => {
+            inFrame.push(e);
+            const vals = inFrame.map(b => b.data.crates), avg = Math.round(vals.reduce((a, b) => a + b, 0)/vals.length*10)/10;
+            S.store.frame = inFrame.slice(); S.store.avg = avg;
+            S.bubble(e, `(${vals.join(' + ')}) / ${vals.length} = ${S.fmt(avg)}`, '#ffcc33', 1.4);
+            emit(e, [e.data.day, e.data.crates, avg]);
+            if(i === bs.length - 1) e.do(S.T.wt(1.4), S.T.cl(() => { S.store.frame = null; inFrame.forEach(b => b.do(S.T.mv(1100, LANE), S.T.cl(S.done))); }));
+          }));
+        })));
+      }
+      S.finishWhen(() => chips.length === rows.length && chips.every(c => c.finished));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'07-cargo-river',
+  drawEntity(c, e, S){
+    if(e.kind === 'barge') return drawBarge(c, e, S);
+    if(e.kind === 'crate'){ c.fillStyle = '#ff8a1f'; c.fillRect(-9, -7, 18, 14); c.strokeStyle = 'rgba(0,0,0,.35)'; c.strokeRect(-9, -7, 18, 14); return true; }
+    if(e.kind === 'chip'){ S.pill(c, e.text, 0, 0, {bg:'#3bff9e', color:'#05070e', size:11, pad:14}); return true; }
+    return false;
+  },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

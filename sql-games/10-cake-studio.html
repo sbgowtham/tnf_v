@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cake Studio · CASE WHEN · bucketing · conditional SUM | SQL Arcade</title>
+<meta name="description" content="Learn SQL CASE WHEN expressions, bucketing with GROUP BY, and conditional aggregation with cakes.">
+<meta property="og:title" content="Cake Studio: an animated SQL game">
+<meta property="og:description" content="Learn SQL CASE WHEN expressions, bucketing with GROUP BY, and conditional aggregation with cakes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Cake Studio", "intro": "<code>CASE<\/code> is SQL's if/else. Each cake rolls into the CASE machine, which tries the <code>WHEN<\/code> branches <b>top to bottom<\/b> and stops at the first match. Use it to label rows, build buckets, or pivot counts into columns.", "tips": [["First match wins", "Order your WHENs from strictest to loosest. A 1400 cake also passes <code>price &gt;= 500<\/code>, but it stops at Premium first."], ["ELSE is the safety net", "Without <code>ELSE<\/code>, a row matching no branch gets NULL."], ["Pivot with SUM(CASE…)", "<code>SUM(CASE WHEN … THEN 1 ELSE 0 END)<\/code> counts matching rows. It turns categories into columns in a single row."]], "tables": [{"name": "orders", "cols": ["id", "cake", "kg", "price"], "rows": [[1, "Choco Truffle", 1, 650], [2, "Red Velvet", 2, 1400], [3, "Black Forest", 0.5, 350], [4, "Pineapple", 1, 500], [5, "Butterscotch", 3, 1800], [6, "Rasmalai", 1.5, 1100], [7, "Vanilla", 0.5, 300]]}], "levels": [{"diff": "easy", "title": "Price Stickers", "sql": "SELECT cake, price,\n       CASE WHEN price >= 1000 THEN 'Premium'\n            WHEN price >= 500  THEN 'Classic'\n            ELSE 'Mini'\n       END AS tier\nFROM orders;", "brief": "The CASE machine has three branches. A cake lights the <b>first<\/b> branch it satisfies and gets that sticker. Nothing matched? It falls to <code>ELSE<\/code>.", "cols": ["cake", "price", "tier"], "answer": [["Choco Truffle", 650, "Classic"], ["Red Velvet", 1400, "Premium"], ["Black Forest", 350, "Mini"], ["Pineapple", 500, "Classic"], ["Butterscotch", 1800, "Premium"], ["Rasmalai", 1100, "Premium"], ["Vanilla", 300, "Mini"]], "ordered": false}, {"diff": "medium", "title": "Box by Size", "sql": "SELECT CASE WHEN kg >= 1.5 THEN 'Party'\n            WHEN kg >= 1   THEN 'Family'\n            ELSE 'Solo'\n       END AS size_class,\n       COUNT(*) AS orders\nFROM orders\nGROUP BY size_class;", "brief": "The CASE label becomes a <b>group<\/b>. Cakes drop into the Party, Family or Solo box, and each box reports its count.", "cols": ["size_class", "orders"], "answer": [["Family", 2], ["Party", 3], ["Solo", 2]], "ordered": false}, {"diff": "hard", "title": "One-Row Report", "sql": "SELECT SUM(CASE WHEN price >= 1000 THEN 1 ELSE 0 END) AS premium,\n       SUM(CASE WHEN price <  1000 THEN 1 ELSE 0 END) AS regular,\n       SUM(CASE WHEN price >= 1000 THEN price ELSE 0 END) AS premium_revenue\nFROM orders;", "brief": "Conditional aggregation: every cake adds 1 to exactly one tally, and premium cakes also drop their price into the money bag. The whole table becomes <b>one row<\/b>.", "cols": ["premium", "regular", "premium_revenue"], "answer": [[3, 4, 4300]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Cake Studio: CASE WHEN / bucketing / conditional aggregation */
+(function(){
+const DISP = {x:20, y:40, w:170, h:470};
+const BELT_Y = 344;
+const M = {x:400, y:36, w:270, h:252};
+const RES = {x:830, y:150, w:158, h:250};
+const FROST = {'Choco Truffle':'#6b3a1f','Red Velvet':'#d1283f','Black Forest':'#2a1410','Pineapple':'#ffd23f','Butterscotch':'#e0a040','Rasmalai':'#fbe3b0','Vanilla':'#fff4d6'};
+const STICK = {Premium:'#ffcc33', Classic:'#22e4ff', Mini:'#f472b6', Party:'#ff4fa3', Family:'#3bff9e', Solo:'#22e4ff'};
+
+function drawCake(c, e, S){
+  const s = .8 + Math.min(e.data.kg, 3)*.14, w = 40*s, h = 24*s, col = FROST[e.data.cake];
+  c.fillStyle = '#c9d3e8'; c.beginPath(); c.ellipse(0, h/2 + 2, w/2 + 8, 5, 0, 0, 7); c.fill();
+  c.fillStyle = '#f6d7a7'; S.rr(c, -w/2, -h/2, w, h, 5); c.fill();
+  c.fillStyle = col; S.rr(c, -w/2, -h/2, w, h*.45, 5); c.fill();
+  for(let k = 0; k < 5; k++){ c.beginPath(); c.arc(-w/2 + 4 + k*(w-8)/4, -h/2 + h*.42, 3.2, 0, Math.PI); c.fill(); }
+  c.fillStyle = '#ff2040'; c.beginPath(); c.arc(0, -h/2 - 4, 4, 0, 7); c.fill();
+  c.strokeStyle = '#2a8f4a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -h/2 - 8); c.quadraticCurveTo(3, -h/2 - 13, 6, -h/2 - 12); c.stroke();
+  if(e.sticker){ c.fillStyle = STICK[e.sticker]; c.beginPath(); c.arc(w/2 - 2, h/2 - 4, 9, 0, 7); c.fill(); S.text(c, e.sticker[0], w/2 - 2, h/2 - 4, {size:10, color:'#05070e'}); }
+  return true;
+}
+
+function level(mode){
+  const branches = mode === 'easy'
+    ? [['WHEN price >= 1000', "'Premium'", r => r.price >= 1000], ['WHEN price >= 500', "'Classic'", r => r.price >= 500], ['ELSE', "'Mini'", () => true]]
+    : mode === 'medium'
+    ? [['WHEN kg >= 1.5', "'Party'", r => r.kg >= 1.5], ['WHEN kg >= 1', "'Family'", r => r.kg >= 1], ['ELSE', "'Solo'", () => true]]
+    : [['premium: price >= 1000', 'THEN 1 ELSE 0', r => r.price >= 1000], ['regular: price < 1000', 'THEN 1 ELSE 0', r => r.price < 1000], ['revenue: price >= 1000', 'THEN price ELSE 0', r => r.price >= 1000]];
+  const by = i => M.y + 62 + i*70;
+  const BOX = {Family:{y:110}, Party:{y:265}, Solo:{y:420}};
+  return {
+    draw(c, S){
+      S.panel(c, DISP.x, DISP.y, DISP.w, DISP.h, {title:'orders', color:'#fbbf24', sub:'FROM'});
+      S.panel(c, M.x, M.y, M.w, M.h, {title:mode === 'hard' ? 'SUM(CASE …) × 3' : 'CASE MACHINE', color:'#fbbf24'});
+      branches.forEach((b, i) => {
+        c.fillStyle = 'rgba(255,255,255,.03)'; S.rr(c, M.x + 16, by(i) - 28, M.w - 32, 56, 8); c.fill();
+        S.text(c, b[0], M.x + 30, by(i) - 9, {size:11, color:'#fff', align:'left'});
+        S.text(c, (mode === 'hard' ? '' : 'THEN ') + b[1], M.x + 30, by(i) + 11, {size:11, color:mode === 'hard' ? '#8a93b8' : '#fbbf24', align:'left', weight:'400'});
+      });
+      if(mode !== 'hard') S.text(c, 'first match wins ↓', M.x + M.w/2, M.y + M.h - 14, {size:10, color:'#8a93b8', weight:'400'});
+      if(mode === 'medium'){
+        Object.entries(BOX).forEach(([k, b]) => { c.fillStyle = '#1a1424'; c.strokeStyle = STICK[k]; c.lineWidth = 2; S.rr(c, 702, b.y - 50, 104, 100, 8); c.fill(); c.stroke();
+          S.text(c, k.toUpperCase(), 754, b.y - 36, {size:12, font:'Anton', weight:'400', color:STICK[k]}); });
+        S.text(c, 'GROUP BY size_class', 754, 30, {size:10, color:'#fbbf24'});
+      }
+      if(mode === 'hard'){
+        [['premium', 110], ['regular', 260], ['revenue', 410]].forEach(([k, y]) => { c.fillStyle = '#1a1424'; c.strokeStyle = '#fbbf24'; c.lineWidth = 2; S.rr(c, 700, y - 52, 112, 104, 10); c.fill(); c.stroke();
+          S.text(c, k, 756, y - 36, {size:12, font:'Anton', weight:'400', color:'#fbbf24'}); });
+      }
+      S.panel(c, RES.x, RES.y, RES.w, RES.h, {title:'RESULT', color:'#3bff9e'});
+    },
+    under(c, S, t){ S.belt(c, DISP.x + DISP.w + 6, mode === 'easy' ? RES.x : M.x + M.w + 14, BELT_Y, 46, t, 60, '#4a3a20'); },
+    over(c, S){
+      const tst = S.store.test;
+      if(tst && S.time - tst.t < .5){
+        c.save(); c.strokeStyle = tst.ok ? '#3bff9e' : '#ff3b4e'; c.lineWidth = 3; c.shadowColor = c.strokeStyle; c.shadowBlur = 14;
+        S.rr(c, M.x + 16, by(tst.b) - 28, M.w - 32, 56, 8); c.stroke(); c.restore();
+        S.text(c, tst.ok ? (tst.val !== undefined ? '→ ' + tst.val : '✔') : (tst.val !== undefined ? '→ ' + tst.val : '✖'), M.x + M.w - 34, by(tst.b), {size:14, color:tst.ok ? '#3bff9e' : '#ff3b4e'});
+      }
+      const st = S.store;
+      if(mode === 'medium') Object.keys(BOX).forEach(k => S.pill(c, 'COUNT ' + (st.cnt && st.cnt[k] || 0), 754, BOX[k].y + 38, {bg:S.flashing('box'+k, .3) ? STICK[k] : '#2a3150', color:S.flashing('box'+k, .3) ? '#05070e' : '#fff', size:10}));
+      if(mode === 'hard' && st.sum){
+        [['premium', 110], ['regular', 260], ['revenue', 410]].forEach(([k, y]) => {
+          S.text(c, (k === 'revenue' ? '₹' : '') + st.sum[k], 756, y + 4, {size:24, font:'Bungee', weight:'400', color:S.flashing('s'+k, .35) ? '#3bff9e' : '#fff'});
+          S.text(c, k === 'revenue' ? 'Σ price or 0' : 'Σ 1 or 0', 756, y + 32, {size:9, color:'#8a93b8', weight:'400'});
+        });
+      }
+    },
+    play(S){
+      const rows = S.rows('orders');
+      const cs = rows.map((r, i) => S.spawn({kind:'cake', data:r, x:DISP.x + DISP.w/2, y:DISP.y + 46 + i*64, z:2, spd:200, label:r.cake, labelY:28,
+        tag:{text:mode === 'medium' ? r.kg + ' kg' : '₹' + r.price, bg:'#2a3150', color:'#fff', size:9}}));
+      const st = S.store; st.cnt = {}; st.slot = {}; st.sum = {premium:0, regular:0, revenue:0};
+      const ctl = S.ctrl();
+      cs.forEach((e, i) => ctl.do(S.T.cl(() => process(e)), S.T.wt(mode === 'hard' ? 2.3 : 1.9)));
+      function process(e){
+        const r = e.data;
+        e.z = 3;
+        e.do(S.T.mv(DISP.x + DISP.w + 20, e.y), S.T.mv(DISP.x + DISP.w + 20, BELT_Y), S.T.mv(M.x - 20, BELT_Y), S.T.mv(M.x + M.w/2, BELT_Y), S.T.cl(() => {
+          if(mode === 'hard'){
+            branches.forEach((b, i) => {
+              const ok = b[2](r), val = i === 2 ? (ok ? r.price : 0) : (ok ? 1 : 0);
+              e.do(S.T.cl(() => { st.test = {b:i, ok, t:S.time, val}; const key = ['premium','regular','revenue'][i]; if(val){ st.sum[key] += val; S.flash('s'+key); } }), S.T.wt(.4));
+            });
+            e.do(S.T.cl(() => { e.label = ''; e.tag = null; }), S.T.mv(M.x + M.w - 30, BELT_Y), S.T.sc(.3, .3), S.T.fd(0, .2), S.T.cl(S.done));
+            return;
+          }
+          let hit = -1;
+          for(let i = 0; i < branches.length; i++){ const ok = branches[i][2](r);
+            e.do(S.T.cl(() => { st.test = {b:i, ok, t:S.time}; }), S.T.wt(.38));
+            if(ok){ hit = i; break; } }
+          const label = branches[hit][1].replace(/'/g, '');
+          e.do(S.T.cl(() => { e.sticker = label; S.bubble(e, label, STICK[label], .9); }));
+          if(mode === 'easy'){
+            e.do(S.T.mv(M.x + M.w + 20, BELT_Y), S.T.mv(RES.x + 50, BELT_Y), S.T.cl(() => S.addRow([r.cake, r.price, label])), S.T.cl(() => { e.label = ''; e.tag = null; }), S.T.sc(.4, .3), S.T.fd(0, .2), S.T.cl(S.done));
+          } else {
+            const b = BOX[label]; st.cnt[label] = st.cnt[label] || 0; const k = st.slot[label] = (st.slot[label] === undefined ? 0 : st.slot[label] + 1);
+            e.do(S.T.mv(M.x + M.w + 10, BELT_Y), S.T.mv(690, b.y), S.T.cl(() => { e.label = ''; e.tag = null; }), S.T.mv(728 + (k%3)*26, b.y + 2 + Math.floor(k/3)*20), S.T.sc(.6, .2),
+              S.T.cl(() => { st.cnt[label]++; S.flash('box'+label); }), S.T.cl(S.done));
+          }
+        }));
+      }
+      const cards = [];
+      if(mode !== 'easy'){
+        S.after(() => cs.every(e => e.finished), () => {
+          const ctl2 = S.ctrl().do(S.T.wt(.4));
+          const out = mode === 'medium' ? ['Family','Party','Solo'].map(k => [k, st.cnt[k]]) : [[st.sum.premium, st.sum.regular, st.sum.revenue]];
+          out.forEach((vals, k) => ctl2.do(S.T.cl(() => {
+            const from = mode === 'medium' ? [754, BOX[vals[0]].y] : [756, 260];
+            const cd = S.spawn({kind:'chip', text:vals.map(S.fmt).join(' · '), x:from[0], y:from[1], z:6, spd:360, alpha:0});
+            cards.push(cd);
+            cd.do(S.T.fd(1, .15), S.T.mv(RES.x + RES.w/2, RES.y + 50 + k*44), S.T.cl(() => S.addRow(vals)), S.T.cl(S.done));
+          }), S.T.wt(.6)));
+          ctl2.do(S.T.cl(() => { st.cardsQueued = true; }));
+        });
+        S.finishWhen(() => st.cardsQueued && cards.every(c => c.finished));
+      } else S.finishWhen(() => cs.every(e => e.finished));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'10-cake-studio',
+  drawEntity(c, e, S){
+    if(e.kind === 'cake') return drawCake(c, e, S);
+    if(e.kind === 'chip'){ S.pill(c, e.text, 0, 0, {bg:'#3bff9e', color:'#05070e', size:12, pad:16}); return true; }
+    return false;
+  },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train Yard · INNER JOIN · LEFT JOIN · anti-join | SQL Arcade</title>
+<meta name="description" content="Learn SQL INNER JOIN, LEFT JOIN and the anti-join pattern by coupling wagons to engines.">
+<meta property="og:title" content="Train Yard: an animated SQL game">
+<meta property="og:description" content="Learn SQL INNER JOIN, LEFT JOIN and the anti-join pattern by coupling wagons to engines.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Train Yard", "intro": "A <code>JOIN<\/code> couples rows from two tables when the <code>ON<\/code> condition matches, here <code>wagons.engine_id = engines.id<\/code>. Watch which wagons find an engine, which engines stay alone, and what a <code>LEFT JOIN<\/code> does about it.", "tips": [["INNER JOIN keeps matches only", "Mail (<code>engine_id NULL<\/code>) and Cotton (engine 5 doesn't exist) vanish. So does Hill Green, which has no wagons."], ["LEFT JOIN keeps every left row", "Engines is on the left, so every engine appears. Hill Green gets a <b>NULL ghost wagon<\/b> instead of disappearing."], ["The anti-join", "<code>LEFT JOIN … WHERE right.id IS NULL<\/code> finds rows with <b>no<\/b> partner. It is the classic \"orphans\" query."]], "tables": [{"name": "engines", "cols": ["id", "name", "line"], "rows": [[1, "Rajdhani Red", "North"], [2, "Coastal Blue", "South"], [3, "Desert Gold", "West"], [4, "Hill Green", "East"]]}, {"name": "wagons", "cols": ["id", "cargo", "engine_id"], "rows": [[1, "Coal", 1], [2, "Tea", 2], [3, "Steel", 1], [4, "Salt", 3], [5, "Mail", null], [6, "Spice", 2], [7, "Cotton", 5]]}], "levels": [{"diff": "easy", "title": "Couple the Matches", "sql": "SELECT w.cargo, e.name\nFROM wagons w\nJOIN engines e\n  ON w.engine_id = e.id;", "brief": "Every wagon rolls to the switch and looks for the engine with <code>id = engine_id<\/code>. Matched wagons couple up; the others are dropped.", "tables": ["wagons", "engines"], "cols": ["cargo", "name"], "answer": [["Coal", "Rajdhani Red"], ["Tea", "Coastal Blue"], ["Steel", "Rajdhani Red"], ["Salt", "Desert Gold"], ["Spice", "Coastal Blue"]], "ordered": false}, {"diff": "medium", "title": "No Engine Left Behind", "sql": "SELECT e.name, w.cargo\nFROM engines e\nLEFT JOIN wagons w\n  ON w.engine_id = e.id;", "brief": "Engines are now the <b>left<\/b> table. Every engine must appear at least once, so an engine with no wagons is paired with NULL.", "tables": ["engines", "wagons"], "cols": ["name", "cargo"], "answer": [["Rajdhani Red", "Coal"], ["Rajdhani Red", "Steel"], ["Coastal Blue", "Spice"], ["Coastal Blue", "Tea"], ["Desert Gold", "Salt"], ["Hill Green", null]], "ordered": false}, {"diff": "hard", "title": "Lost & Found", "sql": "SELECT w.cargo\nFROM wagons w\nLEFT JOIN engines e\n  ON w.engine_id = e.id\nWHERE e.id IS NULL;", "brief": "Find the orphan wagons. A <code>LEFT JOIN<\/code> keeps every wagon; those that found no engine get <code>e.id = NULL<\/code>, and <code>WHERE e.id IS NULL<\/code> keeps only them.", "tables": ["wagons", "engines"], "cols": ["cargo"], "answer": [["Mail"], ["Cotton"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Train Yard: INNER JOIN / LEFT JOIN / anti-join */
+(function(){
+const SID = {x:20, y:40, w:170, h:470};
+const SW_X = 252;                                   // switch corridor
+const TRACK_Y = [92, 192, 292, 392];                // one track per engine (id 1..4)
+const ENG_X = 920;
+const LOT = {x:300, y:452, w:420, h:80};
+const CARGO = {Coal:'#5b6280', Tea:'#3bd16f', Steel:'#9aa7c7', Salt:'#e8ecff', Mail:'#ff4d5e', Spice:'#ff8a1f', Cotton:'#f5d0fe'};
+const ENGC = {1:'#ff4d5e', 2:'#4f8bff', 3:'#ffcc33', 4:'#3bd16f'};
+
+function wheels(c, w, h){ c.fillStyle = '#0b0d18'; [-w/2+12, w/2-12].forEach(x => { c.beginPath(); c.arc(x, h/2, 6, 0, 7); c.fill(); }); }
+function drawEngine(c, e, S){
+  const w = 88, h = 34, col = ENGC[e.data.id];
+  c.shadowColor = col; c.shadowBlur = S.flashing('eng'+e.data.id, .7) ? 26 : 8;
+  c.fillStyle = col; S.rr(c, -w/2, -h/2+6, w, h-6, 6); c.fill(); c.shadowBlur = 0;
+  c.fillStyle = col; S.rr(c, -w/2, -h/2-8, 30, 22, 4); c.fill();
+  c.fillStyle = 'rgba(180,230,255,.7)'; c.fillRect(-w/2+6, -h/2-3, 18, 9);
+  c.fillStyle = '#1a1d2e'; c.fillRect(w/2-22, -h/2-6, 9, 12);
+  c.fillStyle = '#fff6c0'; c.shadowColor = '#fff6c0'; c.shadowBlur = 10; c.fillRect(w/2-3, -2, 4, 6); c.shadowBlur = 0;
+  wheels(c, w, h);
+  S.text(c, '#'+e.data.id, 6, 4, {size:11, color:'#05070e'});
+  return true;
+}
+function drawWagon(c, e, S){
+  const w = 62, h = 28;
+  if(e.ghost){
+    c.strokeStyle = '#a78bfa'; c.setLineDash([5,4]); c.lineWidth = 2; S.rr(c, -w/2, -h/2, w, h, 5); c.stroke(); c.setLineDash([]);
+    S.text(c, 'NULL', 0, 0, {size:11, color:'#a78bfa'});
+    return true;
+  }
+  const col = CARGO[e.data.cargo];
+  c.fillStyle = '#1f2640'; S.rr(c, -w/2, -h/2, w, h, 5); c.fill();
+  c.fillStyle = col; S.rr(c, -w/2+3, -h/2+3, w-6, h-9, 3); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.25)'; for(let x = -w/2+12; x < w/2-6; x += 10){ c.beginPath(); c.moveTo(x, -h/2+4); c.lineTo(x, h/2-7); c.stroke(); }
+  wheels(c, w, h);
+  return true;
+}
+
+function level(mode){
+  return {
+    draw(c, S){
+      S.panel(c, SID.x, SID.y, SID.w, SID.h, {title:'wagons', color:'#ffcc33', sub:mode === 'medium' ? 'right table' : 'FROM (left table)'});
+      S.road(c, [[SW_X, 60], [SW_X, 494], [LOT.x + 10, 494]], 34, false);
+      TRACK_Y.forEach((y, i) => {
+        c.save(); c.strokeStyle = '#3a4058'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(SW_X, y+12); c.lineTo(990, y+12); c.stroke(); c.beginPath(); c.moveTo(SW_X, y+20); c.lineTo(990, y+20); c.stroke();
+        c.strokeStyle = '#2a2f45'; c.lineWidth = 4; for(let x = SW_X + 10; x < 990; x += 18){ c.beginPath(); c.moveTo(x, y+8); c.lineTo(x, y+24); c.stroke(); }
+        c.restore();
+        S.text(c, `track ${i+1}`, SW_X + 40, y - 18, {size:9, color:'#3a4672', weight:'400'});
+      });
+      S.pill(c, mode === 'medium' ? 'engines · LEFT table' : 'engines', ENG_X, 30, {bg:'#22e4ff', color:'#05070e', size:11});
+      S.text(c, 'ON w.engine_id = e.id', SW_X, 28, {size:11, color:'#22e4ff'});
+      const lotTitle = mode === 'easy' ? 'NO MATCH · dropped by INNER JOIN' : mode === 'medium' ? 'UNMATCHED WAGONS · not in result' : 'RESULT · wagons with e.id IS NULL';
+      if(mode === 'hard') S.panel(c, LOT.x, LOT.y, LOT.w, LOT.h, {title:'LOST & FOUND', color:'#3bff9e', sub:lotTitle});
+      else S.lot(c, LOT.x, LOT.y, LOT.w, LOT.h, lotTitle, '#ff3b4e');
+    },
+    play(S){
+      const engines = S.rows('engines'), wagons = S.rows('wagons');
+      const coupled = {}; engines.forEach(e => coupled[e.id] = 0);
+      const engs = engines.map((r, i) => S.spawn({kind:'engine', data:r, x:ENG_X, y:TRACK_Y[i], label:r.name, labelY:34, z:2}));
+      const ws = wagons.map((r, i) => S.spawn({kind:'wagon', data:r, x:SID.x + SID.w/2, y:SID.y + 44 + i*64, label:r.cargo, labelY:28, z:3, spd:250,
+        tag:{text:'engine_id ' + S.fmt(r.engine_id), bg:'#ffcc33', size:9}}));
+      let lot = 0;
+      ws.forEach((e, i) => {
+        e.do(S.T.wt(i*1.55), S.T.mv(SW_X, e.y), S.T.wt(.25), S.T.cl(() => {
+          const ei = engines.findIndex(x => x.id === e.data.engine_id);
+          if(ei >= 0){
+            const eng = engines[ei], k = coupled[eng.id]++;
+            S.flash('eng'+eng.id);
+            S.bubble(e, `= ${eng.id} → ${eng.name} ✔`, '#3bff9e', 1.2);
+            e.tag = null;
+            const x = ENG_X - 78 - k*70, y = TRACK_Y[ei];
+            e.do(S.T.mv(SW_X, y), S.T.mv(x, y), S.T.cl(() => {
+              if(mode === 'easy') S.addRow([e.data.cargo, eng.name]);
+              else if(mode === 'medium') S.addRow([eng.name, e.data.cargo]);
+              else { S.bubble(e, 'e.id NOT NULL → filtered out', '#ff3b4e', 1.4, false); e.do(S.T.fd(.35, .5)); }
+            }), S.T.cl(S.done));
+          } else {
+            const why = e.data.engine_id === null ? 'NULL matches nothing' : `no engine #${e.data.engine_id}`;
+            S.bubble(e, why + (mode === 'hard' ? ' → e.id IS NULL ✔' : ' ✖'), mode === 'hard' ? '#3bff9e' : '#ff3b4e', 1.4, mode === 'hard');
+            const k = lot++, tx = LOT.x + 70 + k*110, ty = LOT.y + 42;
+            e.do(S.T.wt(.35), S.T.mv(SW_X, ty), S.T.mv(tx, ty), S.T.cl(() => {
+              if(mode === 'hard'){ e.tag = {text:'e.id = NULL', bg:'#a78bfa', size:9}; S.addRow([e.data.cargo]); }
+              else e.do(S.T.fd(.4, .4));
+            }), S.T.cl(S.done));
+          }
+        }));
+      });
+      let ghosts = [];
+      S.after(() => ws.every(w => w.finished), () => {
+        engines.forEach((eng, i) => {
+          if(coupled[eng.id] > 0) return;
+          if(mode === 'medium'){
+            const g = S.spawn({kind:'wagon', ghost:true, x:ENG_X - 78, y:TRACK_Y[i] - 90, alpha:0, z:3, label:'cargo = NULL', labelY:28});
+            S.bubble(engs[i], 'no wagons… LEFT JOIN keeps me', '#a78bfa', 1.6, false);
+            g.do(S.T.wt(.5), S.T.fd(1, .3), S.T.hop(ENG_X - 78, TRACK_Y[i], 30, .5), S.T.cl(() => S.addRow([eng.name, null])), S.T.cl(S.done));
+            ghosts.push(g);
+          } else if(mode === 'easy'){
+            S.bubble(engs[i], 'no wagons → dropped', '#ff3b4e', 1.8, false); engs[i].do(S.T.wt(.4), S.T.fd(.3, .6));
+          }
+        });
+        S.store.ghostsDone = true;
+      });
+      S.finishWhen(() => S.store.ghostsDone && ghosts.every(g => g.finished));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'04-train-yard',
+  drawEntity(c, e, S){ return e.kind === 'engine' ? drawEngine(c, e, S) : e.kind === 'wagon' ? drawWagon(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>
