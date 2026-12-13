@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Domains · INSTR · SUBSTR · LOWER/TRIM · REPLACE | SQL Arcade</title>
+<meta name="description" content="Learn SQL string parsing with INSTR and SUBSTR, cleaning with LOWER and TRIM, grouping by domain, and REPLACE.">
+<meta property="og:title" content="Email Domains: an animated SQL game">
+<meta property="og:description" content="Learn SQL string parsing with INSTR and SUBSTR, cleaning with LOWER and TRIM, grouping by domain, and REPLACE.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Email Domains", "intro": "The part after @ is the email's <b>domain<\/b>. <code>INSTR<\/code> finds the @, <code>SUBSTR<\/code> cuts everything after it. But the data is messy: stray spaces and random capitals split one domain into several unless you clean it first.", "tips": [["INSTR finds, SUBSTR cuts", "<code>SUBSTR(email, INSTR(email, '@') + 1)<\/code> = everything after the @."], ["Clean before grouping", "Gmail.com, gmail.com and GMAIL.com are three groups until LOWER() makes them one."], ["REPLACE swaps every copy", "<code>REPLACE(s, '@gmail.com', '@g')<\/code> replaces all occurrences, case-sensitively, so lower-case first."]], "tables": [{"name": "users", "cols": ["id", "email"], "rows": [[1, " Ravi@Gmail.com"], [2, "meena@outlook.com"], [3, "om@gmail.com"], [4, "ZOE@company.in "], [5, "lata@GMAIL.com"], [6, "kiran@outlook.com"]]}], "levels": [{"diff": "easy", "title": "Cut the Domain", "sql": "SELECT email,\n       SUBSTR(email, INSTR(email, '@') + 1) AS domain\nFROM users;", "brief": "Find the @ and cut after it. Notice the mess that survives: capitals and trailing spaces.", "cols": ["email", "domain"], "answer": [[" Ravi@Gmail.com", "Gmail.com"], ["meena@outlook.com", "outlook.com"], ["om@gmail.com", "gmail.com"], ["ZOE@company.in ", "company.in "], ["lata@GMAIL.com", "GMAIL.com"], ["kiran@outlook.com", "outlook.com"]], "ordered": false}, {"diff": "medium", "title": "Clean & Count", "sql": "SELECT LOWER(TRIM(SUBSTR(email, INSTR(email, '@') + 1))) AS domain,\n       COUNT(*) AS users\nFROM users\nGROUP BY domain;", "brief": "Clean each domain with TRIM and LOWER, then group. Three spellings of gmail collapse into one bin.", "cols": ["domain", "users"], "answer": [["company.in", 1], ["gmail.com", 3], ["outlook.com", 2]], "ordered": false}, {"diff": "hard", "title": "Shorten Gmail", "sql": "SELECT REPLACE(LOWER(TRIM(email)), '@gmail.com', '@g') AS short\nFROM users\nWHERE LOWER(email) LIKE '%gmail%';", "brief": "Keep the gmail users, normalise each address, then REPLACE swaps the long domain for a short tag.", "cols": ["short"], "answer": [["ravi@g"], ["om@g"], ["lata@g"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Email Domains: INSTR / SUBSTR / LOWER / TRIM / REPLACE */
+(function(){
+const C = '#38bdf8';
+function env(c, e, S){
+  c.fillStyle = '#f4f6ff'; S.rr(c, -18, -12, 36, 24, 3); c.fill();
+  c.strokeStyle = C; c.lineWidth = 2; c.beginPath(); c.moveTo(-18, -12); c.lineTo(0, 3); c.lineTo(18, -12); c.stroke();
+  return true;
+}
+const vis = s => "'" + s.replace(/ /g, '·') + "'";
+const dom = r => r.email.slice(r.email.indexOf('@') + 1);
+const clean = r => dom(r).trim().toLowerCase();
+SQLGAME.init({
+  slug:'59-email-domains',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? env(c, e, S) : false; },
+  levels:[
+    Kit.pipeline({table:'users', color:C, tokLabel:r => vis(r.email), stations:[{title:"INSTR(email, '@')", sub:'position of @', act:r => ({say:'@ at position ' + (r.email.indexOf('@') + 1)})}, {title:'SUBSTR(… + 1)', sub:'everything after @', act:r => ({tag:vis(dom(r)), say:vis(dom(r))})}],
+      out:r => [r.email, dom(r)]}),
+    Kit.groups({table:'users', color:C, tokLabel:r => vis(dom(r)), key:clean, keys:S => [...new Set(S.rows('users').map(clean))].sort(), caption:'LOWER(TRIM(SUBSTR(…))) → GROUP BY domain',
+      binText:(k, rows) => rows.length + ' user' + (rows.length > 1 ? 's' : ''), agg:(k, rows) => ({vals:[k, rows.length]})}),
+    Kit.pipeline({table:'users', color:C, tokLabel:r => vis(r.email), stations:[{title:"LIKE '%gmail%'", sub:'on LOWER(email)', filter:true, act:r => { const ok = r.email.toLowerCase().includes('gmail'); return {ok, say:ok ? 'gmail ✔' : 'not gmail'}; }},
+      {title:'LOWER(TRIM(…))', sub:'normalise', act:(r, e) => { e.label = vis(r.email.trim().toLowerCase()); return {say:'cleaned'}; }},
+      {title:'REPLACE', sub:"'@gmail.com' → '@g'", act:r => ({tag:r.email.trim().toLowerCase().replace('@gmail.com', '@g'), say:'shortened'})}],
+      out:r => [r.email.trim().toLowerCase().replace('@gmail.com', '@g')]}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

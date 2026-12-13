@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade Calculator · Weighted average · SUM(x*w)/SUM(w) · HAVING | SQL Arcade</title>
+<meta name="description" content="Learn weighted averages in SQL with SUM(x * w) / SUM(w), how they differ from AVG, and filtering with HAVING.">
+<meta property="og:title" content="Grade Calculator: an animated SQL game">
+<meta property="og:description" content="Learn weighted averages in SQL with SUM(x * w) / SUM(w), how they differ from AVG, and filtering with HAVING.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Grade Calculator", "intro": "Not every task counts equally: the exam is worth 6× the quiz. <code>AVG<\/code> treats every row the same; a <b>weighted average<\/b> multiplies each mark by its weight first, then divides by the total weight.", "tips": [["AVG ignores weight", "Bala's 95 project pulls his simple average up, but it's only worth 3 of 10."], ["SUM(x*w) / SUM(w)", "Multiply first, add up, divide by the total weight. Use 1.0 to avoid integer division."], ["HAVING on the result", "The weighted average is an aggregate, so it's filtered with HAVING, not WHERE."]], "tables": [{"name": "grades", "cols": ["student", "task", "marks", "weight"], "rows": [["Anu", "quiz", 90, 1], ["Anu", "project", 70, 3], ["Anu", "exam", 80, 6], ["Bala", "quiz", 60, 1], ["Bala", "project", 95, 3], ["Bala", "exam", 70, 6], ["Chitra", "quiz", 85, 1], ["Chitra", "project", 80, 3], ["Chitra", "exam", 92, 6]]}], "levels": [{"diff": "easy", "title": "Simple Average", "sql": "SELECT student, ROUND(AVG(marks), 1) AS simple_avg\nFROM grades\nGROUP BY student;", "brief": "Every mark counts the same: add them up and divide by three.", "cols": ["student", "simple_avg"], "answer": [["Anu", 80.0], ["Bala", 75.0], ["Chitra", 85.7]], "ordered": false}, {"diff": "medium", "title": "Weighted", "sql": "SELECT student,\n       ROUND(SUM(marks * weight) * 1.0 / SUM(weight), 1) AS weighted\nFROM grades\nGROUP BY student;", "brief": "Each mark is multiplied by its weight before it drops in. Exams dominate, quizzes barely move the needle.", "cols": ["student", "weighted"], "answer": [["Anu", 78.0], ["Bala", 76.5], ["Chitra", 87.7]], "ordered": false}, {"diff": "hard", "title": "Who Passed", "sql": "SELECT student,\n       ROUND(SUM(marks * weight) * 1.0 / SUM(weight), 1) AS weighted\nFROM grades\nGROUP BY student\nHAVING SUM(marks * weight) * 1.0 / SUM(weight) >= 77;", "brief": "Same weighted average, then HAVING keeps students at 77 or above.", "cols": ["student", "weighted"], "answer": [["Anu", 78.0], ["Chitra", 87.7]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Grade Calculator: weighted average */
+(function(){
+const SC = {Anu:'#f472b6', Bala:'#60a5fa', Chitra:'#a3e635'}, TC = {quiz:'#22d3ee', project:'#fbbf24', exam:'#ef4444'};
+function block(c, e, S){
+  const s = .7 + e.data.weight*.08, col = TC[e.data.task];
+  c.save(); c.scale(s, s);
+  c.fillStyle = col; S.rr(c, -14, -14, 28, 28, 5); c.fill();
+  S.text(c, String(e.data.marks), 0, 1, {size:11, font:'Bungee', weight:'400', color:'#05070e'});
+  c.restore();
+  return true;
+}
+const keys = S => [...new Set(S.rows('grades').map(r => r.student))].sort();
+const avg = rows => Math.round(10*rows.reduce((s, r) => s + r.marks, 0)/rows.length)/10;
+const wavg = rows => Math.round(10*rows.reduce((s, r) => s + r.marks*r.weight, 0)/rows.reduce((s, r) => s + r.weight, 0))/10;
+const wraw = rows => rows.reduce((s, r) => s + r.marks*r.weight, 0)/rows.reduce((s, r) => s + r.weight, 0);
+const base = o => Object.assign({table:'grades', color:'#60a5fa', tokLabel:r => `${r.task} ×${r.weight}`, key:r => r.student, keys, binColor:k => SC[k]}, o);
+SQLGAME.init({
+  slug:'57-grade-calculator',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? block(c, e, S) : false; },
+  levels:[
+    Kit.groups(base({caption:'AVG(marks): every task counts the same', binText:(k, rows) => rows.length ? `${rows.map(r => r.marks).join(' + ')} / ${rows.length}\n= ${avg(rows)}` : '', agg:(k, rows) => ({vals:[k, avg(rows)]})})),
+    Kit.groups(base({caption:'SUM(marks × weight) / SUM(weight)', binText:(k, rows) => rows.length ? `${rows.reduce((s, r) => s + r.marks*r.weight, 0)} / ${rows.reduce((s, r) => s + r.weight, 0)}\n= ${wavg(rows)}` : '', agg:(k, rows) => ({vals:[k, wavg(rows)]})})),
+    Kit.groups(base({having:true, caption:'HAVING weighted >= 77', binText:(k, rows) => rows.length ? `weighted ${wavg(rows)}` : '', agg:(k, rows) => wraw(rows) >= 77 ? {vals:[k, wavg(rows)]} : {ok:false}, passText:'PASS ✔', failText:'< 77'})),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

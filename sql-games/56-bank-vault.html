@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank Vault · BEGIN · COMMIT · ROLLBACK · SAVEPOINT | SQL Arcade</title>
+<meta name="description" content="Learn SQL transactions: BEGIN and COMMIT, ROLLBACK to undo, and SAVEPOINT for partial rollback.">
+<meta property="og:title" content="Bank Vault: an animated SQL game">
+<meta property="og:description" content="Learn SQL transactions: BEGIN and COMMIT, ROLLBACK to undo, and SAVEPOINT for partial rollback.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Bank Vault", "intro": "Moving money is two updates: take from one account, add to another. A <b>transaction<\/b> makes them all-or-nothing. <code>COMMIT<\/code> locks the changes in, <code>ROLLBACK<\/code> undoes them, and a <code>SAVEPOINT<\/code> lets you undo just part.", "tips": [["All or nothing", "If anything fails between BEGIN and COMMIT, ROLLBACK returns every row to its state at BEGIN."], ["Savepoints", "<code>ROLLBACK TO s1<\/code> undoes only the changes made after SAVEPOINT s1. The transaction stays open."], ["Autocommit", "Outside BEGIN … COMMIT, every statement is its own transaction and commits immediately."]], "tables": [{"name": "accounts", "cols": ["name", "balance"], "rows": [["Asha", 500], ["Ben", 300]]}], "levels": [{"diff": "easy", "title": "Transfer ₹200", "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 200 WHERE name = 'Asha';\nUPDATE accounts SET balance = balance + 200 WHERE name = 'Ben';\nCOMMIT;\n\nSELECT * FROM accounts;", "brief": "The vault door opens (BEGIN), money moves in two steps, and COMMIT locks it in.", "cols": ["name", "balance"], "answer": [["Asha", 300], ["Ben", 500]], "ordered": false}, {"diff": "medium", "title": "Abort!", "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 200 WHERE name = 'Asha';\nROLLBACK;\n\nSELECT * FROM accounts;", "brief": "Halfway through, something goes wrong. ROLLBACK snaps every balance back to how it was at BEGIN.", "cols": ["name", "balance"], "answer": [["Asha", 500], ["Ben", 300]], "ordered": false}, {"diff": "hard", "title": "Savepoint", "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 100 WHERE name = 'Asha';\nSAVEPOINT s1;\nUPDATE accounts SET balance = balance + 999 WHERE name = 'Ben';\nROLLBACK TO s1;\nUPDATE accounts SET balance = balance + 100 WHERE name = 'Ben';\nCOMMIT;\n\nSELECT * FROM accounts;", "brief": "A typo sends Ben ₹999. Roll back to the savepoint, which keeps Asha's debit, fix it, then commit.", "cols": ["name", "balance"], "answer": [["Asha", 400], ["Ben", 400]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Bank Vault: BEGIN / COMMIT / ROLLBACK / SAVEPOINT (shelf) */
+(function(){
+const C = '#fbbf24';
+const move = (who, d, stmt) => ({type:'scan', table:'accounts', stmt, gap:.6, each:r => r.name === who ? {hit:true, set:{balance:r.balance + d}, say:`${d > 0 ? '+' : ''}${d}`, color:d > 0 ? '#3bff9e' : '#ff5f7a'} : {}});
+const begin = {type:'snapshot', name:'begin', stmt:'BEGIN;', badge:{text:'🔓 TRANSACTION OPEN', color:'#fbbf24'}};
+const commit = {type:'custom', stmt:'COMMIT;', badge:{text:'🔒 COMMITTED', color:'#3bff9e'}, run:() => {}};
+SQLGAME.init({
+  slug:'56-bank-vault',
+  drawEntity(c, e, S){ return e.kind === 'srow' ? Kit.drawRow(c, e, S, e.data.name, '₹' + e.data.balance) : false; },
+  levels:[
+    Kit.shelf({color:C, tables:[{name:'accounts', y:40, h:160, color:C}], steps:[begin, move('Asha', -200, "UPDATE … - 200\nWHERE name = 'Asha'"), move('Ben', 200, "UPDATE … + 200\nWHERE name = 'Ben'"), commit],
+      read:{stmt:'SELECT * FROM accounts', rows:live => live.accounts.map(e => ({vals:[e.data.name, e.data.balance], e}))}}),
+    Kit.shelf({color:C, tables:[{name:'accounts', y:40, h:160, color:C}], steps:[begin, move('Asha', -200, "UPDATE … - 200\nWHERE name = 'Asha'"),
+      {type:'restore', name:'begin', stmt:'ROLLBACK;', badge:{text:'↺ ROLLED BACK', color:'#a78bfa'}}],
+      read:{stmt:'SELECT * FROM accounts', rows:live => live.accounts.map(e => ({vals:[e.data.name, e.data.balance], e}))}}),
+    Kit.shelf({color:C, tables:[{name:'accounts', y:40, h:160, color:C}], steps:[begin, move('Asha', -100, "UPDATE … - 100\nWHERE name = 'Asha'"),
+      {type:'snapshot', name:'s1', stmt:'SAVEPOINT s1;', badge:{text:'📍 SAVEPOINT s1', color:'#22d3ee'}},
+      move('Ben', 999, "UPDATE … + 999 (typo!)\nWHERE name = 'Ben'"),
+      {type:'restore', name:'s1', stmt:'ROLLBACK TO s1;', badge:{text:'↺ back to s1 (Asha keeps -100)', color:'#a78bfa'}},
+      move('Ben', 100, "UPDATE … + 100\nWHERE name = 'Ben'"), commit],
+      read:{stmt:'SELECT * FROM accounts', rows:live => live.accounts.map(e => ({vals:[e.data.name, e.data.balance], e}))}}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

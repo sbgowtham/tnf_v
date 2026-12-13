@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playlist Match · INTERSECT · EXCEPT · symmetric difference | SQL Arcade</title>
+<meta name="description" content="Learn SQL INTERSECT, EXCEPT and symmetric difference by comparing two playlists.">
+<meta property="og:title" content="Playlist Match: an animated SQL game">
+<meta property="og:description" content="Learn SQL INTERSECT, EXCEPT and symmetric difference by comparing two playlists.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Playlist Match", "intro": "Two friends compare playlists. <code>INTERSECT<\/code> finds songs both love, <code>EXCEPT<\/code> finds songs only one has, and combining two EXCEPTs with UNION gives the <b>symmetric difference<\/b>: everything they don't share.", "tips": [["Set operators dedup", "Kesariya appears twice in A but once in the result. INTERSECT and EXCEPT return distinct rows."], ["Order matters for EXCEPT", "A EXCEPT B ≠ B EXCEPT A. Each keeps only its own side's extras."], ["No parentheses in SQLite", "SQLite can't bracket compound SELECTs, so wrap each EXCEPT in a subquery before the UNION."]], "tables": [{"name": "playlist_a", "cols": ["song"], "rows": [["Kesariya"], ["Naatu Naatu"], ["Arabic Kuthu"], ["Levitating"], ["Kesariya"]]}, {"name": "playlist_b", "cols": ["song"], "rows": [["Levitating"], ["Arabic Kuthu"], ["Despacito"], ["Calm Down"]]}], "levels": [{"diff": "easy", "title": "Songs in Common", "sql": "SELECT song FROM playlist_a\nINTERSECT\nSELECT song FROM playlist_b;", "brief": "Each song from A checks B's list. Present in both? Into the shared playlist (once).", "cols": ["song"], "answer": [["Arabic Kuthu"], ["Levitating"]], "ordered": false}, {"diff": "medium", "title": "Only on A", "sql": "SELECT song FROM playlist_a\nEXCEPT\nSELECT song FROM playlist_b;", "brief": "Keep A's songs that B doesn't have. The duplicate Kesariya still appears only once.", "cols": ["song"], "answer": [["Kesariya"], ["Naatu Naatu"]], "ordered": false}, {"diff": "hard", "title": "Not Shared", "sql": "SELECT song FROM (SELECT song FROM playlist_a\n                  EXCEPT SELECT song FROM playlist_b)\nUNION\nSELECT song FROM (SELECT song FROM playlist_b\n                  EXCEPT SELECT song FROM playlist_a);", "brief": "Songs from both sides are checked against the other list. Whatever is NOT shared survives: the symmetric difference.", "cols": ["song"], "answer": [["Calm Down"], ["Despacito"], ["Kesariya"], ["Naatu Naatu"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Playlist Match: INTERSECT / EXCEPT / symmetric difference */
+(function(){
+const C = '#a78bfa';
+function disc(c, e, S){
+  const col = e.data.src === 'b' ? '#f472b6' : '#60a5fa';
+  c.fillStyle = '#0b0d18'; c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.15)'; for(let r = 8; r < 16; r += 3){ c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); }
+  c.fillStyle = col; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill();
+  return true;
+}
+const A = S => S.rows('playlist_a').map(r => r.song), B = S => S.rows('playlist_b').map(r => r.song);
+const panel = mode => ({x:300, y:30, w:500, h:118, title:mode === 'hard' ? 'playlist_a  vs  playlist_b' : 'playlist_b (the other list)', color:'#f472b6', size:11, lh:20,
+  lines:S => mode === 'hard' ? ['A: ' + [...new Set(A(S))].join(' · '), 'B: ' + B(S).join(' · '), S.store.hit || ''] : [B(S).join('  ·  '), S.store.hit || '']});
+function lvl(mode){
+  const seen = {};
+  const rows = S => mode === 'hard' ? [...A(S).map(s => ({song:s, src:'a'})), ...B(S).map(s => ({song:s, src:'b'}))] : A(S).map(s => ({song:s, src:'a'}));
+  const check = {title:mode === 'easy' ? 'IN B?' : mode === 'medium' ? 'NOT IN B?' : 'IN THE OTHER?', sub:mode === 'hard' ? 'keep songs the other\nlist lacks' : 'compare with B', filter:true,
+    act:(r, e, S) => { const other = r.src === 'a' ? B(S) : A(S), inO = other.includes(r.song), ok = mode === 'easy' ? inO : !inO;
+      S.store.hit = `${r.song}: ${inO ? 'found in the other list' : 'not in the other list'}`; return {ok, say:ok ? 'keep ✔' : 'drop ✖'}; }};
+  const dedup = {title:'DISTINCT', sub:'set operators dedupe', filter:true, act:(r, e, S) => { const k = r.song, dup = S.store.seen && S.store.seen.has(k); S.store.seen = S.store.seen || new Set(); S.store.seen.add(k); return {ok:!dup, say:dup ? 'already in result ✖' : 'first copy ✔'}; }};
+  return Kit.pipeline({srcTitle:mode === 'hard' ? 'a ∪ b' : 'playlist_a', color:C, rows, tokLabel:r => r.song, gap:1.25, panel:panel(mode), stations:[check, dedup], out:r => [r.song]});
+}
+SQLGAME.init({ slug:'52-playlist-match', drawEntity(c, e, S){ return e.kind === 'tok' ? disc(c, e, S) : false; }, levels:[lvl('easy'), lvl('medium'), lvl('hard')] });
+})();
+
+</script>
+</body>
+</html>

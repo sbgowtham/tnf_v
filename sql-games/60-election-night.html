@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Election Night · printf % share · winners per group · LEAD margin | SQL Arcade</title>
+<meta name="description" content="Learn SQL vote share with printf formatting, winners per group with RANK, and winning margins with LEAD.">
+<meta property="og:title" content="Election Night: an animated SQL game">
+<meta property="og:description" content="Learn SQL vote share with printf formatting, winners per group with RANK, and winning margins with LEAD.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Election Night", "intro": "Votes come in per seat and party. Turn them into a results board: national <b>vote share<\/b> formatted with <code>printf<\/code>, the <b>winner<\/b> of each seat, and how big each winning <b>margin<\/b> was.", "tips": [["printf('%.1f%%', x)", "Formats a number with one decimal and a literal % sign. The result is text, ready for display."], ["Winner per group", "RANK() OVER (PARTITION BY seat ORDER BY votes DESC) = 1 keeps each seat's winner (and any tie)."], ["Margin with LEAD", "Sorted by votes DESC, LEAD(votes) is the runner-up, so votes − LEAD(votes) is the winning margin."]], "tables": [{"name": "results", "cols": ["seat", "party", "votes"], "rows": [["North", "Lotus", 4200], ["North", "Rose", 3900], ["North", "Sun", 900], ["South", "Lotus", 2500], ["South", "Rose", 3100], ["South", "Sun", 2800], ["East", "Lotus", 1800], ["East", "Rose", 1700], ["East", "Sun", 3600]]}], "levels": [{"diff": "easy", "title": "Vote Share", "sql": "SELECT party, SUM(votes) AS votes,\n       printf('%.1f%%', 100.0 * SUM(votes) /\n              (SELECT SUM(votes) FROM results)) AS share\nFROM results\nGROUP BY party;", "brief": "Ballots drop into party boxes. Each box is divided by the national total and printed as a tidy percentage.", "cols": ["party", "votes", "share"], "answer": [["Lotus", 8500, "34.7%"], ["Rose", 8700, "35.5%"], ["Sun", 7300, "29.8%"]], "ordered": false}, {"diff": "medium", "title": "Seat Winners", "sql": "WITH r AS (\n  SELECT seat, party, votes,\n         RANK() OVER (PARTITION BY seat ORDER BY votes DESC) AS rk\n  FROM results\n)\nSELECT seat, party, votes FROM r WHERE rk = 1;", "brief": "Each seat ranks its parties. Rank 1 takes the seat.", "cols": ["seat", "party", "votes"], "answer": [["East", "Sun", 3600], ["North", "Lotus", 4200], ["South", "Rose", 3100]], "ordered": false}, {"diff": "hard", "title": "Winning Margins", "sql": "WITH r AS (\n  SELECT seat, party,\n         votes - LEAD(votes) OVER (PARTITION BY seat ORDER BY votes DESC) AS margin,\n         ROW_NUMBER() OVER (PARTITION BY seat ORDER BY votes DESC) AS rn\n  FROM results\n)\nSELECT seat, party, margin FROM r\nWHERE rn = 1\nORDER BY margin, seat;", "brief": "Each winner compares with the runner-up right below them. The narrowest wins come first.", "cols": ["seat", "party", "margin"], "answer": [["North", "Lotus", 300], ["South", "Rose", 300], ["East", "Sun", 1800]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Election Night: printf share, winners, margins */
+(function(){
+const PC = {Lotus:'#f472b6', Rose:'#ef4444', Sun:'#fbbf24'};
+function ballot(c, e, S){
+  const col = PC[e.data.party];
+  c.fillStyle = '#f4f6ff'; S.rr(c, -14, -17, 28, 34, 3); c.fill();
+  c.fillStyle = col; c.beginPath(); c.arc(0, -4, 7, 0, 7); c.fill();
+  S.text(c, (e.data.votes/1000).toFixed(1) + 'k', 0, 10, {size:8, color:'#05070e'});
+  return true;
+}
+let TOTAL = 1;
+const pct = v => (Math.round(1000*v/TOTAL)/10).toFixed(1) + '%';
+const ord = (a, b) => b.votes - a.votes;
+SQLGAME.init({
+  slug:'60-election-night',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? ballot(c, e, S) : false; },
+  levels:[
+    Kit.groups({table:'results', color:'#ef4444', tokLabel:r => r.seat, key:r => r.party, keys:S => { TOTAL = S.rows('results').reduce((s, r) => s + r.votes, 0); return [...new Set(S.rows('results').map(r => r.party))].sort(); }, binColor:k => PC[k],
+      caption:"printf('%.1f%%', 100.0 × SUM(votes) / total)", binText:(k, rows) => { const v = rows.reduce((s, r) => s + r.votes, 0); return `${v} votes\n${pct(v)}`; },
+      agg:(k, rows) => { const v = rows.reduce((s, r) => s + r.votes, 0); return {vals:[k, v, pct(v)]}; }}),
+    Kit.lineup({table:'results', color:'#ef4444', tokLabel:r => r.party, order:ord, part:r => r.seat, partLabel:'seat ', dx:110, phase1:'PARTITION BY seat ORDER BY votes DESC', phase3:'WHERE rk = 1',
+      annotate:({r, i, list}) => { const rk = 1 + list.filter(x => x.votes > r.votes).length; return {tag:'rank ' + rk, keep:rk === 1, say:rk === 1 ? 'wins the seat' : '', vals:[r.seat, r.party, r.votes]}; }}),
+    Kit.lineup({table:'results', color:'#ef4444', tokLabel:r => r.party, order:ord, part:r => r.seat, partLabel:'seat ', dx:110, phase1:'PARTITION BY seat ORDER BY votes DESC', phase3:'ORDER BY margin, seat',
+      link:({r, prev}) => '−' + (prev.votes - r.votes),
+      annotate:({r, i, list}) => { const m = i < list.length - 1 ? r.votes - list[i + 1].votes : null; return {tag:i === 0 ? 'margin ' + m : 'rn ' + (i + 1), keep:i === 0, vals:[r.seat, r.party, m]}; },
+      sortOut:(a, b) => a[2] - b[2] || (a[0] < b[0] ? -1 : 1), sortPhase:'narrowest wins first'}),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

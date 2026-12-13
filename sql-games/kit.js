@@ -352,8 +352,8 @@ Kit.shelf = cfg => {
       const st = S.store;
       if(st.stmt) String(st.stmt).split('\n').forEach((l, i) => S.text(c, l, STMT.x + STMT.w/2, STMT.y + 34 + i*17, {size:10, color:i ? '#cfe6ff' : '#fbbf24'}));
       if(st.scanY !== undefined){ c.save(); c.strokeStyle = '#fbbf24'; c.lineWidth = 2; c.shadowColor = '#fbbf24'; c.shadowBlur = 12; S.rr(c, 214, st.scanY - 18, 416, 36, 8); c.stroke(); c.restore(); }
-      if(st.badge) S.pill(c, st.badge.text, 422, 24, {bg:st.badge.color, color:'#05070e', size:11});
-      if(st.phase) S.pill(c, st.phase, 422, st.badge ? 528 : 24, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
+      if(st.badge) S.pill(c, st.badge.text, STMT.x + STMT.w/2, STMT.y + STMT.h - 18, {bg:st.badge.color, color:'#05070e', size:9});
+      if(st.phase) S.pill(c, st.phase, 422, 528, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
     },
     play(S){
       const st = S.store, ents = {};
@@ -366,17 +366,15 @@ Kit.shelf = cfg => {
       cfg.steps.forEach(step => {
         ctl.do(S.T.cl(() => { st.stmt = step.stmt; st.phase = step.phase || ''; if(step.badge) st.badge = step.badge; }), S.T.wt(step.pause || .6));
         if(step.type === 'scan'){
-          ctl.do(S.T.cl(() => {
-            const list = live(step.table);
-            list.forEach(e => ctl.do(S.T.cl(() => {
-              st.scanY = e.y;
-              const r = step.each(e.data, S, e) || {};
-              if(r.say) S.bubble(e, r.say, r.color || (r.hit ? '#3bff9e' : '#5b6280'), .8, !!r.hit);
-              if(r.set){ Object.assign(e.data, r.set); S.flash('row' + e.id); }
-              if(r.del){ e.dead = true; const k = binK++; e.do(S.T.wt(.25), S.T.mv(STMT.x + STMT.w/2, 340 + (k % 3)*16, 320), S.T.sc(.45, .2), S.T.fd(.3, .2)); }
-            }), S.T.wt(step.gap || .5)));
-            ctl.do(S.T.cl(() => { st.scanY = undefined; compact(step.table); }), S.T.wt(.5));
-          }));
+          ents[step.table].forEach(e => ctl.do(S.T.cl(() => {
+            if(e.dead) return;
+            st.scanY = e.y;
+            const r = step.each(e.data, S, e) || {};
+            if(r.say) S.bubble(e, r.say, r.color || (r.hit ? '#3bff9e' : '#5b6280'), .8, !!r.hit);
+            if(r.set){ Object.assign(e.data, r.set); S.flash('row' + e.id); }
+            if(r.del){ e.dead = true; const k = binK++; e.do(S.T.wt(.25), S.T.mv(STMT.x + STMT.w/2, 340 + (k % 3)*16, 320), S.T.sc(.45, .2), S.T.fd(.3, .2)); }
+          }), S.T.wt(step.gap || .5)));
+          ctl.do(S.T.cl(() => { st.scanY = undefined; compact(step.table); }), S.T.wt(.5));
         } else if(step.type === 'insert'){
           ctl.do(S.T.cl(() => step.rows.forEach((r, i) => {
             const t = tables.find(x => x.name === step.table), k = live(step.table).length;

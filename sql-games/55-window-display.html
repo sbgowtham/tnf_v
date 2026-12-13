@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window Display · CREATE VIEW · live views · views in subqueries | SQL Arcade</title>
+<meta name="description" content="Learn SQL views: CREATE VIEW as a saved query, views reflecting base-table changes, and querying a view like a table.">
+<meta property="og:title" content="Window Display: an animated SQL game">
+<meta property="og:description" content="Learn SQL views: CREATE VIEW as a saved query, views reflecting base-table changes, and querying a view like a table.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Window Display", "intro": "A <b>view<\/b> is a saved SELECT with a name. It stores no rows: every time you query it, it re-runs against the current table. Like a shop window that always shows whatever is in stock right now.", "tips": [["No copy of the data", "A view is just the query. Change the table and the view changes too."], ["Use it like a table", "SELECT, WHERE, JOIN and even subqueries work on a view exactly as on a table."], ["Why bother", "Views name a common filter once (\"in stock\", \"active users\") so every query reuses the same definition."]], "tables": [{"name": "items", "cols": ["id", "name", "price", "stock"], "rows": [[1, "Lamp", 899, 4], [2, "Mug", 199, 0], [3, "Poster", 149, 12], [4, "Clock", 1299, 2], [5, "Candle", 99, 30]]}], "levels": [{"diff": "easy", "title": "In the Window", "sql": "CREATE VIEW in_stock AS\n  SELECT name, price FROM items WHERE stock > 0;\n\nSELECT * FROM in_stock;", "brief": "The view is a frame with a rule: stock above 0. Querying it shows the items that pass the rule right now.", "cols": ["name", "price"], "answer": [["Lamp", 899], ["Poster", 149], ["Clock", 1299], ["Candle", 99]], "ordered": false}, {"diff": "medium", "title": "Restocked", "sql": "CREATE VIEW in_stock AS\n  SELECT name, price FROM items WHERE stock > 0;\n\nUPDATE items SET stock = 5 WHERE name = 'Mug';\nUPDATE items SET stock = 0 WHERE name = 'Clock';\n\nSELECT * FROM in_stock;", "brief": "Mugs arrive and the last clock sells. Nothing touches the view, yet it shows the new reality.", "cols": ["name", "price"], "answer": [["Lamp", 899], ["Mug", 199], ["Poster", 149], ["Candle", 99]], "ordered": false}, {"diff": "hard", "title": "Low-Stock Alert", "sql": "CREATE VIEW low AS\n  SELECT name, stock FROM items WHERE stock < 5;\n\nSELECT name, stock,\n       (SELECT COUNT(*) FROM low) AS low_count\nFROM low\nORDER BY stock;", "brief": "Query the view twice in one statement: as the main table and inside a subquery that counts it.", "cols": ["name", "stock", "low_count"], "answer": [["Mug", 0, 3], ["Clock", 2, 3], ["Lamp", 4, 3]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Window Display: CREATE VIEW (shelf) */
+(function(){
+const C = '#22d3ee';
+const view = (stmt, text, test) => ({type:'scan', table:'items', stmt, gap:.5, badge:{text, color:C}, each:r => test(r) ? {hit:true, say:'in the view ✔'} : {say:'not in the view'}});
+function lvl(mode){
+  const inStock = r => r.stock > 0, low = r => r.stock < 5;
+  const steps = mode === 'hard' ? [view('CREATE VIEW low AS\nSELECT name, stock\nFROM items\nWHERE stock < 5', 'VIEW low = stock < 5', low)]
+    : [view('CREATE VIEW in_stock AS\nSELECT name, price\nFROM items\nWHERE stock > 0', 'VIEW in_stock = stock > 0', inStock)];
+  if(mode === 'medium'){
+    steps.push({type:'scan', table:'items', stmt:"UPDATE items SET stock = 5\nWHERE name = 'Mug';\nUPDATE … stock = 0\nWHERE name = 'Clock'", gap:.5,
+      each:r => r.name === 'Mug' ? {hit:true, set:{stock:5}, say:'restocked → 5'} : r.name === 'Clock' ? {hit:true, set:{stock:0}, say:'sold out → 0', color:'#ff5f7a'} : {}});
+    steps.push(view('SELECT * FROM in_stock\n-- re-runs the saved\n-- query right now', 'VIEW in_stock = stock > 0', inStock));
+  }
+  return Kit.shelf({color:C, tables:[{name:'items', y:40, h:260, color:C}], steps,
+    read:mode === 'hard' ? {stmt:'SELECT name, stock,\n(SELECT COUNT(*) FROM low)\nFROM low ORDER BY stock', rows:live => { const l = live.items.filter(e => low(e.data)).sort((a, b) => a.data.stock - b.data.stock); return l.map(e => ({vals:[e.data.name, e.data.stock, l.length], e})); }}
+                         : {stmt:'SELECT * FROM in_stock', rows:live => live.items.filter(e => inStock(e.data)).map(e => ({vals:[e.data.name, e.data.price], e}))}});
+}
+SQLGAME.init({ slug:'55-window-display', drawEntity(c, e, S){ return e.kind === 'srow' ? Kit.drawRow(c, e, S, `${e.data.name}  ·  ₹${e.data.price}`, 'stock ' + e.data.stock) : false; }, levels:[lvl('easy'), lvl('medium'), lvl('hard')] });
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bakery Calendar · Date spine · recursive dates · LEFT JOIN zeros | SQL Arcade</title>
+<meta name="description" content="Learn to fill missing dates in SQL: a recursive date spine, LEFT JOIN with COALESCE, and counting zero days.">
+<meta property="og:title" content="Bakery Calendar: an animated SQL game">
+<meta property="og:description" content="Learn to fill missing dates in SQL: a recursive date spine, LEFT JOIN with COALESCE, and counting zero days.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Bakery Calendar", "intro": "The bakery only logs days with sales, so quiet days are simply <b>missing<\/b>. To report every day, generate a calendar (a <b>date spine<\/b>) with a recursive CTE, then LEFT JOIN the sales onto it.", "tips": [["Missing ≠ zero", "A GROUP BY over sales can't show days that have no rows. The spine creates them."], ["date(day, '+1 day')", "The recursive step adds one day until the end date. Always include a stop condition!"], ["Spine on the left", "LEFT JOIN from the spine keeps every date; COALESCE turns the NULL loaves into 0."]], "tables": [{"name": "sales", "cols": ["day", "loaves"], "rows": [["2026-12-01", 20], ["2026-12-02", 15], ["2026-12-04", 30], ["2026-12-07", 12]]}], "levels": [{"diff": "easy", "title": "Build the Spine", "sql": "WITH RECURSIVE d(day) AS (\n  SELECT '2026-12-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM d WHERE day < '2026-12-07'\n)\nSELECT day FROM d;", "brief": "Start on Dec 1 and keep adding one day until Dec 7. A full week of dates, out of thin air.", "tables": [], "cols": ["day"], "answer": [["2026-12-01"], ["2026-12-02"], ["2026-12-03"], ["2026-12-04"], ["2026-12-05"], ["2026-12-06"], ["2026-12-07"]], "ordered": false}, {"diff": "medium", "title": "Fill the Gaps", "sql": "WITH RECURSIVE d(day) AS (\n  SELECT '2026-12-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM d WHERE day < '2026-12-07'\n)\nSELECT d.day, COALESCE(s.loaves, 0) AS loaves\nFROM d LEFT JOIN sales s ON s.day = d.day;", "brief": "Lay the sales onto the calendar. Days with no sales find nothing to join and get 0 instead of vanishing.", "cols": ["day", "loaves"], "answer": [["2026-12-01", 20], ["2026-12-02", 15], ["2026-12-03", 0], ["2026-12-04", 30], ["2026-12-05", 0], ["2026-12-06", 0], ["2026-12-07", 12]], "ordered": false}, {"diff": "hard", "title": "Quiet Days", "sql": "WITH RECURSIVE d(day) AS (\n  SELECT '2026-12-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM d WHERE day < '2026-12-07'\n)\nSELECT COUNT(*) AS days,\n       SUM(s.loaves IS NULL) AS zero_days,\n       ROUND(AVG(COALESCE(s.loaves, 0)), 1) AS avg_per_day\nFROM d LEFT JOIN sales s ON s.day = d.day;", "brief": "Summarise the week: how many days, how many had no sales, and the true daily average, zeros included.", "cols": ["days", "zero_days", "avg_per_day"], "answer": [[7, 3, 11.0]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Bakery Calendar: recursive date spine + LEFT JOIN zeros */
+(function(){
+const C = '#f97316';
+const spine = () => { const out = []; let d = new Date('2026-12-01T00:00:00Z'); while(d <= new Date('2026-12-07T00:00:00Z')){ out.push({day:d.toISOString().slice(0, 10)}); d.setUTCDate(d.getUTCDate() + 1); } return out; };
+function page(c, e, S){
+  const n = e.res && e.res.loaves !== undefined ? e.res.loaves : null;
+  c.fillStyle = '#f4f6ff'; S.rr(c, -17, -18, 34, 36, 4); c.fill();
+  c.fillStyle = n === 0 ? '#9aa7c7' : C; c.fillRect(-17, -18, 34, 9);
+  S.text(c, e.data.day.slice(8), 0, 3, {size:14, font:'Bungee', weight:'400', color:'#05070e'});
+  if(n) { c.fillStyle = '#d18b3c'; c.beginPath(); c.ellipse(0, 26, 12, 5, 0, 0, 7); c.fill(); }
+  return true;
+}
+const ord = (a, b) => (a.day < b.day ? -1 : 1);
+const sold = (S, day) => { const r = S.rows('sales').find(s => s.day === day); return r ? r.loaves : null; };
+const base = o => Object.assign({srcTitle:'d (date spine)', srcSub:"WITH RECURSIVE · '+1 day'", color:C, rows:spine, tokLabel:() => '', order:ord, dx:84, phase1:"anchor '2026-12-01', then date(day, '+1 day') until Dec 7"}, o);
+SQLGAME.init({
+  slug:'51-bakery-calendar',
+  drawEntity(c, e, S){ return e.kind === 'tok' ? page(c, e, S) : false; },
+  levels:[
+    Kit.lineup(base({phase2:'every row is a generated date', annotate:({r, i}) => ({tag:i ? '+1 day' : 'anchor', vals:[r.day]})})),
+    Kit.lineup(base({phase2:'LEFT JOIN sales ON s.day = d.day', annotate:({r, S}) => { const v = sold(S, r.day); return {tag:v === null ? 'NULL → 0' : v + ' loaves', tagBg:v === null ? '#a78bfa' : C, loaves:v === null ? 0 : v, vals:[r.day, v === null ? 0 : v]}; }})),
+    Kit.lineup(base({phase2:'LEFT JOIN, then summarise the week', annotate:({r, S}) => { const v = sold(S, r.day); return {tag:v === null ? 'no sales' : v + ' loaves', tagBg:v === null ? '#a78bfa' : C, loaves:v === null ? 0 : v, vals:[v]}; },
+      final:(S, toks) => { const v = toks.map(t => t.val[0]); const z = v.filter(x => x === null).length; return [[v.length, z, Math.round(10*v.reduce((s, x) => s + (x || 0), 0)/v.length)/10]]; }})),
+  ]
+});
+})();
+
+</script>
+</body>
+</html>

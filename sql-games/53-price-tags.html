@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/sql-games/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price Tags · UPDATE with CASE · correlated UPDATE · NULL trap | SQL Arcade</title>
+<meta name="description" content="Learn SQL UPDATE with CASE, UPDATE with a correlated subquery, and the NULL trap of an UPDATE without WHERE.">
+<meta property="og:title" content="Price Tags: an animated SQL game">
+<meta property="og:description" content="Learn SQL UPDATE with CASE, UPDATE with a correlated subquery, and the NULL trap of an UPDATE without WHERE.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Price Tags", "intro": "Updating prices is where SQL bites hardest. CASE lets one UPDATE apply different rules per row. A correlated subquery pulls each row's discount from another table, but forget the WHERE and rows <b>without<\/b> a discount get NULL.", "tips": [["CASE in SET", "<code>SET price = CASE WHEN … THEN … ELSE price END<\/code>. Always keep an ELSE price, or other rows become NULL."], ["Integer maths again", "1299 × 90 / 100 = 1169 in integer arithmetic. Use 100.0 if you want the paise."], ["No match = NULL", "A scalar subquery that finds no row returns NULL, and price × NULL is NULL."]], "tables": [{"name": "products", "cols": ["id", "name", "category", "price"], "rows": [[1, "Rice 5kg", "grocery", 420], [2, "Soap", "grocery", 45], [3, "Earbuds", "electronics", 1299], [4, "Kettle", "electronics", 899], [5, "Notebook", "stationery", 60], [6, "Pen", "stationery", 20]]}, {"name": "discounts", "cols": ["category", "pct"], "rows": [["electronics", 10], ["stationery", 25]]}], "levels": [{"diff": "easy", "title": "Cheap Items +5", "sql": "UPDATE products\nSET price = CASE WHEN price < 100 THEN price + 5\n                 ELSE price END;\n\nSELECT name, price FROM products;", "brief": "One UPDATE visits every row. CASE decides per row: cheap items get ₹5 more, the rest keep their price.", "cols": ["name", "price"], "answer": [["Rice 5kg", 420], ["Soap", 50], ["Earbuds", 1299], ["Kettle", 899], ["Notebook", 65], ["Pen", 25]], "ordered": false}, {"diff": "medium", "title": "Apply Discounts", "sql": "UPDATE products\nSET price = price * (100 - (SELECT pct FROM discounts d\n                           WHERE d.category = products.category)) / 100\nWHERE category IN (SELECT category FROM discounts);\n\nSELECT name, price FROM products;", "brief": "Each product looks up its category's discount. The WHERE skips categories with no discount.", "cols": ["name", "price"], "answer": [["Rice 5kg", 420], ["Soap", 45], ["Earbuds", 1169], ["Kettle", 809], ["Notebook", 45], ["Pen", 15]], "ordered": false}, {"diff": "hard", "title": "The Missing WHERE", "sql": "UPDATE products\nSET price = price * (100 - (SELECT pct FROM discounts d\n                           WHERE d.category = products.category)) / 100;\n\nSELECT name, price FROM products;", "brief": "Same UPDATE, no WHERE. Groceries find no discount row, so the subquery returns NULL. Predict their prices!", "cols": ["name", "price"], "answer": [["Rice 5kg", null], ["Soap", null], ["Earbuds", 1169], ["Kettle", 809], ["Notebook", 45], ["Pen", 15]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script><script src="kit.js"></script>
+<script>
+/* Price Tags: UPDATE with CASE / correlated UPDATE / NULL trap (shelf) */
+(function(){
+const C = '#3bff9e';
+const disc = (S, cat) => { const d = S.rows('discounts').find(x => x.category === cat); return d ? d.pct : null; };
+function lvl(mode){
+  const stmt = mode === 'easy' ? 'UPDATE products SET price =\nCASE WHEN price < 100\nTHEN price + 5\nELSE price END' : mode === 'medium' ? 'UPDATE products SET price =\nprice * (100 - pct) / 100\nWHERE category IN\n(SELECT category FROM discounts)' : 'UPDATE products SET price =\nprice * (100 - pct) / 100\n-- no WHERE!';
+  return Kit.shelf({color:C, tables:[{name:'products', y:40, h:290, color:C}],
+    draw:(c, S) => { S.panel(c, 200, 360, 444, 150, {title:'discounts', color:'#fbbf24'}); S.rows('discounts').forEach((d, i) => S.text(c, `${d.category}  →  ${d.pct}% off`, 422, 400 + i*30, {size:13, color:'#fde68a'})); S.text(c, 'grocery: no row here', 422, 470, {size:11, color:'#8a93b8', weight:'400'}); },
+    steps:[{type:'scan', table:'products', stmt, gap:.65, each:(r, S) => {
+      if(mode === 'easy'){ if(r.price < 100) return {hit:true, set:{price:r.price + 5}, say:`${r.price} < 100 → ${r.price + 5}`}; return {say:'ELSE price (unchanged)'}; }
+      const p = disc(S, r.category);
+      if(p === null){ if(mode === 'medium') return {say:'not IN discounts → skipped'}; return {hit:true, set:{price:null}, say:'subquery → NULL → price NULL!', color:'#ff3b4e'}; }
+      const np = Math.floor(r.price*(100 - p)/100); return {hit:true, set:{price:np}, say:`${r.price} × ${100 - p} / 100 = ${np}`}; }}],
+    read:{stmt:'SELECT name, price\nFROM products', rows:live => live.products.map(e => ({vals:[e.data.name, e.data.price], e}))}});
+}
+SQLGAME.init({ slug:'53-price-tags', drawEntity(c, e, S){ return e.kind === 'srow' ? Kit.drawRow(c, e, S, `${e.data.name}  ·  ${e.data.category}`, e.data.price === null ? 'NULL' : '₹' + e.data.price) : false; }, levels:[lvl('easy'), lvl('medium'), lvl('hard')] });
+})();
+
+</script>
+</body>
+</html>
