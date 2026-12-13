@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign Painter · TRIM · UPPER · LENGTH · SUBSTR · || | SQL Arcade</title>
+<meta name="description" content="Learn SQL string functions TRIM, UPPER, LOWER, LENGTH, SUBSTR and || concatenation by cleaning messy shop names.">
+<meta property="og:title" content="Sign Painter: an animated SQL game">
+<meta property="og:description" content="Learn SQL string functions TRIM, UPPER, LOWER, LENGTH, SUBSTR and || concatenation by cleaning messy shop names.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Sign Painter", "intro": "Real data is messy: stray spaces, random capitals. String functions are machines that clean it. Here each raw shop name rolls through them: <code>TRIM<\/code> shaves spaces off the ends, <code>UPPER<\/code>/<code>LOWER<\/code> repaint, <code>SUBSTR<\/code> cuts, <code>||<\/code> glues pieces together.", "tips": [["TRIM only touches the ends", "Spaces <b>inside<\/b> the text survive: <code>'biryani   BAY'<\/code> keeps its triple space. Use <code>REPLACE<\/code> for those."], ["LENGTH counts characters", "Spaces count too. Trim first, or <code>'  chai point '<\/code> measures 13 instead of 10."], ["SUBSTR is 1-based", "<code>SUBSTR(s, 1, 1)<\/code> is the first character; <code>SUBSTR(s, 2)<\/code> is everything after it."]], "tables": [{"name": "shops", "cols": ["id", "raw_name", "city"], "rows": [[1, "  chai point ", "Chennai"], [2, "DOSA hub", "Bengaluru"], [3, "biryani   BAY ", "Hyderabad"], [4, "Filter  Kaapi", "Madurai"], [5, "idli express", "Coimbatore"]]}], "levels": [{"diff": "easy", "title": "Shout It", "sql": "SELECT UPPER(TRIM(raw_name)) AS sign\nFROM shops;", "brief": "Functions run inside out: <code>TRIM<\/code> first shaves the edge spaces, then <code>UPPER<\/code> repaints every letter. Watch the spaces in the middle survive.", "cols": ["sign"], "answer": [["CHAI POINT"], ["DOSA HUB"], ["BIRYANI   BAY"], ["FILTER  KAAPI"], ["IDLI EXPRESS"]], "ordered": false}, {"diff": "medium", "title": "Long Names Only", "sql": "SELECT TRIM(raw_name) AS name,\n       LENGTH(TRIM(raw_name)) AS letters\nFROM shops\nWHERE LENGTH(TRIM(raw_name)) > 10;", "brief": "Trim each name, measure it with <code>LENGTH<\/code>, and keep only names longer than 10 characters. Spaces count as characters!", "cols": ["name", "letters"], "answer": [["biryani   BAY", 13], ["Filter  Kaapi", 13], ["idli express", 12]], "ordered": false}, {"diff": "hard", "title": "Proper Case", "sql": "SELECT city,\n       UPPER(SUBSTR(TRIM(raw_name), 1, 1))\n       || LOWER(SUBSTR(TRIM(raw_name), 2)) AS pretty\nFROM shops\nORDER BY city;", "brief": "Cut the first letter off with <code>SUBSTR<\/code> and paint it upper case, lower-case the rest, then glue them back with <code>||<\/code>. Signs come out sorted by city.", "cols": ["city", "pretty"], "answer": [["Bengaluru", "Dosa hub"], ["Chennai", "Chai point"], ["Coimbatore", "Idli express"], ["Hyderabad", "Biryani   bay"], ["Madurai", "Filter  kaapi"]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Sign Painter: TRIM / UPPER / LOWER / LENGTH / SUBSTR / || */
+(function(){
+const SRC = {x:20, y:36, w:190, h:476};
+const BELT_Y = 290, RES = {x:850, y:200, w:138, h:180};
+const RACK = {x:250, y:430, w:580, h:96};
+const WOOD = ['#b45309','#92400e','#a16207','#9a3412','#854d0e'];
+
+function drawSign(c, e, S){
+  const txt = e.text.replace(/ /g, '·'), w = Math.max(70, txt.length*9 + 24), h = 34;
+  c.fillStyle = '#3f2a14'; c.fillRect(-w/2 + 10, h/2 - 2, 4, 10); c.fillRect(w/2 - 14, h/2 - 2, 4, 10);
+  c.fillStyle = WOOD[(e.data ? e.data.id - 1 : 0) % WOOD.length]; S.rr(c, -w/2, -h/2, w, h, 6); c.fill();
+  c.strokeStyle = e.glow ? '#3bff9e' : 'rgba(255,255,255,.25)'; c.lineWidth = e.glow ? 3 : 1.5; c.stroke();
+  c.font = '700 14px "JetBrains Mono", monospace'; c.textAlign = 'left'; c.textBaseline = 'middle';
+  let x = -txt.length*8.4/2;
+  for(const ch of txt){ c.fillStyle = ch === '·' ? 'rgba(255,255,255,.35)' : '#fff8e1'; c.fillText(ch, x, 1); x += 8.4; }
+  return true;
+}
+function machine(c, S, x, title, sub, on, col='#f472b6'){
+  c.save(); c.fillStyle = '#0d1222'; c.strokeStyle = on ? '#3bff9e' : col; c.lineWidth = 2; S.rr(c, x - 62, BELT_Y - 132, 124, 74, 10); c.fill(); c.stroke();
+  S.text(c, title, x, BELT_Y - 112, {size:13, font:'Anton', weight:'400', color:on ? '#3bff9e' : col});
+  S.text(c, sub, x, BELT_Y - 88, {size:9, color:'#8a93b8', weight:'400'});
+  c.fillStyle = on ? '#3bff9e' : '#2a3150'; c.fillRect(x - 3, BELT_Y - 58, 6, 22 + (on ? 8 : 0));
+  c.restore();
+}
+
+function level(mode){
+  const M = mode === 'easy' ? [{x:400, t:'TRIM', s:'shave the ends'}, {x:640, t:'UPPER', s:'repaint every letter'}]
+    : mode === 'medium' ? [{x:360, t:'TRIM', s:'shave the ends'}, {x:540, t:'LENGTH', s:'count characters'}, {x:720, t:'> 10 ?', s:'WHERE gate'}]
+    : [{x:300, t:'TRIM', s:'shave the ends'}, {x:440, t:'SUBSTR', s:'cut first letter'}, {x:580, t:'UPPER | LOWER', s:'paint each piece'}, {x:720, t:'||', s:'glue together'}];
+  return {
+    draw(c, S){
+      S.panel(c, SRC.x, SRC.y, SRC.w, SRC.h, {title:'shops', color:'#f472b6', sub:'raw_name (· = space)'});
+      S.panel(c, RES.x, RES.y, RES.w, RES.h, {title:'RESULT', color:'#3bff9e'});
+      if(mode === 'hard') S.lot(c, RACK.x, RACK.y, RACK.w, RACK.h, 'ORDER BY city · waiting rack', '#22d3ee');
+      if(mode === 'medium') S.lot(c, 640, 420, 170, 100, 'TOO SHORT · ≤ 10', '#ff3b4e');
+    },
+    under(c, S, t){ S.belt(c, SRC.x + SRC.w + 6, RES.x, BELT_Y, 56, t, 60, '#4a2340'); },
+    over(c, S){ M.forEach((m, k) => machine(c, S, m.x, m.t, m.s, S.flashing('m' + k, .5))); if(S.store.phase) S.pill(c, S.store.phase, 520, 20, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11}); },
+    play(S){
+      const rows = S.rows('shops'), st = S.store, out = [];
+      const signs = rows.map((r, i) => S.spawn({kind:'sign', data:r, text:r.raw_name, x:SRC.x + SRC.w/2, y:SRC.y + 56 + i*90, z:3, spd:210, label:r.city, labelY:28}));
+      const ctl = S.ctrl().do(S.T.wt(.3));
+      const at = (e, k, fn, wait=.55) => e.do(S.T.mv(M[k].x, BELT_Y), S.T.cl(() => { S.flash('m' + k); fn(); }), S.T.wt(wait));
+      let racked = 0;
+      signs.forEach(e => ctl.do(S.T.cl(() => {
+        const r = e.data, trimmed = r.raw_name.trim();
+        e.do(S.T.mv(SRC.x + SRC.w + 30, e.y), S.T.mv(SRC.x + SRC.w + 30, BELT_Y));
+        at(e, 0, () => { const cut = r.raw_name.length - trimmed.length; e.text = trimmed; S.bubble(e, cut ? `trimmed ${cut} edge space${cut > 1 ? 's' : ''}` : 'nothing to trim', '#f472b6', .8); });
+        if(mode === 'easy'){
+          at(e, 1, () => { e.text = trimmed.toUpperCase(); });
+          e.do(S.T.cl(() => { e.glow = true; })); S.deliver(e, [trimmed.toUpperCase()], RES.x + 50, BELT_Y);
+        } else if(mode === 'medium'){
+          at(e, 1, () => { e.tag = {text:'LENGTH = ' + trimmed.length, bg:'#22d3ee', size:10}; });
+          at(e, 2, () => {
+            const ok = trimmed.length > 10; S.bubble(e, `${trimmed.length} ${ok ? '>' : '≤'} 10`, ok ? '#3bff9e' : '#ff3b4e', .8, ok);
+            if(ok) S.deliver(e, [trimmed, trimmed.length], RES.x + 50, BELT_Y);
+            else S.reject(e, 725, 470, 50, .4);
+          }, .4);
+        } else {
+          const first = trimmed.slice(0, 1), rest = trimmed.slice(1);
+          at(e, 1, () => { e.text = first + ' | ' + rest; S.bubble(e, `SUBSTR(…,1,1) = '${first}'`, '#22d3ee', .8); });
+          at(e, 2, () => { e.text = first.toUpperCase() + ' | ' + rest.toLowerCase(); });
+          at(e, 3, () => { e.text = first.toUpperCase() + rest.toLowerCase(); e.glow = true; e.val = [r.city, first.toUpperCase() + rest.toLowerCase()]; });
+          e.do(S.T.cl(() => { const k = racked++; e.do(S.T.mv(M[3].x, RACK.y + 48), S.T.mv(RACK.x + 60 + k*115, RACK.y + 52), S.T.sc(.6, .2), S.T.cl(() => { e.racked = true; })); }));
+        }
+      }), S.T.wt(mode === 'hard' ? 2.2 : 1.9)));
+      if(mode === 'hard'){
+        S.after(() => signs.every(s => s.racked), () => {
+          st.phase = 'ORDER BY city: release alphabetically';
+          const c2 = S.ctrl().do(S.T.wt(.4));
+          signs.slice().sort((a, b) => a.data.city < b.data.city ? -1 : 1).forEach((e, k) => c2.do(S.T.cl(() => {
+            S.bubble(e, `${k + 1}. ${e.data.city}`, '#22d3ee', .6);
+            e.do(S.T.sc(1, .15), S.T.mv(e.x, RACK.y - 20), S.T.mv(RES.x - 20, RACK.y - 20)); S.deliver(e, e.val, RES.x + 50, RES.y + 120);
+          }), S.T.wt(.3), S.T.un(() => e.delivered)));
+          c2.do(S.T.cl(() => { st.queued = true; }));
+        });
+        S.finishWhen(() => st.queued && signs.every(s => s.finished));
+      } else S.finishWhen(() => signs.every(s => s.finished));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'20-sign-painter',
+  drawEntity(c, e, S){ return e.kind === 'sign' ? drawSign(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

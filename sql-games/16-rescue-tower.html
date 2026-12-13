@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rescue Tower · WITH RECURSIVE · anchor + recursive step | SQL Arcade</title>
+<meta name="description" content="Learn SQL recursive CTEs with WITH RECURSIVE: anchor member, recursive member and stop condition.">
+<meta property="og:title" content="Rescue Tower: an animated SQL game">
+<meta property="og:description" content="Learn SQL recursive CTEs with WITH RECURSIVE: anchor member, recursive member and stop condition.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Rescue Tower", "intro": "<code>WITH RECURSIVE<\/code> builds rows from rows. The <b>anchor<\/b> lays the first floor; the <b>recursive step<\/b> reads the floor just built and adds the next one, again and again, until the <code>WHERE<\/code> condition stops returning rows.", "tips": [["Anchor + UNION ALL + step", "The anchor runs once. The step runs against the <b>previous iteration only<\/b>, never the whole result so far."], ["Always a stop condition", "Forget <code>WHERE x &lt; 5<\/code> and the tower never stops climbing. Add a depth limit when you are unsure."], ["Hierarchies", "Walking an org chart or a folder tree is the classic use: the anchor is the root, the step joins children to the level above."]], "tables": [{"name": "crew", "cols": ["id", "name", "boss_id"], "rows": [[1, "Captain", null], [2, "Pilot", 1], [3, "Medic", 1], [4, "Cadet", 2], [5, "Rookie", 4], [6, "Nurse", 3]]}], "levels": [{"diff": "easy", "title": "Count to Five", "sql": "WITH RECURSIVE n(x) AS (\n  SELECT 1\n  UNION ALL\n  SELECT x + 1 FROM n WHERE x < 5\n)\nSELECT x FROM n;", "brief": "The anchor places floor 1. Each recursive step reads the floor below and builds <code>x + 1<\/code> on top, until <code>x &lt; 5<\/code> fails.", "tables": [], "cols": ["x"], "answer": [[1], [2], [3], [4], [5]], "ordered": false}, {"diff": "medium", "title": "Doubling Ladder", "sql": "WITH RECURSIVE d(step, value) AS (\n  SELECT 1, 1\n  UNION ALL\n  SELECT step + 1, value * 2\n  FROM d WHERE value < 64\n)\nSELECT step, value FROM d;", "brief": "Same climb, but every floor doubles the one below. The stop check uses the <b>previous<\/b> floor's value, so 64 still gets built.", "tables": [], "cols": ["step", "value"], "answer": [[1, 1], [2, 2], [3, 4], [4, 8], [5, 16], [6, 32], [7, 64]], "ordered": false}, {"diff": "hard", "title": "Chain of Command", "sql": "WITH RECURSIVE chain(id, name, depth) AS (\n  SELECT id, name, 0 FROM crew WHERE boss_id IS NULL\n  UNION ALL\n  SELECT c.id, c.name, chain.depth + 1\n  FROM crew c JOIN chain ON c.boss_id = chain.id\n)\nSELECT name, depth FROM chain;", "brief": "The anchor is the Captain (no boss). Each step joins crew members whose <code>boss_id<\/code> is someone on the level just built, one level deeper every time.", "cols": ["name", "depth"], "answer": [["Captain", 0], ["Pilot", 1], ["Medic", 1], ["Cadet", 2], ["Nurse", 2], ["Rookie", 3]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Rescue Tower: WITH RECURSIVE */
+(function(){
+const TX = 510, GROUND = 500, FH = 56;
+const floorY = f => GROUND - 30 - f*FH;
+const RES = {x:842, y:200, w:146, h:200};
+const POOL = {x:20, y:36, w:180, h:476};
+const SHADES = ['#f87171','#fb923c','#fbbf24','#a3e635','#2dd4bf','#60a5fa','#a78bfa'];
+
+function drawBlock(c, e, S){
+  const w = e.w, h = 44, col = SHADES[e.f % SHADES.length];
+  c.fillStyle = '#141a2e'; S.rr(c, -w/2, -h/2, w, h, 6); c.fill();
+  c.strokeStyle = col; c.lineWidth = 2.5; c.stroke();
+  c.fillStyle = col; c.globalAlpha = .18; S.rr(c, -w/2, -h/2, w, h, 6); c.fill(); c.globalAlpha = 1;
+  for(let x = -w/2 + 14; x < w/2 - 10; x += 26){ c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(x, -h/2 + 6, 14, 10); }
+  S.text(c, e.text, 0, 6, {size:16, font:'Bungee', weight:'400', color:'#fff'});
+  if(e.anchor) S.pill(c, 'ANCHOR', -w/2 + 36, -h/2, {bg:'#f87171', size:9});
+  else S.pill(c, 'iteration ' + e.f, -w/2 + 40, -h/2, {bg:'#2a3150', size:9});
+  return true;
+}
+function drawCrew(c, e, S){
+  c.fillStyle = '#f87171'; c.beginPath(); c.arc(0, -12, 7, 0, 7); c.fill(); S.rr(c, -9, -4, 18, 18, 5); c.fill();
+  c.fillStyle = '#fbbf24'; c.fillRect(-9, -18, 18, 4);
+  return true;
+}
+
+function level(mode){
+  return {
+    draw(c, S){
+      c.fillStyle = '#0b0f1c'; c.fillRect(0, GROUND, 1000, 40); c.fillStyle = '#f87171'; c.fillRect(0, GROUND, 1000, 2);
+      S.panel(c, RES.x, RES.y, RES.w, RES.h, {title:'RESULT', color:'#3bff9e'});
+      if(mode === 'hard') S.panel(c, POOL.x, POOL.y, POOL.w, POOL.h - 40, {title:'crew', color:'#f87171', sub:'joined on every step'});
+      else { c.fillStyle = '#1a2038'; c.fillRect(150, 40, 10, GROUND - 40); c.fillRect(150, 40, 250, 8); c.strokeStyle = '#5b6280'; c.beginPath(); c.moveTo(390, 48); c.lineTo(390, 70); c.stroke(); S.text(c, 'CRANE', 205, 30, {size:10, color:'#5b6696'}); }
+    },
+    over(c, S){
+      const st = S.store;
+      if(st.check){
+        const x = 712, y = 40;
+        c.save(); c.fillStyle = '#0d1222'; c.strokeStyle = st.check.ok ? '#3bff9e' : st.check.ok === false ? '#ff3b4e' : '#f87171'; c.lineWidth = 2; S.rr(c, x - 120, y, 240, 92, 10); c.fill(); c.stroke();
+        S.text(c, st.check.title, x, y + 18, {size:11, color:'#f87171'});
+        S.text(c, st.check.text, x, y + 46, {size:13, color:'#fff'});
+        S.text(c, st.check.verdict || '', x, y + 72, {size:11, color:st.check.ok ? '#3bff9e' : '#ff3b4e'});
+        c.restore();
+      }
+      if(st.iter !== undefined) S.pill(c, `iteration ${st.iter}`, TX, 24, {bg:'#f87171', size:11});
+    },
+    play(S){
+      const st = S.store, ctl = S.ctrl().do(S.T.wt(.4)), out = [];
+      function block(f, text, anchor, w=220){
+        const b = S.spawn({kind:'block', f, text, anchor, w, x:mode === 'hard' ? TX : 390, y:mode === 'hard' ? -40 : 70, alpha:mode === 'hard' ? 1 : 1, z:2});
+        if(mode === 'hard') b.do(S.T.mv(TX, floorY(f), 600));
+        else b.do(S.T.mv(390, floorY(f) - 30, 400), S.T.mv(TX, floorY(f) - 30, 300), S.T.mv(TX, floorY(f), 300));
+        return b;
+      }
+      if(mode !== 'hard'){
+        const easy = mode === 'easy';
+        let row = easy ? [1] : [1, 1], f = 0;
+        const fmtRow = r => easy ? String(r[0]) : `${r[0]}  |  ${r[1]}`;
+        st.iter = 0; st.check = {title:'ANCHOR (runs once)', text:easy ? 'SELECT 1' : 'SELECT 1, 1'};
+        const place = (r, fl, anchor) => { const h = {}; ctl.do(S.T.cl(() => { h.b = block(fl, fmtRow(r), anchor); }), S.T.un(() => h.b.tasks.length === 0),
+          S.T.cl(() => { out.push(S.chip(easy ? `x = ${r[0]}` : `${r[0]} · ${r[1]}`, TX + 120, floorY(fl), RES.x + RES.w/2, RES.y + 100, r.slice(), '#f87171')); }), S.T.wt(.35)); };
+        place(row, 0, true);
+        for(let guard = 0; guard < 12; guard++){
+          const prev = row.slice(), ok = easy ? prev[0] < 5 : prev[1] < 64;
+          const next = easy ? [prev[0] + 1] : [prev[0] + 1, prev[1]*2];
+          const fl = f + 1;
+          ctl.do(S.T.cl(() => { st.iter = fl; st.check = {title:'RECURSIVE STEP reads the floor below', text:easy ? `x = ${prev[0]} → WHERE ${prev[0]} < 5 ?` : `value = ${prev[1]} → WHERE ${prev[1]} < 64 ?`}; }), S.T.wt(.7),
+                 S.T.cl(() => { st.check.ok = ok; st.check.verdict = ok ? (easy ? `true → build x + 1 = ${next[0]}` : `true → build ${next[1]}`) : 'false → no new row · recursion stops'; }), S.T.wt(.6));
+          if(!ok) break;
+          place(next, fl, false); row = next; f = fl;
+        }
+      } else {
+        const crew = S.rows('crew');
+        const people = crew.map((r, i) => S.spawn({kind:'crew', data:r, x:POOL.x + 60 + (i%2)*70, y:POOL.y + 70 + Math.floor(i/2)*110, z:4, spd:320, label:`${r.name} (boss ${S.fmt(r.boss_id)})`, labelY:26}));
+        // precompute every iteration: anchor, then each step joins crew to the level just built
+        const levels = []; let cur = crew.filter(r => r.boss_id === null), parent = null;
+        while(true){ levels.push({rows:cur, parentIds:parent}); if(!cur.length) break; const ids = cur.map(r => r.id); parent = ids; cur = crew.filter(r => ids.includes(r.boss_id)); }
+        st.iter = 0;
+        levels.forEach((lv, d) => {
+          ctl.do(S.T.cl(() => {
+            st.iter = d;
+            st.check = d === 0 ? {title:'ANCHOR (runs once)', text:'WHERE boss_id IS NULL', verdict:'→ ' + lv.rows.map(r => r.name).join(', '), ok:true}
+                               : {title:`STEP ${d}: join crew to depth ${d-1}`, text:`boss_id IN (${lv.parentIds.join(', ')})`, verdict:lv.rows.length ? '→ ' + lv.rows.map(r => r.name).join(', ') : 'no rows → recursion stops', ok:lv.rows.length > 0};
+            if(lv.rows.length) block(d, `depth ${d}`, d === 0, 300);
+          }), S.T.wt(.9));
+          lv.rows.forEach((r, k) => ctl.do(S.T.cl(() => {
+            const p = people[crew.indexOf(r)], n = lv.rows.length;
+            p.do(S.T.hop(TX + (k - (n - 1)/2)*90, floorY(d) - 36, 80, .6), S.T.cl(() => { p.label = r.name; out.push(S.chip(`${r.name} · ${d}`, p.x, p.y, RES.x + RES.w/2, RES.y + 100, [r.name, d], '#f87171')); }));
+          }), S.T.wt(.55)));
+        });
+      }
+      ctl.do(S.T.wt(.6), S.T.cl(() => { st.queued = true; }));
+      S.finishWhen(() => st.queued && out.every(c => c.delivered));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'16-rescue-tower',
+  drawEntity(c, e, S){ return e.kind === 'block' ? drawBlock(c, e, S) : e.kind === 'crew' ? drawCrew(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

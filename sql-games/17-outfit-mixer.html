@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outfit Mixer · CROSS JOIN · filtered combos · missing pairs | SQL Arcade</title>
+<meta name="description" content="Learn SQL CROSS JOIN: every combination of two tables, filtered combos, and finding combinations that never happened.">
+<meta property="og:title" content="Outfit Mixer: an animated SQL game">
+<meta property="og:description" content="Learn SQL CROSS JOIN: every combination of two tables, filtered combos, and finding combinations that never happened.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Outfit Mixer", "intro": "<code>CROSS JOIN<\/code> pairs <b>every<\/b> row of one table with <b>every<\/b> row of the other: 3 shirts × 2 pants = 6 outfits. It's the \"all possibilities\" grid, useful on its own and as the starting point for finding what's missing.", "tips": [["Rows multiply", "A CROSS JOIN of 1,000 × 1,000 rows is a million rows. Use it on small dimension tables."], ["No ON clause", "CROSS JOIN has no join condition. A plain <code>JOIN<\/code> whose ON is always true does the same thing."], ["Find gaps", "\"All combos\" <code>LEFT JOIN<\/code> \"what happened\" <code>WHERE … IS NULL<\/code> = what never happened. Great for missed days, empty slots, unsold sizes."]], "tables": [{"name": "shirts", "cols": ["shirt", "price"], "rows": [["Red", 800], ["Blue", 1200], ["Black", 900]]}, {"name": "pants", "cols": ["pant", "price"], "rows": [["Jeans", 1100], ["Chinos", 700]]}, {"name": "worn", "cols": ["shirt", "pant"], "rows": [["Red", "Jeans"], ["Blue", "Chinos"], ["Red", "Chinos"]]}], "levels": [{"diff": "easy", "title": "Every Outfit", "sql": "SELECT s.shirt, p.pant\nFROM shirts s\nCROSS JOIN pants p;", "brief": "Every shirt visits every pair of pants. Each meeting dresses a mannequin in the grid: 3 rows × 2 columns = 6 outfits.", "tables": ["shirts", "pants"], "cols": ["shirt", "pant"], "answer": [["Red", "Jeans"], ["Red", "Chinos"], ["Blue", "Jeans"], ["Blue", "Chinos"], ["Black", "Jeans"], ["Black", "Chinos"]], "ordered": false}, {"diff": "medium", "title": "Under Budget", "sql": "SELECT s.shirt, p.pant,\n       s.price + p.price AS total\nFROM shirts s\nCROSS JOIN pants p\nWHERE s.price + p.price <= 2000;", "brief": "Build all 6 outfits first, then the budget scanner rejects any that cost more than ₹2000.", "tables": ["shirts", "pants"], "cols": ["shirt", "pant", "total"], "answer": [["Red", "Jeans", 1900], ["Red", "Chinos", 1500], ["Blue", "Chinos", 1900], ["Black", "Jeans", 2000], ["Black", "Chinos", 1600]], "ordered": false}, {"diff": "hard", "title": "Never Worn", "sql": "SELECT s.shirt, p.pant\nFROM shirts s\nCROSS JOIN pants p\nLEFT JOIN worn w\n  ON w.shirt = s.shirt AND w.pant = p.pant\nWHERE w.shirt IS NULL;", "brief": "Dress the full grid, then check the <code>worn<\/code> log. Outfits that find a log entry get packed away; the ones with no match (NULL) are the combos never worn.", "cols": ["shirt", "pant"], "answer": [["Blue", "Jeans"], ["Black", "Jeans"], ["Black", "Chinos"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Outfit Mixer: CROSS JOIN */
+(function(){
+const SH = {x:20, y:150, w:170, h:330}, PA = {x:300, y:20, w:360, h:100};
+const cellX = j => 400 + j*180, cellY = i => 210 + i*110;
+const LOG = {x:690, y:20, w:140, h:150};
+const RES = {x:846, y:210, w:142, h:210};
+const SC = {Red:'#ef4444', Blue:'#3b82f6', Black:'#27272a'}, PC = {Jeans:'#1e40af', Chinos:'#d6b98c'};
+
+function shirt(c, col){ c.fillStyle = col; c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(-16, -12); c.lineTo(-6, -16); c.lineTo(6, -16); c.lineTo(16, -12); c.lineTo(22, -2); c.lineTo(14, 2); c.lineTo(12, -4); c.lineTo(12, 16); c.lineTo(-12, 16); c.lineTo(-12, -4); c.lineTo(-14, 2); c.lineTo(-22, -2); c.closePath(); c.fill(); c.stroke(); }
+function pants(c, col){ c.fillStyle = col; c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(-12, -14); c.lineTo(12, -14); c.lineTo(13, 16); c.lineTo(3, 16); c.lineTo(0, -2); c.lineTo(-3, 16); c.lineTo(-13, 16); c.closePath(); c.fill(); c.stroke(); }
+function drawItem(c, e, S){
+  if(e.kind === 'shirt'){ shirt(c, SC[e.name]); return true; }
+  if(e.kind === 'pants'){ pants(c, PC[e.name]); return true; }
+  if(e.kind === 'manq'){
+    c.fillStyle = '#c9d3e8'; c.beginPath(); c.arc(0, -42, 9, 0, 7); c.fill(); c.fillRect(-1.5, -34, 3, 6);
+    c.save(); c.translate(0, -12); shirt(c, SC[e.s]); c.restore();
+    c.save(); c.translate(0, 20); pants(c, PC[e.p]); c.restore();
+    c.fillStyle = '#5b6280'; c.fillRect(-2, 36, 4, 8); c.fillRect(-14, 44, 28, 3);
+    if(e.cross){ c.strokeStyle = '#ff3b4e'; c.lineWidth = 4; c.beginPath(); c.moveTo(-26, -50); c.lineTo(26, 46); c.moveTo(26, -50); c.lineTo(-26, 46); c.stroke(); }
+    return true;
+  }
+  return false;
+}
+
+function level(mode){
+  return {
+    draw(c, S){
+      S.panel(c, SH.x, SH.y, SH.w, SH.h, {title:'shirts s', color:'#e879f9'});
+      S.panel(c, PA.x, PA.y, PA.w, PA.h, {title:'pants p', color:'#22d3ee'});
+      for(let i = 0; i < 3; i++) for(let j = 0; j < 2; j++){ c.strokeStyle = '#2b3558'; c.setLineDash([4,5]); S.rr(c, cellX(j) - 80, cellY(i) - 52, 160, 104, 8); c.stroke(); c.setLineDash([]); }
+      S.text(c, 'CROSS JOIN: every shirt × every pant', 490, 520, {size:11, color:'#e879f9'});
+      if(mode === 'hard'){ S.panel(c, LOG.x, LOG.y, LOG.w, LOG.h, {title:'worn w', color:'#fbbf24'}); }
+      S.panel(c, RES.x, RES.y, RES.w, RES.h, {title:'RESULT', color:'#3bff9e'});
+    },
+    over(c, S){
+      if(mode === 'hard'){ S.rows('worn').forEach((w, k) => { const on = S.store.hit === k && S.flashing('log', .7);
+        S.pill(c, `${w.shirt} + ${w.pant}`, LOG.x + LOG.w/2, LOG.y + 40 + k*34, {bg:on ? '#fbbf24' : '#2a3150', color:on ? '#05070e' : '#fff', size:11}); }); }
+      if(S.store.phase) S.pill(c, S.store.phase, 490, 140, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
+    },
+    play(S){
+      const shirts = S.rows('shirts'), pantsR = S.rows('pants'), worn = mode === 'hard' ? S.rows('worn') : [], st = S.store;
+      const sT = shirts.map((r, i) => S.spawn({kind:'shirt', name:r.shirt, data:r, x:SH.x + SH.w/2, y:cellY(i), label:`${r.shirt} ₹${r.price}`, labelY:30, z:3}));
+      const pT = pantsR.map((r, j) => S.spawn({kind:'pants', name:r.pant, data:r, x:cellX(j), y:PA.y + 52, label:`${r.pant} ₹${r.price}`, labelY:30, z:3}));
+      const mans = [], out = [], ctl = S.ctrl().do(S.T.wt(.3));
+      st.phase = 'pairing every shirt with every pant';
+      shirts.forEach((s, i) => pantsR.forEach((p, j) => ctl.do(S.T.cl(() => {
+        const a = S.spawn({kind:'shirt', name:s.shirt, x:sT[i].x, y:sT[i].y, z:5, spd:420}), b = S.spawn({kind:'pants', name:p.pant, x:pT[j].x, y:pT[j].y, z:5, spd:420});
+        a.do(S.T.mv(cellX(j), cellY(i) - 12), S.T.fd(0, .1), S.T.cl(S.done)); b.do(S.T.mv(cellX(j), cellY(i) + 20), S.T.fd(0, .1), S.T.cl(S.done));
+        const m = S.spawn({kind:'manq', s:s.shirt, p:p.pant, x:cellX(j), y:cellY(i), alpha:0, z:4, label:`${s.shirt} + ${p.pant}`, labelY:56, data:{s, p}});
+        m.do(S.T.wt(.45), S.T.fd(1, .2), S.T.cl(() => { m.built = true; if(mode === 'medium') m.tag = {text:'₹' + (s.price + p.price), bg:'#2a3150', color:'#fff', size:9, x:54, y:-30}; }));
+        mans.push(m);
+      }), S.T.wt(.55))));
+      ctl.do(S.T.un(() => mans.length === 6 && mans.every(m => m.built)), S.T.wt(.4));
+      ctl.do(S.T.cl(() => { st.phase = mode === 'easy' ? '6 outfits = 6 rows' : mode === 'medium' ? 'WHERE s.price + p.price <= 2000' : 'LEFT JOIN worn … WHERE w.shirt IS NULL'; }));
+      mans.length; // mannequins are created by the time these run
+      ctl.do(S.T.cl(() => mans.forEach(m => ctl.do(S.T.cl(() => {
+        const {s, p} = m.data, total = s.price + p.price;
+        let keep = true, msg = '';
+        if(mode === 'medium'){ keep = total <= 2000; msg = `₹${total} ${keep ? '≤' : '>'} 2000`; }
+        if(mode === 'hard'){ const k = worn.findIndex(w => w.shirt === s.shirt && w.pant === p.pant); keep = k < 0; if(!keep){ st.hit = k; S.flash('log'); } msg = keep ? 'no match → w.shirt IS NULL ✔' : 'worn before → dropped'; }
+        if(msg) S.bubble(m, msg, keep ? '#3bff9e' : '#ff3b4e', .9, keep);
+        if(keep){ const vals = mode === 'medium' ? [s.shirt, p.pant, total] : [s.shirt, p.pant]; const h = {ch:S.chip(vals.join(' · '), m.x, m.y, RES.x + RES.w/2, RES.y + 110, vals, '#e879f9')}; out.push(h.ch); }
+        else { m.cross = true; m.do(S.T.wt(.5), S.T.fd(.25, .4)); }
+      }), S.T.wt(.6)))));
+      ctl.do(S.T.cl(() => ctl.do(S.T.cl(() => { st.queued = true; }))));
+      S.finishWhen(() => st.queued && out.every(c => c.delivered));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'17-outfit-mixer',
+  drawEntity(c, e, S){ return drawItem(c, e, S); },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

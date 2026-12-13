@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marathon Finish · NTILE · LEAD · FIRST_VALUE | SQL Arcade</title>
+<meta name="description" content="Learn SQL window functions NTILE, LEAD and FIRST_VALUE with marathon runners.">
+<meta property="og:title" content="Marathon Finish: an animated SQL game">
+<meta property="og:description" content="Learn SQL window functions NTILE, LEAD and FIRST_VALUE with marathon runners.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Marathon Finish", "intro": "Runners cross the finish line in order of their time. Window functions then let each runner see the others: <code>NTILE<\/code> splits them into pace groups, <code>LEAD<\/code> peeks at the next finisher, and <code>FIRST_VALUE<\/code> looks back at the winner.", "tips": [["NTILE splits unevenly", "7 runners into 3 groups gives sizes 3, 2, 2: the extra goes to the first group."], ["LEAD looks forward", "<code>LEAD(x)<\/code> is the next row's value; the last row gets NULL. <code>LAG<\/code> is its mirror."], ["FIRST_VALUE is safe; LAST_VALUE isn't", "With <code>ORDER BY<\/code> the default frame ends at the current row, so FIRST_VALUE works but LAST_VALUE just returns the current row."]], "tables": [{"name": "runners", "cols": ["name", "minutes"], "rows": [["Asha", 182], ["Bilal", 195], ["Cyrus", 201], ["Deepa", 176], ["Ezra", 214], ["Farah", 188], ["Gopi", 230]]}], "levels": [{"diff": "easy", "title": "Pace Groups", "sql": "SELECT name, minutes,\n       NTILE(3) OVER (ORDER BY minutes) AS pace_group\nFROM runners;", "brief": "Runners finish in time order, then the marshal splits the line into 3 groups as evenly as possible. Seven doesn't divide by three, so group 1 gets the extra runner.", "cols": ["name", "minutes", "pace_group"], "answer": [["Deepa", 176, 1], ["Asha", 182, 1], ["Farah", 188, 1], ["Bilal", 195, 2], ["Cyrus", 201, 2], ["Ezra", 214, 3], ["Gopi", 230, 3]], "ordered": false}, {"diff": "medium", "title": "Gap to the Next", "sql": "SELECT name, minutes,\n       LEAD(minutes) OVER (ORDER BY minutes) - minutes AS gap_to_next\nFROM runners;", "brief": "Each runner looks over their shoulder at the next finisher. <code>LEAD<\/code> fetches the next row's time; the last runner has nobody behind: NULL.", "cols": ["name", "minutes", "gap_to_next"], "answer": [["Deepa", 176, 6], ["Asha", 182, 6], ["Farah", 188, 7], ["Bilal", 195, 6], ["Cyrus", 201, 13], ["Ezra", 214, 16], ["Gopi", 230, null]], "ordered": false}, {"diff": "hard", "title": "Behind the Winner", "sql": "SELECT name, minutes,\n       minutes - FIRST_VALUE(minutes) OVER (ORDER BY minutes) AS behind_winner\nFROM runners;", "brief": "Every runner measures the distance back to the winner's flag. <code>FIRST_VALUE<\/code> always returns the first row of the window: Deepa's 176.", "cols": ["name", "minutes", "behind_winner"], "answer": [["Deepa", 176, 0], ["Asha", 182, 6], ["Farah", 188, 12], ["Bilal", 195, 19], ["Cyrus", 201, 25], ["Ezra", 214, 38], ["Gopi", 230, 54]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Marathon Finish: NTILE / LEAD / FIRST_VALUE */
+(function(){
+const START = 70, FINISH = 650, laneY = i => 62 + i*34;
+const QY = 420, qx = k => 92 + k*96;
+const RES = {x:842, y:40, w:146, h:220};
+const KIT = ['#a3e635','#22d3ee','#f472b6','#fbbf24','#a78bfa','#fb923c','#2dd4bf'];
+const GC = ['#3bff9e','#22e4ff','#ff2e88'];
+
+function drawRunner(c, e, S){
+  const col = KIT[e.idx], run = e.running ? Math.sin(S.time*22 + e.idx) : 0;
+  c.strokeStyle = '#e8ecff'; c.lineWidth = 3; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(0, 4); c.lineTo(-6*run, 16); c.moveTo(0, 4); c.lineTo(6*run, 16); c.stroke();
+  c.beginPath(); c.moveTo(0, -6); c.lineTo(-7*run, 2); c.moveTo(0, -6); c.lineTo(7*run, 2); c.stroke();
+  c.fillStyle = col; S.rr(c, -6, -10, 12, 15, 3); c.fill();
+  c.fillStyle = e.group ? GC[e.group - 1] : '#fff'; c.fillRect(-4, -7, 8, 6);
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(0, -15, 5, 0, 7); c.fill();
+  return true;
+}
+
+function level(mode){
+  return {
+    draw(c, S){
+      c.fillStyle = '#1a1424'; c.fillRect(30, laneY(0) - 18, 760, 7*34 + 2);
+      for(let i = 0; i <= 7; i++){ c.strokeStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(30, laneY(i) - 17); c.lineTo(790, laneY(i) - 17); c.stroke(); }
+      for(let y = laneY(0) - 18; y < laneY(7) - 16; y += 10){ c.fillStyle = (Math.floor((y - laneY(0))/10) % 2) ? '#fff' : '#05070e'; c.fillRect(FINISH, y, 8, 10); c.fillStyle = (Math.floor((y - laneY(0))/10) % 2) ? '#05070e' : '#fff'; c.fillRect(FINISH + 8, y, 8, 10); }
+      S.text(c, 'FINISH', FINISH + 8, laneY(0) - 30, {size:11, color:'#a3e635'});
+      S.text(c, 'ORDER BY minutes: the finish order is the window order', 420, 330, {size:10, color:'#5b6696', weight:'400'});
+      S.panel(c, RES.x, RES.y, RES.w, RES.h, {title:'RESULT', color:'#3bff9e'});
+      c.fillStyle = '#111628'; c.fillRect(40, QY + 22, 740, 6);
+    },
+    over(c, S){
+      const st = S.store;
+      if(mode === 'easy' && st.groups) st.groups.forEach(g => { const x0 = qx(g.from) - 40, x1 = qx(g.to) + 40;
+        c.save(); c.strokeStyle = GC[g.n - 1]; c.lineWidth = 2; c.setLineDash([6,4]); S.rr(c, x0, QY - 56, x1 - x0, 100, 10); c.stroke(); c.restore();
+        S.pill(c, `pace_group ${g.n}`, (x0 + x1)/2, QY - 68, {bg:GC[g.n - 1], color:'#05070e', size:10}); });
+      if(mode === 'medium' && st.arrows) st.arrows.forEach(a => { const y = QY - 46;
+        c.save(); c.strokeStyle = '#fbbf24'; c.lineWidth = 2; c.beginPath(); c.moveTo(qx(a.k) + 10, y); c.quadraticCurveTo((qx(a.k) + qx(a.k + 1))/2, y - 30, qx(a.k + 1) - 10, y); c.stroke(); c.restore();
+        S.pill(c, '+' + a.gap, (qx(a.k) + qx(a.k + 1))/2, y - 24, {bg:'#fbbf24', color:'#05070e', size:10}); });
+      if(mode === 'hard' && st.lines) st.lines.forEach(l => { const y = QY + 46 + (l.k % 2)*14;
+        c.save(); c.strokeStyle = '#a3e635'; c.globalAlpha = .7; c.lineWidth = 1.5; c.beginPath(); c.moveTo(qx(0), y); c.lineTo(qx(l.k), y); c.stroke(); c.restore();
+        S.pill(c, '+' + l.d, qx(l.k), y, {bg:'#a3e635', color:'#05070e', size:9}); });
+      if(st.phase) S.pill(c, st.phase, 420, 352, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
+    },
+    play(S){
+      const rows = S.rows('runners'), st = S.store;
+      const rs = rows.map((r, i) => S.spawn({kind:'runner', data:r, idx:i, x:START, y:laneY(i), z:3, label:r.name, labelY:24, running:false}));
+      const order = rows.slice().sort((a, b) => a.minutes - b.minutes);
+      st.phase = 'the race: faster time = earlier finish';
+      let finished = 0;
+      rs.forEach(e => {
+        const T = 2.2 + (e.data.minutes - 176)/54*4.5, spd = (FINISH + 20 - START)/T;
+        e.do(S.T.wt(.4), S.T.cl(() => { e.running = true; }), S.T.mv(FINISH + 20, e.y, spd), S.T.cl(() => {
+          const k = finished++; e.rank = k; e.tag = {text:e.data.minutes + ' min', bg:'#2a3150', color:'#fff', size:9};
+          e.do(S.T.mv(FINISH + 60, e.y, 160), S.T.mv(FINISH + 60, QY - 70 + 0, 260), S.T.mv(qx(k), QY, 260), S.T.cl(() => { e.running = false; e.lined = true; }));
+        }));
+      });
+      const out = [];
+      S.after(() => rs.every(e => e.lined), () => {
+        const sorted = rs.slice().sort((a, b) => a.rank - b.rank), ctl = S.ctrl().do(S.T.wt(.4)), n = sorted.length;
+        if(mode === 'easy'){
+          st.phase = 'NTILE(3): 7 runners → groups of 3, 2, 2'; st.groups = [];
+          const sizes = [], base = Math.floor(n/3), extra = n % 3; for(let g = 0; g < 3; g++) sizes.push(base + (g < extra ? 1 : 0));
+          let from = 0;
+          sizes.forEach((sz, g) => { const f = from; ctl.do(S.T.cl(() => { st.groups.push({n:g + 1, from:f, to:f + sz - 1}); for(let k = f; k < f + sz; k++){ sorted[k].group = g + 1; sorted[k].val = [sorted[k].data.name, sorted[k].data.minutes, g + 1]; } }), S.T.wt(.7)); from += sz; });
+        } else if(mode === 'medium'){
+          st.phase = 'LEAD(minutes): peek at the next finisher'; st.arrows = [];
+          sorted.forEach((e, k) => ctl.do(S.T.cl(() => {
+            if(k < n - 1){ const gap = sorted[k + 1].data.minutes - e.data.minutes; st.arrows.push({k, gap}); e.val = [e.data.name, e.data.minutes, gap]; }
+            else { S.bubble(e, 'nobody behind → NULL', '#a78bfa', 1.2, false); e.val = [e.data.name, e.data.minutes, null]; }
+          }), S.T.wt(.45)));
+        } else {
+          st.phase = "FIRST_VALUE(minutes) = the winner's 176"; st.lines = [];
+          ctl.do(S.T.cl(() => { sorted[0].tag = {text:'🏁 FIRST_VALUE', bg:'#a3e635', size:9}; }), S.T.wt(.5));
+          sorted.forEach((e, k) => ctl.do(S.T.cl(() => { const d = e.data.minutes - sorted[0].data.minutes; if(k) st.lines.push({k, d}); e.val = [e.data.name, e.data.minutes, d]; }), S.T.wt(.4)));
+        }
+        ctl.do(S.T.wt(.5));
+        sorted.forEach(e => ctl.do(S.T.cl(() => { out.push(S.chip(e.val.map(S.fmt).join(' · '), e.x, e.y - 30, RES.x + RES.w/2, RES.y + 110, e.val, '#a3e635')); }), S.T.wt(.3)));
+        ctl.do(S.T.cl(() => { st.queued = true; }));
+      });
+      S.finishWhen(() => st.queued && out.every(c => c.delivered));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'18-marathon-finish',
+  drawEntity(c, e, S){ return e.kind === 'runner' ? drawRunner(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

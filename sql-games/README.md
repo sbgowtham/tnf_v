@@ -1,6 +1,6 @@
 # SQL Arcade 🕹️
 
-10 animated SQL games with **easy / medium / hard** levels (30 in all). Every row is a token and every clause is a machine: watch the query run, predict the row count first, then try the query yourself in a live SQLite playground.
+20 animated SQL games with **easy / medium / hard** levels (60 in all). Every row is a token and every clause is a machine: watch the query run, predict the row count first, then try the query yourself in a live SQLite playground.
 
 Live at `/sql-games/` on TableNotFound.
 
@@ -16,6 +16,16 @@ Live at `/sql-games/` on TableNotFound.
 | 08 | Claw Arcade | DISTINCT · UNION · UNION ALL · EXCEPT |
 | 09 | Spy Agency | scalar subquery · IN (subquery) · correlated |
 | 10 | Cake Studio | CASE WHEN · bucketing · conditional SUM |
+| 11 | Badge Scanner | LIKE · % and _ wildcards · NOT LIKE |
+| 12 | Parcel Post | dates · strftime · julianday |
+| 13 | Fishing Derby | MIN · MAX · COUNT(DISTINCT) · GROUP BY 2 columns |
+| 14 | Assembly Line | derived tables · CTE · chained CTEs |
+| 15 | Office Tower | self JOIN · LEFT self join · compare to manager |
+| 16 | Rescue Tower | WITH RECURSIVE · anchor + recursive step |
+| 17 | Outfit Mixer | CROSS JOIN · filtered combos · missing pairs |
+| 18 | Marathon Finish | NTILE · LEAD · FIRST_VALUE |
+| 19 | Library Desk | INSERT · UPDATE · DELETE |
+| 20 | Sign Painter | TRIM · UPPER · LENGTH · SUBSTR · \|\| |
 
 ## Files
 - `index.html`: arcade hub (filters by track, shows progress)
@@ -27,4 +37,7 @@ Live at `/sql-games/` on TableNotFound.
 No build step and no backend. Progress and coins are stored in `localStorage` (`sqlarcade:*`).
 
 ## Verification
-Every level's animated result is compared with the answer SQLite returned for the same SQL (exact order when the query has a top-level `ORDER BY`, otherwise as a multiset). The page shows `✔ matches SQLite` under the result table. All 30 levels were run in headless Chrome with zero console errors.
+Every level's animated result is compared with the answer SQLite returned for the same SQL (exact order when the query has a top-level `ORDER BY`, otherwise as a multiset). The page shows `✔ matches SQLite` under the result table. All 60 levels were run in headless Chrome with zero console errors.
+
+## Author
+Made by **Gowtham**. Follow on [LinkedIn (sbgowtham)](https://www.linkedin.com/in/sbgowtham/) and [X (@gowthamdata)](https://x.com/gowthamdata).

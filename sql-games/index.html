@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SQL Arcade · 10 animated SQL games, 30 levels | TableNotFound</title>
-<meta name="description" content="Learn SQL by watching it run. 10 animated games with easy, medium and hard levels: WHERE, ORDER BY, GROUP BY, JOINs, NULLs, window functions, set operators, subqueries and CASE.">
-<meta property="og:title" content="SQL Arcade: 10 animated SQL games">
+<title>SQL Arcade · 20 animated SQL games, 60 levels | TableNotFound</title>
+<meta name="description" content="Learn SQL by watching it run. 20 animated games with easy, medium and hard levels: WHERE, ORDER BY, GROUP BY, JOINs, NULLs, window functions, set operators, subqueries and CASE.">
+<meta property="og:title" content="SQL Arcade: 20 animated SQL games">
 <meta property="og:description" content="Every row is a token, every clause is a machine. Watch real SQL run, predict the row count, then try it in a live SQLite playground.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -16,15 +16,15 @@
 <header class="topbar">
   <a class="brand" href="./">SQL<span>·</span>ARCADE</a>
   <div class="crumbs"><a href="/">TableNotFound</a> / SQL Arcade</div>
-  <div class="hud"><div class="coins" id="coins">🪙 0</div></div>
+  <div class="hud"><div class="coins" id="coins">🪙 0</div><a class="soc" href="https://www.linkedin.com/in/sbgowtham/" target="_blank" rel="noopener" title="Gowtham on LinkedIn" aria-label="LinkedIn: sbgowtham"><span class="ic">in</span><span class="hn">sbgowtham</span></a><a class="soc" href="https://x.com/gowthamdata" target="_blank" rel="noopener" title="Gowtham on X" aria-label="X: @gowthamdata"><span class="ic">𝕏</span><span class="hn">@gowthamdata</span></a></div>
 </header>
 <main class="wrap">
   <section class="hub-hero">
     <div class="logo">SQL<br>ARCADE</div>
     <p>Every <b>row</b> is a token. Every <b>clause</b> is a machine. Pick a game, call the row count before the query runs, then watch the rows prove you right (or wrong). Every result is checked against real SQLite.</p>
     <div class="hub-stats">
-      <span class="chip"><b>10</b> games</span><span class="chip"><b>30</b> levels · easy / medium / hard</span>
-      <span class="chip"><b id="cleared">0</b> / 30 cleared</span><span class="chip">live SQLite playground in every game</span>
+      <span class="chip"><b id="ngames">20</b> games</span><span class="chip"><b id="nlevels">60</b> levels · easy / medium / hard</span>
+      <span class="chip"><b id="cleared">0</b> / <span id="nlevels2">60</span> cleared</span><span class="chip">live SQLite playground in every game</span>
     </div>
   </section>
   <div class="filters" id="filters">
@@ -35,7 +35,7 @@
   </div>
   <div class="grid" id="grid"></div>
 </main>
-<footer>Part of <a href="/">TableNotFound</a>, the free in-browser SQL practice site. All names and data are fictional.</footer>
+<footer><div class="follow">Made by <b>Gowtham</b> · follow for daily SQL &amp; data engineering: <a href="https://www.linkedin.com/in/sbgowtham/" target="_blank" rel="noopener">LinkedIn · sbgowtham</a> · <a href="https://x.com/gowthamdata" target="_blank" rel="noopener">X · @gowthamdata</a></div>Part of <a href="/">TableNotFound</a>, the free in-browser SQL practice site. All names and data are fictional.</footer>
 <script src="list.js"></script>
 <script>
 (function(){
@@ -53,6 +53,8 @@ document.getElementById('grid').innerHTML = G.map(g => {
       <div class="lv">${['easy','medium','hard'].map((d, i) => `<span class="${p[i] ? 'done' : ''}" style="--c:var(--${d})">${p[i] ? '★ ' : ''}${d}</span>`).join('')}</div></div></a>`;
 }).join('');
 document.getElementById('cleared').textContent = cleared;
+['ngames'].forEach(id => document.getElementById(id).textContent = G.length);
+['nlevels','nlevels2'].forEach(id => document.getElementById(id).textContent = G.length*3);
 document.getElementById('coins').textContent = '🪙 ' + get('coins', 0).toLocaleString();
 document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.filter').forEach(x => x.classList.toggle('on', x === b));

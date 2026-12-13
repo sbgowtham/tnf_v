@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badge Scanner · LIKE · % and _ wildcards · NOT LIKE | SQL Arcade</title>
+<meta name="description" content="Learn SQL LIKE pattern matching with % and _ wildcards and NOT LIKE using conference badges.">
+<meta property="og:title" content="Badge Scanner: an animated SQL game">
+<meta property="og:description" content="Learn SQL LIKE pattern matching with % and _ wildcards and NOT LIKE using conference badges.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Badge Scanner", "intro": "<code>LIKE<\/code> compares text against a <b>pattern<\/b>. <code>%<\/code> means \"any run of characters, even none\" and <code>_<\/code> means \"exactly one character\". Each badge slides under the scanner, which lights up the letters the pattern pins down.", "tips": [["% vs _", "<code>'S%'<\/code> = starts with S. <code>'_a%'<\/code> = any first letter, then a. <code>'%com'<\/code> = ends with com."], ["Case in SQLite", "SQLite's <code>LIKE<\/code> ignores case for plain English letters, so <code>'s%'<\/code> also finds Sanjay. Many other databases are case-sensitive."], ["Leading % is slow", "<code>LIKE '%gmail.com'<\/code> can't use an index, so the database must check every row. Prefix patterns like <code>'S%'<\/code> can."]], "tables": [{"name": "attendees", "cols": ["id", "name", "city", "email"], "rows": [[1, "Sanjay", "Bengaluru", "sanjay@gmail.com"], [2, "Kavya", "Chennai", "kavya@outlook.com"], [3, "Sara", "Mumbai", "sara@gmail.com"], [4, "Rahul", "Bengaluru", "rahul@yahoo.com"], [5, "Meera", "Delhi", "meera@gmail.com"], [6, "Harish", "Hyderabad", "harish@company.in"], [7, "Lakshmi", "Bengaluru", "lakshmi@gmail.com"], [8, "Sneha", "Pune", "sneha@outlook.com"]]}], "levels": [{"diff": "easy", "title": "Starts With S", "sql": "SELECT name\nFROM attendees\nWHERE name LIKE 'S%';", "brief": "The VIP list wants everyone whose name starts with S. The pattern pins the first letter; <code>%<\/code> accepts whatever comes after.", "cols": ["name"], "answer": [["Sanjay"], ["Sara"], ["Sneha"]], "ordered": false}, {"diff": "medium", "title": "Gmail Only", "sql": "SELECT name, email\nFROM attendees\nWHERE email LIKE '%@gmail.com';", "brief": "Now the pattern is pinned at the <b>end<\/b>. A leading <code>%<\/code> means the scanner doesn't care what comes before <code>@gmail.com<\/code>.", "cols": ["name", "email"], "answer": [["Sanjay", "sanjay@gmail.com"], ["Sara", "sara@gmail.com"], ["Meera", "meera@gmail.com"], ["Lakshmi", "lakshmi@gmail.com"]], "ordered": false}, {"diff": "hard", "title": "Second Letter A", "sql": "SELECT name, city\nFROM attendees\nWHERE name LIKE '_a%'\n  AND city NOT LIKE 'B%';", "brief": "<code>_<\/code> is exactly one character, so <code>'_a%'<\/code> means \"second letter is a\". Then a second scanner rejects anyone from a city starting with B.", "cols": ["name", "city"], "answer": [["Kavya", "Chennai"], ["Sara", "Mumbai"], ["Harish", "Hyderabad"]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Badge Scanner: LIKE / wildcards / NOT LIKE */
+(function(){
+const Q = {x:20, y:36, w:176, h:476};
+const BELT_Y = 330, RES = {x:850, y:250, w:138, h:160};
+const LANY = ['#22d3ee','#f472b6','#a3e635','#fbbf24','#a78bfa','#fb923c','#2dd4bf','#f87171'];
+
+/* pattern marks for the patterns used here: prefix ('S%', '_a%') or suffix ('%@gmail.com') */
+function like(s, p){
+  const low = x => x.toLowerCase();
+  const marks = Array(s.length).fill('free');
+  if(p.endsWith('%') && !p.slice(0, -1).includes('%')){
+    const pre = p.slice(0, -1); let ok = s.length >= pre.length;
+    for(let i = 0; i < pre.length; i++){ if(i >= s.length){ ok = false; break; }
+      if(pre[i] === '_') marks[i] = 'any'; else if(low(pre[i]) === low(s[i])) marks[i] = 'lit'; else { marks[i] = 'bad'; ok = false; } }
+    return {ok, marks};
+  }
+  const suf = p.slice(1); let ok = s.length >= suf.length;
+  for(let i = 0; i < suf.length; i++){ const j = s.length - suf.length + i; if(j < 0){ ok = false; continue; }
+    if(suf[i] === '_') marks[j] = 'any'; else if(low(suf[i]) === low(s[j])) marks[j] = 'lit'; else { marks[j] = 'bad'; ok = false; } }
+  return {ok, marks};
+}
+function drawBadge(c, e, S){
+  const w = 150, h = 44;
+  c.fillStyle = LANY[e.data.id - 1]; c.fillRect(-4, -h/2 - 14, 8, 16);
+  c.fillStyle = '#f4f6ff'; S.rr(c, -w/2, -h/2, w, h, 6); c.fill();
+  c.fillStyle = LANY[e.data.id - 1]; S.rr(c, -w/2, -h/2, w, 9, [6, 6, 0, 0]); c.fill();
+  S.text(c, e.data.name, 0, -2, {size:15, font:'Anton', weight:'400', color:'#0b1122'});
+  S.text(c, e.sub || e.data.city, 0, 14, {size:8.5, color:'#5b6696', weight:'400'});
+  return true;
+}
+function scanner(c, S, x, y, w, title, pat, st){
+  c.save(); c.fillStyle = '#0d1222'; c.strokeStyle = '#22d3ee'; c.lineWidth = 2; S.rr(c, x - w/2, y, w, 118, 10); c.fill(); c.stroke();
+  S.text(c, title, x, y + 16, {size:11, color:'#22d3ee'});
+  const str = st ? st.s : '', marks = st ? st.marks : [];
+  const n = Math.max(str.length, 1), cw = Math.min(24, (w - 24)/n), x0 = x - cw*str.length/2;
+  for(let i = 0; i < str.length; i++){
+    const m = marks[i], col = m === 'lit' ? '#3bff9e' : m === 'any' ? '#ffcc33' : m === 'bad' ? '#ff3b4e' : '#2a3150';
+    c.fillStyle = col; c.globalAlpha = m === 'free' ? .6 : .9; S.rr(c, x0 + i*cw + 1, y + 32, cw - 2, 30, 4); c.fill(); c.globalAlpha = 1;
+    S.text(c, str[i], x0 + i*cw + cw/2, y + 47, {size:Math.min(15, cw*.75), color:m === 'free' ? '#cfe6ff' : '#05070e'});
+  }
+  S.text(c, `LIKE '${pat}'`, x, y + 80, {size:12, color:'#fff'});
+  if(st) S.text(c, st.ok ? (st.neg ? 'matches → NOT LIKE rejects' : 'MATCH ✔') : (st.neg ? 'no match → NOT LIKE keeps ✔' : 'NO MATCH ✖'), x, y + 101, {size:11, color:(st.ok !== !!st.neg) ? '#3bff9e' : '#ff3b4e'});
+  c.restore();
+}
+
+function level(mode){
+  const gates = mode === 'easy' ? [{x:460, col:'name', pat:'S%'}]
+    : mode === 'medium' ? [{x:470, col:'email', pat:'%@gmail.com'}]
+    : [{x:380, col:'name', pat:'_a%'}, {x:640, col:'city', pat:'B%', neg:true}];
+  const cols = mode === 'easy' ? ['name'] : mode === 'medium' ? ['name','email'] : ['name','city'];
+  return {
+    draw(c, S){
+      S.panel(c, Q.x, Q.y, Q.w, Q.h, {title:'attendees', color:'#22d3ee', sub:'FROM'});
+      S.resultBox(c, RES.x, RES.y, RES.w, RES.h);
+      gates.forEach(g => S.lot(c, g.x - 95, 432, 190, 92, g.neg ? 'REJECTED · city LIKE B%' : 'NO MATCH', '#ff3b4e'));
+      S.text(c, '%  = any run of characters     _  = exactly one     green = pinned letter     yellow = wildcard', 520, 525, {size:10, color:'#5b6696', weight:'400'});
+    },
+    under(c, S, t){ S.belt(c, 205, RES.x, BELT_Y, 54, t, 60, '#1f3a48'); },
+    over(c, S){
+      gates.forEach((g, k) => {
+        const st = S.store['g'+k];
+        const w = mode === 'medium' ? 320 : gates.length > 1 ? 230 : 300;
+        scanner(c, S, g.x, 40, w, (g.neg ? 'NOT ' : '') + 'LIKE scanner · ' + g.col, g.pat, st);
+        c.fillStyle = 'rgba(34,211,238,.18)'; c.fillRect(g.x - 3, 158, 6, BELT_Y - 182);
+        const on = st && S.time - st.t < .6; if(on){ c.fillStyle = (st.ok !== !!g.neg) ? 'rgba(59,255,158,.25)' : 'rgba(255,59,78,.25)'; c.fillRect(g.x - 80, BELT_Y - 30, 160, 60); }
+      });
+    },
+    play(S){
+      const rows = S.rows('attendees');
+      const bs = rows.map((r, i) => S.spawn({kind:'badge', data:r, x:Q.x + Q.w/2, y:Q.y + 40 + i*56, z:2, spd:200, sub:mode === 'medium' ? r.email : r.city}));
+      const rej = gates.map(() => 0);
+      const ctl = S.ctrl();
+      bs.forEach(e => ctl.do(S.T.cl(() => { e.z = 3; e.do(S.T.hop(290, BELT_Y, 50, .5), S.T.cl(() => gate(e, 0))); }), S.T.wt(1.35)));
+      function gate(e, k){
+        if(k >= gates.length) return S.deliver(e, cols.map(c => e.data[c]), RES.x + 60, BELT_Y);
+        const g = gates[k];
+        e.do(S.T.mv(g.x, BELT_Y), S.T.wt(.15), S.T.cl(() => {
+          const r = like(e.data[g.col], g.pat); S.store['g'+k] = {s:e.data[g.col], marks:r.marks, ok:r.ok, neg:g.neg, t:S.time};
+        }), S.T.wt(.55), S.T.cl(() => {
+          const pass = S.store['g'+k].ok !== !!g.neg;
+          S.bubble(e, pass ? '✔ keep' : '✖ drop', pass ? '#3bff9e' : '#ff3b4e', .8, pass);
+          if(pass) gate(e, k+1);
+          else { const n = rej[k]++; S.reject(e, g.x - 52 + (n%2)*104, 470 + Math.floor(n/2)*24, 40, .35); e.scale = .9; }
+        }));
+      }
+      S.finishWhen(() => bs.every(b => b.finished));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'11-badge-scanner',
+  drawEntity(c, e, S){ return e.kind === 'badge' ? drawBadge(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

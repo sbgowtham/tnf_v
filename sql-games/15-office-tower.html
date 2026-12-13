@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office Tower · Self JOIN · LEFT self join · compare to manager | SQL Arcade</title>
+<meta name="description" content="Learn SQL self joins: joining a table to itself to pair employees with their managers.">
+<meta property="og:title" content="Office Tower: an animated SQL game">
+<meta property="og:description" content="Learn SQL self joins: joining a table to itself to pair employees with their managers.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Office Tower", "intro": "A <b>self join<\/b> uses the same table twice under two aliases: <code>e<\/code> for the employee and <code>m<\/code> for the manager. Picture a mirror tower: every employee takes the sky-bridge to the row whose <code>id<\/code> equals their <code>manager_id<\/code>.", "tips": [["Aliases are mandatory", "Without <code>e<\/code> and <code>m<\/code>, SQL can't tell which copy of <code>employees<\/code> a column comes from."], ["The CEO problem", "Priya has <code>manager_id NULL<\/code>, so an inner self join drops her. <code>LEFT JOIN<\/code> keeps her with a NULL manager."], ["Compare across rows", "Once paired, you can compare <code>e.salary<\/code> with <code>m.salary<\/code> in one row. That is hard to do any other way."]], "tables": [{"name": "employees", "cols": ["id", "name", "role", "manager_id", "salary"], "rows": [[1, "Priya", "CEO", null, 300], [2, "Karan", "CTO", 1, 220], [3, "Leela", "CFO", 1, 210], [4, "Om", "Engineer", 2, 140], [5, "Ishaan", "Engineer", 2, 230], [6, "Tara", "Analyst", 3, 120], [7, "Vik", "Analyst", 3, 215]]}], "levels": [{"diff": "easy", "title": "Who's Your Boss?", "sql": "SELECT e.name AS employee,\n       m.name AS manager\nFROM employees e\nJOIN employees m\n  ON e.manager_id = m.id;", "brief": "Each employee walks the sky-bridge to the mirror tower and finds the person whose <code>id<\/code> matches their <code>manager_id<\/code>. No match, no row.", "cols": ["employee", "manager"], "answer": [["Karan", "Priya"], ["Leela", "Priya"], ["Om", "Karan"], ["Ishaan", "Karan"], ["Tara", "Leela"], ["Vik", "Leela"]], "ordered": false}, {"diff": "medium", "title": "Nobody Left Out", "sql": "SELECT e.name AS employee,\n       m.name AS manager\nFROM employees e\nLEFT JOIN employees m\n  ON e.manager_id = m.id;", "brief": "Same walk, but <code>LEFT JOIN<\/code> keeps everyone. The CEO has no manager, so her row gets a NULL ghost on the manager side.", "cols": ["employee", "manager"], "answer": [["Priya", null], ["Karan", "Priya"], ["Leela", "Priya"], ["Om", "Karan"], ["Ishaan", "Karan"], ["Tara", "Leela"], ["Vik", "Leela"]], "ordered": false}, {"diff": "hard", "title": "Out-Earning the Boss", "sql": "SELECT e.name, e.salary,\n       m.name AS manager,\n       m.salary AS manager_salary\nFROM employees e\nJOIN employees m\n  ON e.manager_id = m.id\nWHERE e.salary > m.salary;", "brief": "Pair everyone with their manager, then compare the two salaries in the same row. Only people who earn more than their boss make it out.", "cols": ["name", "salary", "manager", "manager_salary"], "answer": [["Ishaan", 230, "Karan", 220], ["Vik", 215, "Leela", 210]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Office Tower: self JOIN */
+(function(){
+const TE = {x:196, y:40, w:200, h:470}, TM = {x:560, y:40, w:200, h:470};
+const SHAFT = 478, RES = {x:842, y:200, w:146, h:200};
+const fy = id => TE.y + 46 + (id - 1)*62;
+const ROLEC = {CEO:'#fbbf24', CTO:'#60a5fa', CFO:'#f472b6', Engineer:'#22d3ee', Analyst:'#a3e635'};
+
+function drawPerson(c, e, S){
+  const col = ROLEC[e.data.role];
+  c.fillStyle = col; c.beginPath(); c.arc(0, -12, 7, 0, 7); c.fill();
+  S.rr(c, -10, -4, 20, 20, 6); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(-1, -3, 2, 12);
+  return true;
+}
+
+function level(mode){
+  const cols = mode === 'hard' ? ['name','salary','manager','manager_salary'] : ['employee','manager'];
+  return {
+    draw(c, S){
+      [[TE, 'employees e', '#60a5fa'], [TM, 'employees m', '#a78bfa']].forEach(([t, name, col]) => {
+        S.panel(c, t.x, t.y, t.w, t.h, {title:name, color:col});
+        for(let id = 1; id <= 7; id++){ const y = fy(id); c.strokeStyle = 'rgba(255,255,255,.06)'; c.beginPath(); c.moveTo(t.x + 10, y + 22); c.lineTo(t.x + t.w - 10, y + 22); c.stroke();
+          S.text(c, 'id ' + id, t.x + 24, y, {size:9, color:'#3a4672'}); }
+      });
+      c.fillStyle = '#111628'; c.fillRect(TE.x + TE.w, TE.y + 20, TM.x - TE.x - TE.w, TE.h - 40);
+      c.strokeStyle = '#2b3558'; c.setLineDash([4,6]); c.beginPath(); c.moveTo(SHAFT, TE.y + 24); c.lineTo(SHAFT, TE.y + TE.h - 24); c.stroke(); c.setLineDash([]);
+      S.text(c, 'SKY-BRIDGE', SHAFT, TE.y + 12, {size:10, color:'#5b6696'});
+      S.text(c, 'ON e.manager_id = m.id', SHAFT, TE.y + TE.h + 18, {size:11, color:'#22d3ee'});
+      S.panel(c, RES.x, RES.y, RES.w, RES.h, {title:'RESULT', color:'#3bff9e'});
+      S.text(c, 'same table, two aliases', SHAFT, 24, {size:9, color:'#5b6696', weight:'400'});
+    },
+    over(c, S){
+      (S.store.links || []).forEach(l => { c.save(); c.strokeStyle = l.col; c.globalAlpha = .5; c.lineWidth = 2; c.setLineDash([3,4]);
+        c.beginPath(); c.moveTo(TE.x + TE.w - 40, fy(l.from)); c.bezierCurveTo(SHAFT, fy(l.from), SHAFT, fy(l.to), TM.x + 50, fy(l.to)); c.stroke(); c.restore(); });
+    },
+    play(S){
+      const rows = S.rows('employees'), st = S.store; st.links = [];
+      const es = rows.map(r => S.spawn({kind:'person', data:r, x:TE.x + TE.w - 60, y:fy(r.id), z:3, spd:230, label:`${r.name} · ${r.role}`, labelY:24, tag:mode === 'hard' ? {text:'₹' + r.salary + 'k', bg:'#2a3150', color:'#fff', size:9} : null}));
+      const ms = rows.map(r => S.spawn({kind:'person', data:r, x:TM.x + 70, y:fy(r.id), z:2, alpha:.55, label:`${r.name}`, labelY:24, tag:mode === 'hard' ? {text:'₹' + r.salary + 'k', bg:'#2a3150', color:'#fff', size:9} : null}));
+      const out = [];
+      const ctl = S.ctrl();
+      es.forEach(e => ctl.do(S.T.cl(() => walk(e)), S.T.wt(.3), S.T.un(() => e.finished)));
+      ctl.do(S.T.cl(() => { st.queued = true; }));
+      function walk(e){
+        const r = e.data, mgr = rows.find(m => m.id === r.manager_id);
+        e.do(S.T.mv(SHAFT - 22, fy(r.id)), S.T.wt(.15), S.T.cl(() => {
+          if(!mgr){
+            if(mode === 'medium'){
+              S.bubble(e, 'manager_id NULL → LEFT JOIN keeps me', '#a78bfa', 1.3, false);
+              e.do(S.T.wt(.6), S.T.cl(() => { const ch = S.chip(`${r.name} → NULL`, SHAFT, fy(r.id), RES.x + RES.w/2, RES.y + 100, [r.name, null], '#a78bfa'); out.push(ch); }), S.T.fd(.35, .3), S.T.cl(S.done));
+            } else { S.bubble(e, 'manager_id NULL ✖ no partner', '#ff3b4e', 1.2, false); e.do(S.T.wt(.7), S.T.fd(.3, .3), S.T.cl(S.done)); }
+            return;
+          }
+          const mi = ms[rows.indexOf(mgr)];
+          S.bubble(e, `manager_id ${r.manager_id} → m.id ${mgr.id}`, '#22d3ee', .9);
+          e.do(S.T.mv(SHAFT, fy(r.id)), S.T.mv(SHAFT, fy(mgr.id)), S.T.mv(TM.x + 30, fy(mgr.id)), S.T.cl(() => {
+            mi.alpha = 1; st.links.push({from:r.id, to:mgr.id, col:ROLEC[r.role]});
+            if(mode === 'hard'){
+              const ok = r.salary > mgr.salary;
+              S.bubble(e, `${r.salary} ${ok ? '>' : '≤'} ${mgr.salary} ${ok ? '✔' : '✖'}`, ok ? '#3bff9e' : '#ff3b4e', 1, ok);
+              if(ok) out.push(S.chip(`${r.name} ${r.salary} · ${mgr.name} ${mgr.salary}`, TM.x + 30, fy(mgr.id), RES.x + RES.w/2, RES.y + 100, [r.name, r.salary, mgr.name, mgr.salary]));
+            } else out.push(S.chip(`${r.name} → ${mgr.name}`, TM.x + 30, fy(mgr.id), RES.x + RES.w/2, RES.y + 100, [r.name, mgr.name]));
+            e.label = '';
+          }), S.T.wt(.5), S.T.fd(0, .3), S.T.cl(() => { mi.alpha = .55; }), S.T.cl(S.done));
+        }));
+      }
+      S.finishWhen(() => st.queued && out.every(c => c.delivered));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'15-office-tower',
+  drawEntity(c, e, S){ return e.kind === 'person' ? drawPerson(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

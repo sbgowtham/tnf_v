@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcel Post · Dates · strftime · julianday | SQL Arcade</title>
+<meta name="description" content="Learn SQL date handling: comparing ISO dates, strftime to group by month, julianday to measure days between dates.">
+<meta property="og:title" content="Parcel Post: an animated SQL game">
+<meta property="og:description" content="Learn SQL date handling: comparing ISO dates, strftime to group by month, julianday to measure days between dates.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Parcel Post", "intro": "SQLite stores dates as text like <code>'2026-03-09'<\/code>. Because the format is year-month-day, text comparison already sorts correctly. <code>strftime<\/code> pulls pieces out of a date, and <code>julianday<\/code> turns a date into a number so you can subtract.", "tips": [["Always YYYY-MM-DD", "'2026-03-02' &gt; '2026-02-27' works as text only because the year comes first. '02/03/2026' would sort wrong."], ["strftime formats", "<code>%Y<\/code> year, <code>%m<\/code> month, <code>%d<\/code> day, <code>%w<\/code> weekday (0 = Sunday). The result is text: <code>'03'<\/code>, not 3."], ["NULL dates poison maths", "Pune's parcel has no <code>delivered_on<\/code>. <code>julianday(NULL)<\/code> is NULL, so the difference is NULL. Filter it out or <code>COALESCE<\/code> it."]], "tables": [{"name": "parcels", "cols": ["id", "city", "sent_on", "delivered_on"], "rows": [[1, "Chennai", "2026-01-14", "2026-01-17"], [2, "Mumbai", "2026-02-03", "2026-02-04"], [3, "Delhi", "2026-02-20", "2026-02-27"], [4, "Pune", "2026-03-02", null], [5, "Kochi", "2026-03-09", "2026-03-11"], [6, "Jaipur", "2026-01-28", "2026-02-02"], [7, "Goa", "2026-03-15", "2026-03-16"]]}], "levels": [{"diff": "easy", "title": "March Rush", "sql": "SELECT id, city, sent_on\nFROM parcels\nWHERE sent_on >= '2026-03-01';", "brief": "Every parcel lands on the calendar at its <code>sent_on<\/code> date. A cut-off line drops on March 1: everything on or after it ships.", "cols": ["id", "city", "sent_on"], "answer": [[4, "Pune", "2026-03-02"], [5, "Kochi", "2026-03-09"], [7, "Goa", "2026-03-15"]], "ordered": false}, {"diff": "medium", "title": "Parcels per Month", "sql": "SELECT strftime('%m', sent_on) AS month,\n       COUNT(*) AS parcels\nFROM parcels\nGROUP BY month;", "brief": "<code>strftime('%m', …)<\/code> peels the month off each date. Parcels drop into one bin per month, then each bin reports its count.", "cols": ["month", "parcels"], "answer": [["01", 2], ["02", 2], ["03", 3]], "ordered": false}, {"diff": "hard", "title": "Slowest Deliveries", "sql": "SELECT id, city,\n       julianday(delivered_on) - julianday(sent_on) AS days\nFROM parcels\nWHERE delivered_on IS NOT NULL\nORDER BY days DESC, id;", "brief": "Each parcel draws an arc from sent to delivered. <code>julianday<\/code> turns both ends into day numbers, so subtracting gives the trip length. The undelivered parcel is filtered out first.", "cols": ["id", "city", "days"], "answer": [[3, "Delhi", 7.0], [6, "Jaipur", 5.0], [1, "Chennai", 3.0], [5, "Kochi", 2.0], [2, "Mumbai", 1.0], [7, "Goa", 1.0]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Parcel Post: dates / strftime / julianday */
+(function(){
+const DEP = {x:20, y:36, w:170, h:476};
+const MONTHS = [{m:1, name:'JAN 2026'}, {m:2, name:'FEB 2026'}, {m:3, name:'MAR 2026'}];
+const CAL = i => ({x:212 + i*262, y:40, w:250, h:246});
+const CW = 33, CH = 30;
+const RES = {x:772, y:412, w:216, h:112};
+const BINY = 340;
+const COL = ['#fb923c','#22d3ee','#f472b6','#a3e635','#fbbf24','#a78bfa','#2dd4bf'];
+
+const parse = d => { const [y, m, dd] = d.split('-').map(Number); return {y, m, d:dd}; };
+function cell(dateStr){
+  const {m, d} = parse(dateStr), first = new Date(Date.UTC(2026, m-1, 1)).getUTCDay(), idx = d - 1 + first;
+  const c = CAL(m - 1);
+  return [c.x + 8 + (idx % 7)*CW + CW/2, c.y + 46 + Math.floor(idx/7)*CH + CH/2];
+}
+const jd = s => Date.UTC(...(p => [p.y, p.m - 1, p.d])(parse(s)))/86400000;
+
+function drawParcel(c, e, S){
+  const col = COL[e.data.id - 1];
+  c.fillStyle = '#c08a52'; S.rr(c, -13, -10, 26, 20, 3); c.fill();
+  c.fillStyle = col; c.fillRect(-13, -2, 26, 4); c.fillRect(-2, -10, 4, 20);
+  S.text(c, '#' + e.data.id, 0, 0, {size:8, color:'#05070e'});
+  return true;
+}
+
+function level(mode){
+  return {
+    draw(c, S){
+      S.panel(c, DEP.x, DEP.y, DEP.w, DEP.h, {title:'parcels', color:'#fb923c', sub:'FROM'});
+      MONTHS.forEach((mo, i) => {
+        const r = CAL(i);
+        c.fillStyle = '#0c1124'; c.strokeStyle = '#2b3558'; c.lineWidth = 1.5; S.rr(c, r.x, r.y, r.w, r.h, 8); c.fill(); c.stroke();
+        S.text(c, mo.name, r.x + r.w/2, r.y + 14, {size:12, color:'#fb923c'});
+        'SMTWTFS'.split('').forEach((d, k) => S.text(c, d, r.x + 8 + k*CW + CW/2, r.y + 32, {size:9, color:'#5b6696'}));
+        const first = new Date(Date.UTC(2026, mo.m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(2026, mo.m, 0)).getUTCDate();
+        for(let d = 1; d <= days; d++){ const idx = d - 1 + first, x = r.x + 8 + (idx % 7)*CW, y = r.y + 46 + Math.floor(idx/7)*CH;
+          c.strokeStyle = 'rgba(255,255,255,.05)'; c.strokeRect(x + 1, y + 1, CW - 2, CH - 2); S.text(c, String(d), x + 7, y + 8, {size:7, color:'#3a4672', weight:'400'}); }
+      });
+      if(mode === 'medium') MONTHS.forEach((mo, i) => { const r = CAL(i); S.lot(c, r.x + 30, BINY - 34, r.w - 60, 70, `strftime('%m') = '0${mo.m}'`, '#fb923c'); });
+      S.panel(c, RES.x, RES.y, RES.w, RES.h, {title:'RESULT', color:'#3bff9e'});
+    },
+    over(c, S){
+      const st = S.store;
+      if(mode === 'easy' && st.cut){
+        const r = CAL(2), x = r.x - 6;
+        c.fillStyle = 'rgba(5,7,14,.55)'; c.fillRect(CAL(0).x - 4, 34, x - CAL(0).x + 4, 258);
+        c.save(); c.strokeStyle = '#ff3b4e'; c.lineWidth = 3; c.setLineDash([8,5]); c.beginPath(); c.moveTo(x, 26); c.lineTo(x, 300); c.stroke(); c.restore();
+        S.pill(c, "sent_on >= '2026-03-01'", x, 312, {bg:'#ff3b4e', size:11});
+      }
+      if(mode === 'medium' && st.bins) MONTHS.forEach((mo, i) => { const r = CAL(i); S.pill(c, 'COUNT ' + (st.bins[i] || 0), r.x + r.w/2, BINY + 40, {bg:S.flashing('b'+i, .3) ? '#fb923c' : '#2a3150', color:S.flashing('b'+i, .3) ? '#05070e' : '#fff', size:11}); });
+      if(mode === 'hard' && st.arcs) st.arcs.forEach(a => {
+        const k = Math.min(1, (S.time - a.t)/.8), [x1, y1] = a.from, [x2, y2] = a.to, mx = (x1 + x2)/2, my = Math.min(y1, y2) - 40 - a.days*6;
+        c.save(); c.strokeStyle = a.col; c.lineWidth = a.hot ? 4 : 2.5; c.globalAlpha = a.dim ? .25 : .9; c.beginPath();
+        for(let i = 0; i <= 30*k; i++){ const u = i/30, x = (1-u)*(1-u)*x1 + 2*(1-u)*u*mx + u*u*x2, y = (1-u)*(1-u)*y1 + 2*(1-u)*u*my + u*u*y2; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+        c.stroke(); c.restore();
+        if(k >= 1 && !a.dim) S.pill(c, a.days + ' days', mx, my + (a.days*6)/2 + 6, {bg:a.col, color:'#05070e', size:10});
+      });
+      if(st.phase) S.pill(c, st.phase, 450, 480, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
+    },
+    play(S){
+      const rows = S.rows('parcels'), st = S.store;
+      const ps = rows.map((r, i) => S.spawn({kind:'parcel', data:r, x:DEP.x + 50 + (i%2)*70, y:DEP.y + 60 + Math.floor(i/2)*80, z:2, label:r.city, labelY:22}));
+      st.phase = 'each parcel lands on its sent_on date';
+      ps.forEach((e, i) => e.do(S.T.wt(i*.45), S.T.cl(() => { e.z = 3; }), S.T.hop(...cell(e.data.sent_on), 70, .7), S.T.cl(() => { e.landed = true; e.label = ''; })));
+      const out = [];
+      S.after(() => ps.every(p => p.landed), () => {
+        const ctl = S.ctrl().do(S.T.wt(.5));
+        if(mode === 'easy'){
+          ctl.do(S.T.cl(() => { st.cut = true; st.phase = 'WHERE: everything left of the line is filtered out'; }), S.T.wt(.9));
+          ps.forEach(e => ctl.do(S.T.cl(() => {
+            if(e.data.sent_on >= '2026-03-01'){ out.push(e); S.bubble(e, e.data.sent_on + ' ✔', '#3bff9e', .7); S.deliver(e, [e.data.id, e.data.city, e.data.sent_on], RES.x + RES.w/2, RES.y + 70); }
+            else { e.do(S.T.fd(.25, .4), S.T.cl(S.done)); }
+          }), S.T.wt(.45)));
+        } else if(mode === 'medium'){
+          st.bins = [0, 0, 0]; st.phase = "strftime('%m', sent_on) → one bin per month";
+          ps.forEach(e => ctl.do(S.T.cl(() => {
+            const mi = parse(e.data.sent_on).m - 1, r = CAL(mi), k = st.bins[mi] + (e.slot = (st.slotN = st.slotN || [0,0,0])[mi]++, 0);
+            S.bubble(e, "'0" + (mi + 1) + "'", '#fb923c', .6);
+            e.do(S.T.hop(r.x + 60 + e.slot*44, BINY + 4, 40, .55), S.T.cl(() => { st.bins[mi]++; S.flash('b'+mi); }), S.T.cl(S.done));
+          }), S.T.wt(.45)));
+          ctl.do(S.T.wt(.8), S.T.cl(() => { st.phase = 'one row per month'; }));
+          MONTHS.forEach((mo, i) => ctl.do(S.T.cl(() => { const r = CAL(i); out.push(S.chip(`'0${mo.m}' · ${st.bins[i]}`, r.x + r.w/2, BINY, RES.x + RES.w/2, RES.y + 70, ['0' + mo.m, st.bins[i]], '#fb923c')); }), S.T.wt(.6)));
+        } else {
+          st.arcs = []; st.phase = 'julianday(delivered_on) - julianday(sent_on)';
+          const trips = [];
+          ps.forEach((e, i) => ctl.do(S.T.cl(() => {
+            if(e.data.delivered_on === null){ S.bubble(e, 'delivered_on IS NULL → filtered', '#a78bfa', 1.3, false); e.do(S.T.wt(.6), S.T.fd(.25, .4), S.T.cl(S.done)); return; }
+            const days = jd(e.data.delivered_on) - jd(e.data.sent_on);
+            const a = {from:cell(e.data.sent_on), to:cell(e.data.delivered_on), days, t:S.time, col:COL[e.data.id - 1]};
+            st.arcs.push(a); trips.push({e, days, a});
+          }), S.T.wt(.7)));
+          ctl.do(S.T.wt(.6), S.T.cl(() => {
+            st.phase = 'ORDER BY days DESC, id';
+            trips.sort((x, y) => y.days - x.days || x.e.data.id - y.e.data.id);
+            trips.forEach((tr, k) => ctl.do(S.T.cl(() => { st.arcs.forEach(a => { a.hot = a === tr.a; }); S.bubble(tr.e, '#' + (k+1) + ' · ' + tr.days + ' days', '#3bff9e', .7);
+              S.deliver(tr.e, [tr.e.data.id, tr.e.data.city, tr.days], RES.x + RES.w/2, RES.y + 70); out.push(tr.e); }), S.T.wt(.3), S.T.un(() => tr.e.delivered)));
+            ctl.do(S.T.cl(() => { st.arcs.forEach(a => a.dim = true); st.queued = true; }));
+          }));
+        }
+        if(mode !== 'hard') ctl.do(S.T.cl(() => { st.queued = true; }));
+      });
+      S.finishWhen(() => st.queued && out.every(e => e.delivered || e.finished) && ps.every(p => p.finished || p.delivered || mode === 'medium'));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'12-parcel-post',
+  drawEntity(c, e, S){ return e.kind === 'parcel' ? drawParcel(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

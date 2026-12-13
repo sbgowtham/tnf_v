@@ -209,6 +209,19 @@ const S = {
     const run = world.runId;
     spawn({kind:'ctrl'}).do(T.un(cond), T.wt(.5), T.cl(() => { if(run === world.runId) complete(); }));
   },
+  deliver(e, vals, x, y){
+    e.do(T.mv(x, y), T.cl(() => { addRow(vals); e.delivered = true; e.label = ''; e.tag = null; }), T.sc(.4, .3), T.fd(0, .2), T.cl(S.done));
+    return e;
+  },
+  reject(e, x, y, h=50, keep=.4){
+    e.do(T.hop(x, y, h, .55), T.cl(() => { e.label = ''; e.tag = null; }), T.sc(.8, .2), T.fd(keep, .3), T.cl(S.done));
+    return e;
+  },
+  chip(text, x, y, tx, ty, vals, bg='#3bff9e'){
+    const ch = spawn({kind:'chip', text, x, y, z:8, spd:420, alpha:0, bg});
+    ch.do(T.fd(1, .15), T.mv(tx, ty), T.cl(() => { if(vals) addRow(vals); ch.delivered = true; }), T.sc(.5, .2), T.fd(0, .15), T.cl(S.done));
+    return ch;
+  },
   flash(key){ S.store['flash_'+key] = world.time; },
   flashing(key, dur=.45){ const t = S.store['flash_'+key]; return t !== undefined && world.time - t < dur; },
 };
@@ -224,7 +237,7 @@ function shell(){
 <header class="topbar">
   <a class="brand" href="./">SQL<span>·</span>ARCADE</a>
   <div class="crumbs"><a href="/">TableNotFound</a> / <a href="./">SQL Arcade</a> / Game ${String(META.n).padStart(2,'0')}</div>
-  <div class="hud"><div class="pips" id="pips" title="Levels cleared"></div><div class="coins" id="coins">🪙 0</div></div>
+  <div class="hud"><div class="pips" id="pips" title="Levels cleared"></div><div class="coins" id="coins">🪙 0</div><a class="soc" href="https://www.linkedin.com/in/sbgowtham/" target="_blank" rel="noopener" title="Gowtham on LinkedIn" aria-label="LinkedIn: sbgowtham"><span class="ic">in</span><span class="hn">sbgowtham</span></a><a class="soc" href="https://x.com/gowthamdata" target="_blank" rel="noopener" title="Gowtham on X" aria-label="X: @gowthamdata"><span class="ic">𝕏</span><span class="hn">@gowthamdata</span></a></div>
 </header>
 <main class="wrap">
   <section class="ghead">
@@ -270,7 +283,7 @@ function shell(){
     ${next ? `<a href="${next.slug}.html" style="text-align:right"><small>GAME ${String(next.n).padStart(2,'0')} →</small>${esc(next.title)}</a>` : '<a href="./" style="text-align:right"><small>FINISHED? →</small>All games</a>'}
   </nav>
 </main>
-<footer>Part of <a href="/">TableNotFound</a>, the free in-browser SQL practice site. Every result on this page is checked against real SQLite.</footer>`;
+<footer><div class="follow">Made by <b>Gowtham</b> · follow for daily SQL &amp; data engineering: <a href="https://www.linkedin.com/in/sbgowtham/" target="_blank" rel="noopener">LinkedIn · sbgowtham</a> · <a href="https://x.com/gowthamdata" target="_blank" rel="noopener">X · @gowthamdata</a></div>Part of <a href="/">TableNotFound</a>, the free in-browser SQL practice site. Every result on this page is checked against real SQLite.</footer>`;
 }
 
 function renderLevels(){
@@ -417,7 +430,15 @@ function drawEnt(e){
   c.save(); c.translate(e.x, e.y); c.globalAlpha = Math.max(0, Math.min(1, e.alpha));
   c.save(); if(e.steer) c.rotate(e.angle); if(e.scale !== 1) c.scale(e.scale, e.scale);
   const drawn = GAME.drawEntity ? GAME.drawEntity(c, e, S) : false;
-  if(!drawn){ c.fillStyle = e.color; rr(c, -e.w/2, -e.h/2, e.w, e.h, 6); c.fill(); }
+  if(!drawn){
+    if(e.kind === 'chip') pill(c, e.text, 0, 0, {bg:e.bg || '#3bff9e', color:e.fg || '#05070e', size:e.size || 12, pad:16});
+    else if(e.kind === 'card'){
+      c.fillStyle = e.fill || '#0b1122'; c.strokeStyle = e.color; c.lineWidth = 2; rr(c, -e.w/2, -e.h/2, e.w, e.h, 7); c.fill(); c.stroke();
+      c.fillStyle = e.color; rr(c, -e.w/2, -e.h/2, 7, e.h, [7, 0, 0, 7]); c.fill();
+      text(c, e.text, 3, 0, {size:e.size || 11, color:e.fg || '#fff'});
+    }
+    else { c.fillStyle = e.color; rr(c, -e.w/2, -e.h/2, e.w, e.h, 6); c.fill(); }
+  }
   c.restore();
   if(e.label){
     const ly = e.labelY !== undefined ? e.labelY : (e.h/2 + 11)*e.scale;
@@ -437,10 +458,13 @@ function drawEnt(e){
 /* ---------------- playground (sql.js) ---------------- */
 let sqlReady = null;
 function loadSql(){
-  if(sqlReady) return sqlReady;
-  sqlReady = new Promise((res, rej) => {
+  if(!sqlReady) sqlReady = new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = 'sql-wasm.js';
-    s.onload = () => window.initSqlJs({locateFile: f => f}).then(SQL => {
+    s.onload = () => window.initSqlJs({locateFile: f => f}).then(res).catch(rej);
+    s.onerror = () => rej(new Error('could not load sql-wasm.js'));
+    document.head.appendChild(s);
+  });
+  return sqlReady.then(SQL => {
       const db = new SQL.Database();
       for(const t of DATA.tables){
         const types = t.cols.map((_, i) => {
@@ -452,25 +476,21 @@ function loadSql(){
         const st = db.prepare(`INSERT INTO ${t.name} VALUES (${t.cols.map(() => '?').join(',')})`);
         t.rows.forEach(r => st.run(r)); st.free();
       }
-      res(db);
-    }).catch(rej);
-    s.onerror = () => rej(new Error('could not load sql-wasm.js'));
-    document.head.appendChild(s);
+      return db;
   });
-  return sqlReady;
 }
 async function runPlayground(){
   const msg = $('#pgMsg'); msg.className = 'msg'; msg.textContent = 'Loading SQLite…';
   try{
     const db = await loadSql();
     const t0 = performance.now();
-    const res = db.exec($('#pg').value);
+    const res = db.exec($('#pg').value); const ver = db.exec('select sqlite_version()')[0].values[0][0]; db.close();
     const ms = (performance.now()-t0).toFixed(1);
     if(!res.length){ $('#pgOut').innerHTML = ''; msg.textContent = `OK · no rows returned (${ms} ms)`; return; }
     const r = res[res.length-1];
     $('#pgOut').innerHTML = '<thead><tr>' + r.columns.map(c => `<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
       r.values.map(row => '<tr>' + row.map(cellHTML).join('') + '</tr>').join('') + '</tbody>';
-    msg.textContent = `${r.values.length} row${r.values.length === 1 ? '' : 's'} · ${ms} ms · SQLite ${db.exec('select sqlite_version()')[0].values[0][0]}`;
+    msg.textContent = `${r.values.length} row${r.values.length === 1 ? '' : 's'} · ${ms} ms · SQLite ${ver} · fresh tables each run`;
   }catch(err){ msg.className = 'msg err'; msg.textContent = '✖ ' + (err.message || err); }
 }
 

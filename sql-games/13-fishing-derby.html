@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fishing Derby · MIN · MAX · COUNT(DISTINCT) · GROUP BY 2 cols | SQL Arcade</title>
+<meta name="description" content="Learn SQL MIN, MAX, COUNT(DISTINCT) and GROUP BY on two columns at a fishing derby.">
+<meta property="og:title" content="Fishing Derby: an animated SQL game">
+<meta property="og:description" content="Learn SQL MIN, MAX, COUNT(DISTINCT) and GROUP BY on two columns at a fishing derby.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Fishing Derby", "intro": "Aggregates squash many rows into one answer. <code>MIN<\/code> and <code>MAX<\/code> find the extremes, <code>COUNT(DISTINCT x)<\/code> counts unique values, and grouping by <b>two<\/b> columns gives one bucket per combination.", "tips": [["No GROUP BY = one row", "Aggregates without <code>GROUP BY<\/code> treat the whole table as one group, so the result is always exactly one row."], ["COUNT(DISTINCT …)", "8 catches, but only 3 different fish. <code>DISTINCT<\/code> inside COUNT removes repeats before counting."], ["Two-column groups", "<code>GROUP BY angler, fish<\/code> makes a bucket for every angler + fish pair that actually appears: 6 here, not 3 × 3 = 9."]], "tables": [{"name": "catches", "cols": ["id", "angler", "fish", "kg"], "rows": [[1, "Anu", "Tuna", 4.2], [2, "Anu", "Tuna", 5.1], [3, "Anu", "Snapper", 1.8], [4, "Bala", "Tuna", 3.9], [5, "Bala", "Snapper", 2.4], [6, "Bala", "Snapper", 2.9], [7, "Chitra", "Mackerel", 0.9], [8, "Chitra", "Tuna", 6.3]]}], "levels": [{"diff": "easy", "title": "Biggest & Smallest", "sql": "SELECT MIN(kg) AS smallest,\n       MAX(kg) AS biggest,\n       COUNT(*) AS catches\nFROM catches;", "brief": "Every catch goes on the scale. Two trophies chase the extremes: the smallest so far and the biggest so far. The whole table becomes <b>one<\/b> row.", "cols": ["smallest", "biggest", "catches"], "answer": [[0.9, 6.3, 8]], "ordered": false}, {"diff": "medium", "title": "How Many Kinds?", "sql": "SELECT COUNT(DISTINCT fish) AS species,\n       COUNT(DISTINCT angler) AS anglers\nFROM catches;", "brief": "Two boards: one pins each <b>new<\/b> fish species, the other each new angler. Repeats bounce off. <code>COUNT(DISTINCT)<\/code> counts the pins.", "cols": ["species", "anglers"], "answer": [[3, 3]], "ordered": false}, {"diff": "hard", "title": "Angler × Fish", "sql": "SELECT angler, fish,\n       COUNT(*) AS n,\n       MAX(kg) AS best\nFROM catches\nGROUP BY angler, fish\nORDER BY angler, fish;", "brief": "The bucket grid has one row per angler and one column per fish. A catch lands in the cell for its <b>pair<\/b>. Only filled cells become rows.", "cols": ["angler", "fish", "n", "best"], "answer": [["Anu", "Snapper", 1, 1.8], ["Anu", "Tuna", 2, 5.1], ["Bala", "Snapper", 2, 2.9], ["Bala", "Tuna", 1, 3.9], ["Chitra", "Mackerel", 1, 0.9], ["Chitra", "Tuna", 1, 6.3]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Fishing Derby: MIN / MAX / COUNT(DISTINCT) / GROUP BY two columns */
+(function(){
+const DOCK = {x:20, y:36, w:170, h:476};
+const SCALE = {x:330, y:300};
+const RES = {x:840, y:300, w:148, h:200};
+const FISHC = {Tuna:'#38bdf8', Snapper:'#fb7185', Mackerel:'#a3e635'};
+const ANG = ['Anu','Bala','Chitra'], FISH = ['Mackerel','Snapper','Tuna'];
+const GRID = {x:440, y:70, cw:118, ch:118};
+
+function drawFish(c, e, S){
+  const col = FISHC[e.data.fish], s = .75 + e.data.kg*.09;
+  c.save(); c.scale(s, s);
+  c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 8;
+  c.beginPath(); c.ellipse(0, 0, 18, 9, 0, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(-15, 0); c.lineTo(-27, -9); c.lineTo(-27, 9); c.closePath(); c.fill(); c.shadowBlur = 0;
+  c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(2, -3, 10, 3, 0, 0, 7); c.fill();
+  c.fillStyle = '#05070e'; c.beginPath(); c.arc(10, -2, 2, 0, 7); c.fill();
+  c.restore();
+  return true;
+}
+function trophy(c, S, x, y, title, e, color){
+  c.save(); c.fillStyle = '#0d1222'; c.strokeStyle = color; c.lineWidth = 2; S.rr(c, x - 85, y - 60, 170, 120, 10); c.fill(); c.stroke();
+  S.text(c, title, x, y - 44, {size:13, font:'Anton', weight:'400', color});
+  c.fillStyle = color; c.beginPath(); c.moveTo(x - 16, y - 30); c.lineTo(x + 16, y - 30); c.lineTo(x + 10, y - 6); c.lineTo(x - 10, y - 6); c.fill(); c.fillRect(x - 3, y - 6, 6, 10); c.fillRect(x - 12, y + 4, 24, 4);
+  S.text(c, e ? `${e.kg} kg` : '—', x, y + 24, {size:18, font:'Bungee', weight:'400', color:'#fff'});
+  S.text(c, e ? `${e.angler}'s ${e.fish}` : 'waiting…', x, y + 44, {size:10, color:'#8a93b8', weight:'400'});
+  c.restore();
+}
+
+function level(mode){
+  return {
+    draw(c, S){
+      S.panel(c, DOCK.x, DOCK.y, DOCK.w, DOCK.h, {title:'catches', color:'#2dd4bf', sub:'FROM'});
+      c.fillStyle = '#0a2a4a'; c.fillRect(0, 500, 1000, 40);
+      c.fillStyle = '#1a2038'; S.rr(c, SCALE.x - 50, SCALE.y + 18, 100, 16, 4); c.fill(); c.fillRect(SCALE.x - 4, SCALE.y + 34, 8, 40); S.rr(c, SCALE.x - 34, SCALE.y + 70, 68, 12, 4); c.fill();
+      S.text(c, 'SCALE', SCALE.x, SCALE.y + 100, {size:10, color:'#2dd4bf'});
+      S.panel(c, RES.x, RES.y, RES.w, RES.h, {title:'RESULT', color:'#3bff9e'});
+      if(mode === 'medium'){
+        S.panel(c, 470, 40, 330, 190, {title:'DISTINCT fish', color:'#38bdf8'});
+        S.panel(c, 470, 290, 330, 190, {title:'DISTINCT angler', color:'#fbbf24'});
+      }
+      if(mode === 'hard'){
+        FISH.forEach((f, j) => S.text(c, f, GRID.x + 60 + j*GRID.cw + GRID.cw/2, GRID.y - 14, {size:11, color:FISHC[f]}));
+        ANG.forEach((a, i) => { S.text(c, a, GRID.x + 30, GRID.y + i*GRID.ch + GRID.ch/2, {size:11, color:'#fbbf24'});
+          FISH.forEach((f, j) => { c.strokeStyle = '#2b3558'; c.setLineDash([4,4]); S.rr(c, GRID.x + 60 + j*GRID.cw + 4, GRID.y + i*GRID.ch + 4, GRID.cw - 8, GRID.ch - 8, 8); c.stroke(); c.setLineDash([]); }); });
+        S.text(c, 'GROUP BY angler, fish', GRID.x + 60 + 1.5*GRID.cw, GRID.y + 3*GRID.ch + 18, {size:11, color:'#2dd4bf'});
+      }
+    },
+    over(c, S){
+      const st = S.store;
+      if(mode === 'easy'){ trophy(c, S, 600, 130, 'MIN(kg)', st.min, '#22d3ee'); trophy(c, S, 600, 380, 'MAX(kg)', st.max, '#fbbf24');
+        S.pill(c, `COUNT(*) = ${st.n || 0}`, SCALE.x, SCALE.y - 70, {bg:'#2dd4bf', color:'#05070e', size:12}); }
+      if(mode === 'medium'){
+        S.pill(c, `COUNT = ${(st.sp || []).length}`, 635, 210, {bg:'#38bdf8', color:'#05070e', size:11});
+        S.pill(c, `COUNT = ${(st.an || []).length}`, 635, 460, {bg:'#fbbf24', color:'#05070e', size:11});
+        (st.an || []).forEach((a, i) => S.text(c, a, 530 + i*105, 380, {size:20, font:'Anton', weight:'400', color:'#fff'}));
+      }
+      if(mode === 'hard' && st.cells) Object.entries(st.cells).forEach(([k, v]) => { const [i, j] = k.split('|').map(Number);
+        S.pill(c, `n ${v.n} · best ${v.best}`, GRID.x + 60 + j*GRID.cw + GRID.cw/2, GRID.y + i*GRID.ch + GRID.ch - 16, {bg:v.on ? '#3bff9e' : '#2a3150', color:v.on ? '#05070e' : '#fff', size:9}); });
+      if(st.weigh && S.time - st.weigh.t < .7) S.pill(c, st.weigh.kg + ' kg', SCALE.x, SCALE.y - 34, {bg:'#fff', color:'#05070e', size:13});
+    },
+    play(S){
+      const rows = S.rows('catches'), st = S.store;
+      const fs = rows.map((r, i) => S.spawn({kind:'fish', data:r, x:DOCK.x + DOCK.w/2, y:DOCK.y + 42 + i*56, z:2, spd:240, label:`${r.angler} · ${r.fish}`, labelY:20}));
+      const ctl = S.ctrl(); st.n = 0; st.sp = []; st.an = []; st.cells = {};
+      fs.forEach(e => ctl.do(S.T.cl(() => weigh(e)), S.T.wt(mode === 'hard' ? 1.1 : 1.35)));
+      function weigh(e){
+        const r = e.data; e.z = 3;
+        e.do(S.T.hop(SCALE.x, SCALE.y, 70, .55), S.T.cl(() => { st.weigh = {kg:r.kg, t:S.time}; st.n++; }), S.T.wt(.4), S.T.cl(() => {
+          if(mode === 'easy'){
+            const isMin = !st.min || r.kg < st.min.kg, isMax = !st.max || r.kg > st.max.kg;
+            if(isMin){ st.min = r; S.bubble(e, 'new MIN!', '#22d3ee', .7); } if(isMax){ st.max = r; S.bubble(e, 'new MAX!', '#fbbf24', .7); }
+            if(!isMin && !isMax) S.bubble(e, 'no record', '#5b6280', .6, false);
+            e.do(S.T.wt(.3), S.T.hop(SCALE.x + 70, 470, 30, .4), S.T.fd(.35, .3), S.T.cl(S.done));
+          } else if(mode === 'medium'){
+            const newF = !st.sp.includes(r.fish), newA = !st.an.includes(r.angler);
+            S.bubble(e, (newF ? 'new fish ✔' : 'fish seen') + ' · ' + (newA ? 'new angler ✔' : 'angler seen'), newF || newA ? '#3bff9e' : '#5b6280', .9, newF || newA);
+            if(newF){ const k = st.sp.length; st.sp.push(r.fish); e.do(S.T.hop(530 + k*105, 130, 60, .6), S.T.cl(() => { e.label = r.fish; e.labelY = 26; }), S.T.cl(S.done)); }
+            else e.do(S.T.wt(.2), S.T.hop(SCALE.x + 60, 470, 30, .4), S.T.fd(.3, .3), S.T.cl(S.done));
+            if(newA) st.an.push(r.angler);
+          } else {
+            const i = ANG.indexOf(r.angler), j = FISH.indexOf(r.fish), key = i + '|' + j;
+            const cell = st.cells[key] || (st.cells[key] = {n:0, best:0, list:[]});
+            const k = cell.list.length; cell.list.push(e);
+            e.do(S.T.hop(GRID.x + 60 + j*GRID.cw + 36 + k*44, GRID.y + i*GRID.ch + 46, 60, .6), S.T.cl(() => { cell.n++; cell.best = Math.max(cell.best, r.kg); e.label = r.kg + 'kg'; e.labelY = 18; }), S.T.cl(S.done));
+          }
+        }));
+      }
+      const chips = [];
+      S.after(() => fs.every(f => f.finished), () => {
+        const c2 = S.ctrl().do(S.T.wt(.5));
+        if(mode === 'easy') c2.do(S.T.cl(() => chips.push(S.chip(`${st.min.kg} · ${st.max.kg} · ${st.n}`, 600, 255, RES.x + RES.w/2, RES.y + 90, [st.min.kg, st.max.kg, st.n]))));
+        else if(mode === 'medium') c2.do(S.T.cl(() => chips.push(S.chip(`${st.sp.length} · ${st.an.length}`, 635, 255, RES.x + RES.w/2, RES.y + 90, [st.sp.length, st.an.length]))));
+        else {
+          ANG.forEach((a, i) => FISH.forEach((f, j) => { const v = st.cells[i + '|' + j]; if(!v) return;
+            const h = {};
+            c2.do(S.T.cl(() => { v.on = true; h.ch = S.chip(`${a} · ${f} · ${v.n} · ${v.best}`, GRID.x + 60 + j*GRID.cw + GRID.cw/2, GRID.y + i*GRID.ch + 60, RES.x + RES.w/2, RES.y + 90, [a, f, v.n, v.best], '#2dd4bf'); chips.push(h.ch); }),
+                  S.T.un(() => h.ch.delivered), S.T.wt(.15)); }));
+        }
+        c2.do(S.T.cl(() => { st.queued = true; }));
+      });
+      S.finishWhen(() => st.queued && chips.every(c => c.finished));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'13-fishing-derby',
+  drawEntity(c, e, S){ return e.kind === 'fish' ? drawFish(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>

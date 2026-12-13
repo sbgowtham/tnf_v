@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly Line · Derived tables · CTE · chained CTEs | SQL Arcade</title>
+<meta name="description" content="Learn SQL derived tables (subquery in FROM), CTEs with WITH, and chained CTEs as factory stations.">
+<meta property="og:title" content="Assembly Line: an animated SQL game">
+<meta property="og:description" content="Learn SQL derived tables (subquery in FROM), CTEs with WITH, and chained CTEs as factory stations.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Assembly Line", "intro": "A derived table or a <code>WITH<\/code> block is a <b>temporary result<\/b> you build first and then query like a real table. Each station on this line turns its input rows into a pallet, and the next station only ever sees that pallet.", "tips": [["Why not WHERE total > 500?", "<code>total<\/code> only exists after GROUP BY. Wrapping it in a derived table (or HAVING) lets you filter on it."], ["CTE = named step", "<code>WITH paid AS (…)<\/code> gives the step a name. It reads top to bottom, like a recipe."], ["Chain them", "Later CTEs can read earlier ones: <code>avg_t<\/code> reads <code>totals<\/code>. Each is computed once, then reused."]], "tables": [{"name": "orders", "cols": ["id", "customer", "amount", "status"], "rows": [[1, "Ravi", 300, "paid"], [2, "Ravi", 250, "paid"], [3, "Neha", 120, "paid"], [4, "Arjun", 700, "refunded"], [5, "Neha", 90, "paid"], [6, "Arjun", 200, "paid"], [7, "Zoya", 650, "paid"], [8, "Zoya", 100, "pending"]]}], "levels": [{"diff": "easy", "title": "Big Spenders", "sql": "SELECT customer, total\nFROM (SELECT customer, SUM(amount) AS total\n      FROM orders\n      GROUP BY customer)\nWHERE total > 500;", "brief": "Station 1 (the inner query) sums every customer onto a pallet. Station 2 (the outer query) only sees the pallet and keeps totals above 500.", "cols": ["customer", "total"], "answer": [["Arjun", 900], ["Ravi", 550], ["Zoya", 750]], "ordered": false}, {"diff": "medium", "title": "Paid Orders Only", "sql": "WITH paid AS (\n  SELECT * FROM orders WHERE status = 'paid'\n)\nSELECT customer, COUNT(*) AS paid_orders\nFROM paid\nGROUP BY customer;", "brief": "The <code>paid<\/code> CTE is a quality-control station: refunded and pending orders are pulled off the line. The counting station only sees what made it onto the <code>paid<\/code> pallet.", "cols": ["customer", "paid_orders"], "answer": [["Arjun", 1], ["Neha", 2], ["Ravi", 2], ["Zoya", 1]], "ordered": false}, {"diff": "hard", "title": "Above the Average", "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders WHERE status = 'paid'\n  GROUP BY customer\n),\navg_t AS (SELECT AVG(total) AS a FROM totals)\nSELECT customer, total\nFROM totals, avg_t\nWHERE total > a;", "brief": "Three stations. <code>totals<\/code> sums paid orders per customer, <code>avg_t<\/code> averages those totals into one number, then the last station keeps customers above it.", "cols": ["customer", "total"], "answer": [["Ravi", 550], ["Zoya", 650]], "ordered": false}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Assembly Line: derived table / CTE / chained CTEs */
+(function(){
+const IN = {x:20, y:36, w:176, h:476};
+const A = {x:226, y:150, w:180, h:290};
+const P = {x:436, y:90, w:186, h:400};
+const B = {x:652, y:40, w:170, h:150};
+const GATE = {x:736, y:330};
+const RES = {x:846, y:250, w:142, h:170};
+const CUST = {Ravi:'#60a5fa', Neha:'#f472b6', Arjun:'#fbbf24', Zoya:'#a3e635'};
+
+function level(mode){
+  const names = {easy:['inner query', 'derived table', 'outer WHERE'], medium:['WITH paid', 'paid (temp)', 'GROUP BY'], hard:['WITH totals', 'totals (temp)', 'avg_t']};
+  const [nA, nP, nB] = names[mode];
+  const sub = {easy:'SUM(amount) GROUP BY customer', medium:"WHERE status = 'paid'", hard:"paid only · SUM per customer"}[mode];
+  return {
+    draw(c, S){
+      S.panel(c, IN.x, IN.y, IN.w, IN.h, {title:'orders', color:'#c084fc', sub:'FROM'});
+      S.road(c, [[IN.x + IN.w, 300], [RES.x, 300]], 30, false);
+      S.panel(c, A.x, A.y, A.w, A.h, {title:'STATION 1', color:'#c084fc'});
+      S.text(c, nA, A.x + A.w/2, A.y + 24, {size:12, color:'#fff'}); S.text(c, sub, A.x + A.w/2, A.y + 42, {size:9, color:'#8a93b8', weight:'400'});
+      S.lot(c, P.x, P.y, P.w, P.h, 'PALLET · ' + nP, '#22d3ee');
+      S.text(c, 'a temporary result, queried like a table', P.x + P.w/2, P.y + P.h + 14, {size:9, color:'#22d3ee', weight:'400'});
+      if(mode === 'easy') S.text(c, 'WHERE total > 500', GATE.x, GATE.y - 64, {size:11, color:'#fbbf24'});
+      if(mode === 'medium'){ S.panel(c, B.x, 150, B.w, 300, {title:'STATION 2', color:'#c084fc'}); S.text(c, 'COUNT(*) GROUP BY customer', B.x + B.w/2, 176, {size:9, color:'#8a93b8', weight:'400'}); }
+      if(mode === 'hard'){ S.panel(c, B.x, B.y, B.w, B.h, {title:'STATION 2', color:'#c084fc'}); S.text(c, 'avg_t: AVG(total)', B.x + B.w/2, B.y + 24, {size:11, color:'#fff'});
+        S.text(c, 'WHERE total > a', GATE.x, GATE.y - 64, {size:11, color:'#fbbf24'}); }
+      if(mode !== 'easy') S.lot(c, A.x, 456, A.w, 64, 'PULLED OFF · not paid', '#ff3b4e');
+      S.panel(c, RES.x, RES.y, RES.w, RES.h, {title:'RESULT', color:'#3bff9e'});
+    },
+    over(c, S){
+      const st = S.store;
+      if(st.sums) Object.keys(st.sums).sort().forEach((k, i) => S.pill(c, `${k} ${st.sums[k]}`, A.x + A.w/2, A.y + 172 + i*28, {bg:CUST[k], color:'#05070e', size:11}));
+      if(mode === 'easy' || mode === 'hard'){
+        const on = st.gate && S.time - st.gate.t < .6;
+        c.fillStyle = '#1a2038'; c.fillRect(GATE.x - 34, GATE.y - 50, 8, 80); c.fillRect(GATE.x + 26, GATE.y - 50, 8, 80);
+        c.fillStyle = on ? (st.gate.ok ? 'rgba(59,255,158,.3)' : 'rgba(255,59,78,.3)') : 'rgba(251,191,36,.08)'; c.fillRect(GATE.x - 26, GATE.y - 50, 52, 80);
+      }
+      if(mode === 'medium' && st.cnt) Object.keys(st.cnt).sort().forEach((k, i) => S.pill(c, `${k}: ${st.cnt[k]}`, B.x + B.w/2, 220 + i*44, {bg:S.flashing('c'+k, .3) ? '#3bff9e' : CUST[k], color:'#05070e', size:12}));
+      if(mode === 'hard' && st.avgIn){ S.text(c, st.avgIn.length ? `(${st.avgIn.join(' + ')}) / ${st.avgIn.length}` : '', B.x + B.w/2, B.y + 66, {size:10, color:'#8a93b8', weight:'400'});
+        if(st.a !== undefined) S.text(c, 'a = ' + S.fmt(st.a), B.x + B.w/2, B.y + 104, {size:22, font:'Bungee', weight:'400', color:'#fbbf24'}); }
+      if(st.phase) S.pill(c, st.phase, 520, 24, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
+    },
+    play(S){
+      const rows = S.rows('orders'), st = S.store;
+      const os = rows.map((r, i) => S.spawn({kind:'card', data:r, w:150, h:30, color:CUST[r.customer], text:`${r.customer} ₹${r.amount} ${r.status}`, size:10, x:IN.x + IN.w/2, y:IN.y + 40 + i*56, z:2, spd:260}));
+      const ctl = S.ctrl(); const pallet = []; let pulled = 0;
+      st.phase = 'STATION 1 runs first';
+      if(mode !== 'medium') st.sums = {};
+      os.forEach(e => ctl.do(S.T.cl(() => {
+        e.z = 3;
+        e.do(S.T.mv(IN.x + IN.w + 16, 300), S.T.mv(A.x + A.w/2, 300), S.T.wt(.2), S.T.cl(() => {
+          const r = e.data;
+          if(mode !== 'easy' && r.status !== 'paid'){ S.bubble(e, `status = '${r.status}' ✖`, '#ff3b4e', .9, false); const k = pulled++; S.reject(e, A.x + 50 + k*80, 488, 30, .4); return; }
+          if(mode === 'medium'){ const k = pallet.length; pallet.push(e); S.bubble(e, 'paid ✔', '#3bff9e', .6); e.do(S.T.mv(P.x + P.w/2, P.y + 34 + k*44), S.T.cl(S.done)); return; }
+          st.sums[r.customer] = (st.sums[r.customer] || 0) + r.amount;
+          S.bubble(e, `+${r.amount} → ${r.customer}`, CUST[r.customer], .6);
+          e.do(S.T.sc(.3, .2), S.T.fd(0, .15), S.T.cl(S.done));
+        }));
+      }), S.T.wt(1.05)));
+      const out = [];
+      S.after(() => os.every(o => o.finished), () => {
+        const c2 = S.ctrl().do(S.T.wt(.4));
+        if(mode !== 'medium'){
+          c2.do(S.T.cl(() => { st.phase = 'STATION 1 writes the pallet: one row per customer'; }));
+          Object.keys(st.sums).sort().forEach((k, i) => c2.do(S.T.cl(() => {
+            const card = S.spawn({kind:'card', w:150, h:32, color:CUST[k], text:`${k} · total ${st.sums[k]}`, x:A.x + A.w/2, y:A.y + 172 + i*28, z:4, spd:300, data:{customer:k, total:st.sums[k]}});
+            card.do(S.T.mv(P.x + P.w/2, P.y + 40 + i*48)); pallet.push(card);
+          }), S.T.wt(.45)));
+          c2.do(S.T.wt(.4), S.T.cl(() => { st.sums = null; }));
+        }
+        if(mode === 'easy' || mode === 'hard'){
+          if(mode === 'hard'){
+            c2.do(S.T.cl(() => { st.phase = 'STATION 2 (avg_t) reads the totals pallet'; st.avgIn = []; }));
+            c2.do(S.T.cl(() => pallet.forEach((p, i) => { const ch = S.spawn({kind:'chip', text:String(p.data.total), x:p.x, y:p.y, z:7, spd:360, bg:'#fbbf24'});
+              ch.do(S.T.wt(i*.35), S.T.mv(B.x + B.w/2, B.y + 70), S.T.cl(() => st.avgIn.push(p.data.total)), S.T.fd(0, .1), S.T.cl(S.done)); })),
+              S.T.un(() => st.avgIn.length === pallet.length), S.T.wt(.3),
+              S.T.cl(() => { st.a = pallet.reduce((s, p) => s + p.data.total, 0)/pallet.length; }), S.T.wt(.6));
+          }
+          c2.do(S.T.cl(() => { st.phase = mode === 'easy' ? 'outer query filters the derived table' : 'final SELECT compares each total with a'; }));
+          c2.do(S.T.cl(() => { pallet.forEach(p => c2.do(S.T.cl(() => {
+            const lim = mode === 'easy' ? 500 : st.a, ok = p.data.total > lim;
+            p.do(S.T.mv(GATE.x, GATE.y), S.T.wt(.2), S.T.cl(() => { st.gate = {t:S.time, ok}; S.bubble(p, `${p.data.total} ${ok ? '>' : '≤'} ${S.fmt(lim)}`, ok ? '#3bff9e' : '#ff3b4e', .8, ok);
+              if(ok){ out.push(p); S.deliver(p, [p.data.customer, p.data.total], RES.x + RES.w/2, GATE.y); } else p.do(S.T.mv(GATE.x, 470), S.T.fd(.3, .3), S.T.cl(S.done)); }));
+          }), S.T.wt(.25), S.T.un(() => p.finished || p.delivered)));
+            c2.do(S.T.cl(() => { st.queued = true; })); }));
+        } else {
+          c2.do(S.T.cl(() => { st.phase = 'STATION 2 groups the paid pallet'; st.cnt = {}; }));
+          pallet.forEach(p => c2.do(S.T.cl(() => p.do(S.T.mv(B.x + B.w/2, 300), S.T.cl(() => { st.cnt[p.data.customer] = (st.cnt[p.data.customer] || 0) + 1; S.flash('c' + p.data.customer); p.counted = true; }), S.T.fd(0, .2))), S.T.wt(.45)));
+          c2.do(S.T.un(() => pallet.every(p => p.counted)), S.T.wt(.3), S.T.cl(() => {
+            Object.keys(st.cnt).sort().forEach((k, i) => c2.do(S.T.cl(() => out.push(S.chip(`${k} · ${st.cnt[k]}`, B.x + B.w/2, 220 + i*44, RES.x + RES.w/2, 330, [k, st.cnt[k]]))), S.T.wt(.4)));
+            c2.do(S.T.cl(() => { st.queued = true; }));
+          }));
+        }
+      });
+      S.finishWhen(() => st.queued && out.every(o => o.delivered) && pallet.every(p => p.finished || mode === 'medium' || p.delivered));
+    }
+  };
+}
+SQLGAME.init({ slug:'14-assembly-line', levels:[level('easy'), level('medium'), level('hard')] });
+})();
+
+</script>
+</body>
+</html>

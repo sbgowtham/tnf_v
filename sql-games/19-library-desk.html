@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Desk · INSERT · UPDATE · DELETE | SQL Arcade</title>
+<meta name="description" content="Learn SQL INSERT, UPDATE and DELETE by changing a library shelf and reading it back with SELECT.">
+<meta property="og:title" content="Library Desk: an animated SQL game">
+<meta property="og:description" content="Learn SQL INSERT, UPDATE and DELETE by changing a library shelf and reading it back with SELECT.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<script type="application/json" id="game-data">{"title": "Library Desk", "intro": "Not every statement reads. <code>INSERT<\/code> adds rows, <code>UPDATE<\/code> changes values in rows that match a <code>WHERE<\/code>, and <code>DELETE<\/code> removes rows. Each level runs the changes on the shelf, then a <code>SELECT<\/code> reads the new state.", "tips": [["UPDATE without WHERE", "<code>UPDATE books SET copies = 0<\/code> with no WHERE changes <b>every<\/b> row. Always write the WHERE first."], ["DELETE is forever", "There's no undo outside a transaction. Run the same WHERE as a SELECT first to see what you're about to delete."], ["Order of statements matters", "In the hard level, deleting first means the UPDATE never sees Malgudi Days. Statements run top to bottom."]], "tables": [{"name": "books", "cols": ["id", "title", "copies"], "rows": [[1, "Dune", 3], [2, "Gitanjali", 1], [3, "Malgudi Days", 0], [4, "Wings of Fire", 5], [5, "The Guide", 2]]}], "levels": [{"diff": "easy", "title": "New Arrival", "sql": "INSERT INTO books (id, title, copies)\nVALUES (6, 'Ponniyin Selvan', 4);\n\nSELECT * FROM books;", "brief": "A new book arrives at the desk. <code>INSERT<\/code> slots it onto the shelf as row 6, then <code>SELECT *<\/code> reads the whole shelf back.", "cols": ["id", "title", "copies"], "answer": [[1, "Dune", 3], [2, "Gitanjali", 1], [3, "Malgudi Days", 0], [4, "Wings of Fire", 5], [5, "The Guide", 2], [6, "Ponniyin Selvan", 4]], "ordered": false}, {"diff": "medium", "title": "Restock the Thin Ones", "sql": "UPDATE books\nSET copies = copies + 2\nWHERE copies < 2;\n\nSELECT * FROM books;", "brief": "The librarian checks every book. Only rows matching <code>copies &lt; 2<\/code> get two more copies; the rest are left untouched.", "cols": ["id", "title", "copies"], "answer": [[1, "Dune", 3], [2, "Gitanjali", 3], [3, "Malgudi Days", 2], [4, "Wings of Fire", 5], [5, "The Guide", 2]], "ordered": false}, {"diff": "hard", "title": "Shelf Clean-up", "sql": "DELETE FROM books WHERE copies = 0;\n\nUPDATE books SET copies = copies - 1\nWHERE title = 'Dune';\n\nSELECT title, copies FROM books\nORDER BY copies DESC, title;", "brief": "Two changes in sequence: retire every book with zero copies, then lend out one copy of Dune. Finally read the shelf back, most copies first.", "cols": ["title", "copies"], "answer": [["Wings of Fire", 5], ["Dune", 2], ["The Guide", 2], ["Gitanjali", 1]], "ordered": true}]}</script>
+<script src="list.js"></script>
+<script src="engine.js"></script>
+<script>
+/* Library Desk: INSERT / UPDATE / DELETE */
+(function(){
+const SHELF = {x:210, y:40, w:430, h:360}, DESK = {x:210, y:448, w:430, h:72};
+const slotY = k => SHELF.y + 52 + k*50, ROWX = SHELF.x + SHELF.w/2;
+const STMT = {x:664, y:40, w:170, h:170};
+const RES = {x:846, y:230, w:142, h:200};
+const BIN = {x:664, y:430, w:170, h:90};
+const SPINE = ['#facc15','#60a5fa','#f472b6','#a3e635','#fb923c','#22d3ee'];
+
+function drawRow(c, e, S){
+  const w = 380, h = 40, col = SPINE[(e.data.id - 1) % SPINE.length];
+  c.fillStyle = e.dead ? '#3a1018' : '#111830'; S.rr(c, -w/2, -h/2, w, h, 6); c.fill();
+  c.strokeStyle = e.dead ? '#ff3b4e' : S.flashing('r' + e.data.id, .5) ? '#3bff9e' : '#2b3558'; c.lineWidth = 2; c.stroke();
+  c.fillStyle = col; c.fillRect(-w/2 + 8, -h/2 + 6, 10, h - 12);
+  S.text(c, `${e.data.id}`, -w/2 + 34, 0, {size:11, color:'#5b6696'});
+  S.text(c, e.data.title, -w/2 + 50, 0, {size:13, color:'#fff', align:'left'});
+  const n = e.data.copies;
+  for(let k = 0; k < Math.min(n, 6); k++){ c.fillStyle = col; c.globalAlpha = .85; c.fillRect(w/2 - 92 + k*9, -11, 6, 22); c.globalAlpha = 1; }
+  S.pill(c, `copies ${n}`, w/2 - 30, 0, {bg:n === 0 ? '#ff3b4e' : '#2a3150', size:9});
+  return true;
+}
+
+function level(mode){
+  return {
+    draw(c, S){
+      S.panel(c, SHELF.x, SHELF.y, SHELF.w, SHELF.h, {title:'books', color:'#facc15'});
+      S.panel(c, DESK.x, DESK.y, DESK.w, DESK.h, {title:'DESK', color:'#5b6280'});
+      S.panel(c, STMT.x, STMT.y, STMT.w, STMT.h, {title:'RUNNING', color:'#facc15'});
+      if(mode === 'hard') S.lot(c, BIN.x, BIN.y, BIN.w, BIN.h, 'DELETED', '#ff3b4e');
+      S.panel(c, RES.x, RES.y, RES.w, RES.h, {title:'RESULT', color:'#3bff9e'});
+    },
+    over(c, S){
+      const st = S.store;
+      if(st.stmt){ const lines = st.stmt.split('\n'); lines.forEach((l, i) => S.text(c, l, STMT.x + STMT.w/2, STMT.y + 40 + i*20, {size:10.5, color:i ? '#cfe6ff' : '#facc15'})); }
+      if(st.scanY !== undefined){ c.save(); c.strokeStyle = '#facc15'; c.lineWidth = 2; c.shadowColor = '#facc15'; c.shadowBlur = 12; S.rr(c, ROWX - 196, st.scanY - 24, 392, 48, 8); c.stroke(); c.restore(); }
+      if(st.phase) S.pill(c, st.phase, ROWX, 420, {bg:'rgba(5,7,14,.92)', color:'#ffcc33', size:11});
+    },
+    play(S){
+      const rows = S.rows('books').map(r => Object.assign({}, r)), st = S.store;
+      let shelf = rows.map((r, k) => S.spawn({kind:'row', data:r, x:ROWX, y:slotY(k), z:2, spd:260}));
+      const ctl = S.ctrl().do(S.T.wt(.4)), out = [];
+      const scan = (test, act, gap=.55) => shelf.forEach(e => ctl.do(S.T.cl(() => { st.scanY = e.y; const hit = test(e.data); if(hit) act(e); else S.bubble(e, 'WHERE ✖ skip', '#5b6280', .45, false); }), S.T.wt(gap)));
+      if(mode === 'easy'){
+        ctl.do(S.T.cl(() => { st.stmt = 'INSERT INTO books\nVALUES (6,\n\'Ponniyin Selvan\', 4)'; st.phase = 'a new row arrives at the desk'; }));
+        ctl.do(S.T.cl(() => { const e = S.spawn({kind:'row', data:{id:6, title:'Ponniyin Selvan', copies:4}, x:ROWX, y:DESK.y + 50, z:3, alpha:0, spd:200});
+          e.do(S.T.fd(1, .3), S.T.wt(.3), S.T.mv(ROWX, slotY(5)), S.T.cl(() => { S.flash('r6'); S.bubble(e, 'INSERTED ✔', '#3bff9e', .8); })); shelf.push(e); }), S.T.wt(2));
+      } else if(mode === 'medium'){
+        ctl.do(S.T.cl(() => { st.stmt = 'UPDATE books\nSET copies = copies + 2\nWHERE copies < 2'; st.phase = 'UPDATE visits every row; WHERE picks which change'; }), S.T.wt(.5));
+        scan(r => r.copies < 2, e => { const was = e.data.copies; e.data.copies += 2; S.flash('r' + e.data.id); S.bubble(e, `${was} < 2 ✔ → ${e.data.copies}`, '#3bff9e', .8); }, .75);
+      } else {
+        ctl.do(S.T.cl(() => { st.stmt = 'DELETE FROM books\nWHERE copies = 0'; st.phase = 'statement 1 of 3'; }), S.T.wt(.5));
+        scan(r => r.copies === 0, e => { e.dead = true; S.bubble(e, 'copies = 0 → DELETE', '#ff3b4e', .9, false); e.do(S.T.wt(.4), S.T.mv(BIN.x + BIN.w/2, BIN.y + 50, 300), S.T.sc(.45, .2), S.T.fd(.35, .2), S.T.cl(() => { e.gone = true; })); });
+        ctl.do(S.T.un(() => shelf.filter(e => e.dead).every(e => e.gone)), S.T.cl(() => { shelf = shelf.filter(e => !e.dead); shelf.forEach((e, k) => e.do(S.T.mv(ROWX, slotY(k)))); st.scanY = undefined; }), S.T.wt(.7));
+        ctl.do(S.T.cl(() => { st.stmt = 'UPDATE books\nSET copies = copies - 1\nWHERE title = \'Dune\''; st.phase = 'statement 2 of 3'; }), S.T.wt(.5));
+        ctl.do(S.T.cl(() => shelf.forEach(e => ctl.do(S.T.cl(() => { st.scanY = e.y; if(e.data.title === 'Dune'){ e.data.copies -= 1; S.flash('r' + e.data.id); S.bubble(e, 'Dune → copies − 1', '#3bff9e', .8); } }), S.T.wt(.45)))));
+        ctl.do(S.T.cl(() => ctl.do(S.T.cl(() => { st.scanY = undefined; st.stmt = 'SELECT title, copies\nORDER BY copies DESC,\ntitle'; st.phase = 'statement 3 of 3: read it back, sorted';
+          shelf.sort((a, b) => b.data.copies - a.data.copies || (a.data.title < b.data.title ? -1 : 1)); shelf.forEach((e, k) => e.do(S.T.mv(ROWX + 0, slotY(k), 200))); }), S.T.wt(1.4), S.T.cl(readBack))));
+      }
+      if(mode !== 'hard') ctl.do(S.T.cl(() => { st.scanY = undefined; st.stmt = 'SELECT * FROM books'; st.phase = 'read the shelf back'; }), S.T.wt(.5), S.T.cl(readBack));
+      function readBack(){
+        shelf.forEach(e => ctl.do(S.T.cl(() => { const r = e.data, vals = mode === 'hard' ? [r.title, r.copies] : [r.id, r.title, r.copies]; const h = S.chip(vals.join(' · '), e.x + 120, e.y, RES.x + RES.w/2, RES.y + 110, vals, '#facc15'); out.push(h); e.ch = h; }),
+          S.T.wt(.2), S.T.un(() => e.ch && e.ch.delivered)));
+        ctl.do(S.T.cl(() => { st.queued = true; }));
+      }
+      S.finishWhen(() => st.queued && out.every(c => c.delivered));
+    }
+  };
+}
+SQLGAME.init({
+  slug:'19-library-desk',
+  drawEntity(c, e, S){ return e.kind === 'row' ? drawRow(c, e, S) : false; },
+  levels:[level('easy'), level('medium'), level('hard')]
+});
+})();
+
+</script>
+</body>
+</html>
