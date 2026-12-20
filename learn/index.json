@@ -1,5 +1,12 @@
 [
   {
+    "title": "SQL Arcade",
+    "desc": "60 animated SQL games",
+    "href": "/sql-games/",
+    "icon": "🕹️",
+    "color": "#ede9fe"
+  },
+  {
     "title": "System Design ctrlz",
     "desc": "How ctrlz works",
     "file": "ctrlz-stack-demo.html",
