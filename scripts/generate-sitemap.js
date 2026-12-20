@@ -28,6 +28,7 @@ function esc(s) {
 
 function lastmodOf(filePath) {
   try {
+    if (fs.statSync(filePath).isDirectory()) filePath = path.join(filePath, 'index.html');
     return fs.statSync(filePath).mtime.toISOString().slice(0, 10);
   } catch (e) {
     return null;
@@ -89,6 +90,18 @@ function main() {
     urls.push(urlEntry(`${SITE_URL}${urlPath}`, { priority: 0.6, lastmod: lastmodOf(filePath) }));
   }
 
+  // SQL Arcade game pages, from the shared catalogue (the hub itself comes from learn/index.json)
+  let arcadeCount = 0;
+  const arcadeList = path.join(ROOT, 'sql-games', 'list.js');
+  if (fs.existsSync(arcadeList)) {
+    for (const m of fs.readFileSync(arcadeList, 'utf8').matchAll(/slug:'([^']+)'/g)) {
+      const filePath = path.join(ROOT, 'sql-games', `${m[1]}.html`);
+      if (!fs.existsSync(filePath)) continue;
+      urls.push(urlEntry(`${SITE_URL}/sql-games/${m[1]}.html`, { priority: 0.6, lastmod: lastmodOf(filePath) }));
+      arcadeCount++;
+    }
+  }
+
   // Question pages, from the slug manifest — the same source index.html uses for its links
   const slugsPath = path.join(ROOT, 'questions', 'slugs.json');
   if (!fs.existsSync(slugsPath)) {
@@ -122,7 +135,7 @@ function main() {
   const robots = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;
   fs.writeFileSync(path.join(ROOT, 'robots.txt'), robots, 'utf8');
 
-  console.log(`Wrote sitemap.xml — ${urls.length} URL(s) (${listingPagesFound} listing page(s), ${learnItems.length} /learn, ${slugValues.length} questions, ${STATIC_PAGES.length} static)`);
+  console.log(`Wrote sitemap.xml — ${urls.length} URL(s) (${listingPagesFound} listing page(s), ${learnItems.length} /learn, ${slugValues.length} questions, ${arcadeCount} arcade games, ${STATIC_PAGES.length} static)`);
   console.log(`Wrote robots.txt — pointing to ${SITE_URL}/sitemap.xml`);
 }
 

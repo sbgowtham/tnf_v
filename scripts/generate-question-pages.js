@@ -94,7 +94,18 @@ function stripLeadingFiller(text) {
  * tagged JOIN/GROUP BY/SUM) used to produce identical titles. Kept under
  * TITLE_MAX chars total so search results don't truncate it.
  */
-function buildTitle(companyDisplay, questionText) {
+const TITLES = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(QUESTIONS_DIR, 'titles.json'), 'utf8')); }
+  catch (e) { return {}; }
+})();
+
+/** Hand-written headline from questions/titles.json, if any. */
+function headline(company, q) {
+  return TITLES[`${company.id}:${q.id}`] || null;
+}
+
+function buildTitle(companyDisplay, questionText, head) {
+  if (head) return `${head} | ${companyDisplay} SQL`;
   const suffix = ' | TableNotFound';
   const prefix = `${companyDisplay}: `;
   const budget = TITLE_MAX - prefix.length - suffix.length;
@@ -149,6 +160,15 @@ const STATIC_OVERRIDES_CSS = `
 .cta-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.75rem}
 .cta-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:20px;border:none;cursor:pointer;font-family:var(--ff);font-size:13px;font-weight:700;text-decoration:none;background:linear-gradient(135deg,#7c5cfc,#c45cfc);color:#fff;box-shadow:0 3px 12px rgba(124,92,252,.35);transition:transform .18s}
 .cta-btn:hover{transform:translateY(-2px)}
+.q-by{font-size:12.5px;color:var(--t3);margin-top:.35rem}
+.q-by a{color:var(--t2);font-weight:600}
+.related{margin-top:2rem;padding:1.25rem 1.4rem;border-radius:16px;background:rgba(255,255,255,.55);border:var(--bdr)}
+.related h2{font-size:15px;font-weight:800;margin:0 0 .6rem;color:var(--text)}
+.related ul{margin:0;padding-left:1.1rem}
+.related li{margin:.45rem 0;font-size:14px;line-height:1.5}
+.related a{color:#6d4ef0;font-weight:600;text-decoration:none}
+.related a:hover{text-decoration:underline}
+.rel-meta{font-size:12px;color:var(--t3)}
 .cta-btn.secondary{background:rgba(255,255,255,.65);color:var(--t2);border:var(--bdr);box-shadow:none}
 `;
 
@@ -200,11 +220,91 @@ function renderSteps(steps, uc) {
     </div>`).join('');
 }
 
+// ── related content (internal links that genuinely help the reader) ─────
+
+const BLOG_RULES = [
+  [/RANK|ROW_NUMBER|NTILE/i, 'row-number-vs-rank-vs-dense-rank'],
+  [/EXISTS|NOT IN|WHERE IN|Subquery/i, 'in-vs-exists-vs-join'],
+  [/LEFT JOIN|OUTER JOIN|CROSS JOIN/i, 'left-join-where-clause-trap'],
+  [/COUNT|COALESCE|IS NULL|IS NOT NULL/i, 'count-star-vs-count-column-null-trap'],
+  [/UNION|INTERSECT|EXCEPT/i, 'union-vs-union-all-silent-row-drop'],
+  [/date|strftime|julianday/i, 'between-timestamps-missing-last-day'],
+  [/HAVING/i, 'where-vs-having-execution-order'],
+  [/NULLIF|AVG/i, 'nullif-sentinel-values-division-by-zero'],
+  [/CAST|SUBSTR|INSTR/i, 'cast-silent-truncation-trap'],
+  [/Window|OVER|LAG|LEAD|VALUE|ROWS BETWEEN|RANGE/i, 'group-by-vs-window-functions-collapsed-rows'],
+  [/Gaps|Island|streak/i, 'gaps-and-islands-consecutive-streaks'],
+];
+
+function loadBlogTitles() {
+  const out = {};
+  try {
+    for (const e of JSON.parse(fs.readFileSync(path.join(ROOT, 'learn', 'index.json'), 'utf8'))) {
+      if (e.href && e.href.startsWith('/blog/')) out[e.href.slice(6, -5)] = { href: e.href, title: e.title };
+    }
+  } catch (e) {}
+  return out;
+}
+
+function loadArcade() {
+  try {
+    const txt = fs.readFileSync(path.join(ROOT, 'sql-games', 'list.js'), 'utf8');
+    return [...txt.matchAll(/n:(\d+),\s*slug:'([^']+)',\s*title:'((?:[^'\\]|\\.)*)',\s*concept:'([^']+)'/g)]
+      .map(m => ({ n: +m[1], slug: m[2], title: m[3].replace(/\\'/g, "'"), concept: m[4] }));
+  } catch (e) { return []; }
+}
+
+const BLOGS = loadBlogTitles();
+const ARCADE = loadArcade();
+let ALL_ENTRIES = []; // [{slug, company, q}] filled in main()
+
+const norm = s => s.toUpperCase().replace(/[^A-Z_ ]/g, ' ').replace(/\s+/g, ' ').trim();
+const GENERIC = new Set(['JOIN', 'GROUP BY', 'ORDER BY', 'WHERE', 'COUNT', 'SUM', 'CTE', 'WINDOW FUNCTIONS']);
+
+function relatedFor(company, q, slug) {
+  const mine = (q.cc || []).map(norm);
+  const specific = mine.filter(c => !GENERIC.has(c));
+  const score = other => (other.q.cc || []).map(norm)
+    .reduce((n, c) => n + (mine.includes(c) ? (GENERIC.has(c) ? 1 : 3) : 0), 0);
+  const questions = ALL_ENTRIES
+    .filter(e => e.slug !== slug)
+    .map(e => ({ e, s: score(e) }))
+    .filter(x => x.s >= 3)
+    .sort((a, b) => b.s - a.s || (a.e.slug < b.e.slug ? -1 : 1))
+    .slice(0, 3).map(x => x.e);
+  const ccText = (q.cc || []).join(' | ');
+  const blogs = [];
+  for (const [re, b] of BLOG_RULES) {
+    if (BLOGS[b] && re.test(ccText) && !blogs.includes(BLOGS[b])) blogs.push(BLOGS[b]);
+    if (blogs.length === 2) break;
+  }
+  const games = ARCADE.map(g => {
+    const toks = g.concept.split('·').map(norm);
+    const hit = specific.filter(c => toks.some(t => t === c || (t.length > 3 && (t.includes(c) || c.includes(t))))).length;
+    return { g, hit };
+  }).filter(x => x.hit).sort((a, b) => b.hit - a.hit || a.g.n - b.g.n).slice(0, 2).map(x => x.g);
+  return { questions, blogs, games };
+}
+
+function renderRelated(rel) {
+  const items = [];
+  for (const e of rel.questions) {
+    const h = headline(e.company, e.q) || truncateWords(tx(e.q.question, 'en'), 80);
+    items.push(`<li><a href="/questions/${e.slug}.html">${esc(h)}</a> <span class="rel-meta">${esc(cap(e.company.name))} · ${esc(e.q.diff)}</span></li>`);
+  }
+  for (const b of rel.blogs) items.push(`<li><a href="${b.href}">${esc(b.title)}</a> <span class="rel-meta">guide</span></li>`);
+  for (const g of rel.games) items.push(`<li><a href="/sql-games/${g.slug}.html">See it animated: ${esc(g.title)}</a> <span class="rel-meta">SQL Arcade · ${esc(g.concept)}</span></li>`);
+  if (!items.length) return '';
+  return `<section class="related"><h2>Keep practising</h2><ul>${items.join('')}</ul></section>`;
+}
+
 function buildPage({ company, q, slug, homeCSS, learnLinksHTML }) {
   const companyDisplay = cap(company.name);
   const questionText = tx(q.question, 'en');
   const storyText = tx(q.story, 'en');
-  const title = buildTitle(companyDisplay, questionText);
+  const head = headline(company, q);
+  const title = buildTitle(companyDisplay, questionText, head);
+  const rel = relatedFor(company, q, slug);
   const description = buildDescription(companyDisplay, q, questionText);
   const canonical = `${SITE_URL}/questions/${slug}.html`;
   const uc = company.c || '#7c5cfc';
@@ -217,6 +317,20 @@ function buildPage({ company, q, slug, homeCSS, learnLinksHTML }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">
+<meta name="author" content="Gowtham">
+<meta property="og:title" content="${esc(head || title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:type" content="article">
+<script type="application/ld+json">${JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'LearningResource',
+  name: head || questionText, description, url: canonical,
+  learningResourceType: 'practice question', educationalLevel: q.diff,
+  teaches: (q.cc || []).join(', '), inLanguage: 'en', isAccessibleForFree: true,
+  author: { '@type': 'Person', name: 'Gowtham', url: `${SITE_URL}/about.html`,
+            sameAs: ['https://www.linkedin.com/in/sbgowtham/', 'https://x.com/gowthamdata'] },
+  isPartOf: { '@type': 'WebSite', name: 'TableNotFound', url: `${SITE_URL}/` },
+}).replace(/</g, '\\u003c')}</script>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 ${homeCSS}
@@ -238,8 +352,9 @@ ${buildNavHTML(learnLinksHTML)}
       <span class="diff-${esc(q.diff)}">${esc(q.diff)}</span>
       ${(q.cc || []).map(c => `<span class="chip">${esc(c)}</span>`).join('')}
     </div>
-    <h1 class="q-h1">${esc(questionText)}</h1>
+    <h1 class="q-h1">${esc(head || questionText)}</h1>
     <p class="q-sub">${esc(companyDisplay)} · ${esc(company.sub || '')} — practice this real-world SQL scenario live in your browser.</p>
+    <p class="q-by">By <a href="/about.html">Gowtham</a> · every query on this page is run against real SQLite before it's published</p>
   </div>
 
   ${storyText ? `<div class="story" style="--uc:${uc}">
@@ -260,6 +375,8 @@ ${buildNavHTML(learnLinksHTML)}
 
   <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin:1.5rem 0 .75rem">⚡ Step-by-Step Walkthrough</div>
   ${renderSteps(q.steps || [], uc)}
+
+  ${renderRelated(rel)}
 
   <div class="cta-row">
     <a class="cta-btn" href="/">▶ Practice this live</a>
@@ -441,6 +558,12 @@ function renderListingPage(baseHtml, { page, totalPages, items, startIndex, tota
   const pageQuestions = items.map(({ company, q }) => ({ uid: company.id, qid: q.id }));
   html = html.replace(/let PAGE_QUESTIONS = \[[^\]]*\];/, `let PAGE_QUESTIONS = ${JSON.stringify(pageQuestions)};`);
   html = html.replace(/let START_INDEX = \d+;/, `let START_INDEX = ${startIndex};`);
+  // Homepage intro + "new" link live on page 1 only, so pages 2+ don't duplicate them.
+  html = html.replace(/<span id="hq-count">\d+<\/span>/, `<span id="hq-count">${total}</span>`);
+  if (page > 1) {
+    html = html.replace(/<!--HOME-INTRO-->[\s\S]*?<!--\/HOME-INTRO-->\n?/, '<!--HOME-INTRO--><!--/HOME-INTRO-->\n');
+    html = html.replace(/\s*<a class="hero-new"[^>]*>[^<]*<\/a>/, '');
+  }
 
   return html;
 }
@@ -480,6 +603,7 @@ function main() {
   const learnLinksHTML = loadLearnLinksHTML();
 
   const expected = computeExpected(companies);
+  ALL_ENTRIES = [...expected.entries()].map(([slug, v]) => ({ slug, ...v }));
 
   let written = 0;
   const writtenSlugs = [];

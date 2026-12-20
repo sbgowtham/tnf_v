@@ -41,17 +41,30 @@ const PAGES = [
   {
     slug: 'about',
     title: 'About | TableNotFound',
-    description: 'TableNotFound is a free, in-browser SQL practice tool built around real-world company scenarios — no signup, no backend, just SQL.',
+    description: 'TableNotFound is a free SQL learning site by Gowtham SB: company-style practice questions, animated SQL games and guides, all running live in your browser.',
     h1: 'About TableNotFound',
     body: `
-      <p>TableNotFound is a free tool for practicing SQL against real-world business scenarios modeled on companies like Flipkart, Uber, Netflix, Snapchat, Tinder, Myntra, and YouTube.</p>
-      <p>Every query runs entirely in your browser using SQLite compiled to WebAssembly — there's no backend, no account, and nothing you type is sent to a server. Close the tab and it's gone; open it again and start fresh.</p>
+      <p>TableNotFound is a free site for learning and practising SQL. Questions are framed as real-world business scenarios modeled on companies like Flipkart, Uber, Netflix, Swiggy, Zerodha and Airbnb, and you solve them in a live SQL editor in your browser.</p>
+      <p>Every query runs entirely in your browser using SQLite compiled to WebAssembly. There's no backend, no account, and nothing you type is sent to a server. Close the tab and it's gone; open it again and start fresh.</p>
+      <h2>What you'll find here</h2>
+      <ul>
+        <li><a href="/">SQL practice questions</a>: each one has a short business story, the table structure, sample data and a step-by-step walkthrough of the solution, usually built around a mistake that gives a wrong answer without any error (a NULL that changes a total, a window frame that ends at the current row, a join that quietly drops rows). Story and walkthrough are available in English, Tamil, Hindi and Telugu.</li>
+        <li><a href="/sql-games/">SQL Arcade</a>: animated games that show what a query does to the rows, one concept per game, with easy, medium and hard levels, a live SQLite playground and a written lesson on every page.</li>
+        <li><a href="/blog/left-join-where-clause-trap.html">SQL guides</a>: longer articles on the traps that catch experienced people, like <code>NOT IN</code> with NULLs, <code>BETWEEN</code> on timestamps, and <code>COUNT(*)</code> versus <code>COUNT(column)</code>.</li>
+        <li>Visual explainers for data engineering topics, such as the data engineering road map and data layers, under the Learn menu.</li>
+      </ul>
+      <h2>How the content is made</h2>
+      <p>Every question, guide and game is written by hand, and every query is run against real SQLite before it's published, so the results you see are what the database actually returns. Datasets are kept small enough to check by eye and include an awkward case, like a NULL, a tie or a duplicate, on purpose, because that's where real queries go wrong. When a mistake is reported, it's fixed and re-verified.</p>
       <h2>Why it exists</h2>
       <p>Most SQL practice is disconnected from why the query matters. TableNotFound frames every question as a short business story first — a supplier pricing question at Flipkart, a driver earnings question at Uber — so you're solving a problem, not just matching syntax to a pattern.</p>
       <h2>About the company scenarios</h2>
-      <p>Company names are used for scenario flavor only. These questions may or may not reflect anything actually asked at the named companies, and TableNotFound is not affiliated with, endorsed by, or sponsored by any of them.</p>
+      <p>Company names are used for scenario flavor only. These questions may or may not reflect anything actually asked at the named companies, and TableNotFound is not affiliated with, endorsed by, or sponsored by any of them. All data is fictional.</p>
       <h2>Who's behind this</h2>
-      <p>TableNotFound is built and maintained by Gowtham SB. You can find more of my work at <a href="https://linkedin.com/in/sbgowtham" target="_blank" rel="noopener">linkedin.com/in/sbgowtham</a>.</p>
+      <p>TableNotFound is built and maintained by <b>Gowtham SB</b>, a data engineering creator based in Chennai, India, who shares SQL and data engineering lessons on LinkedIn and X. Follow along there for new questions, guides and games as they're published.</p>
+      <ul>
+        <li>LinkedIn: <a href="https://www.linkedin.com/in/sbgowtham/" target="_blank" rel="noopener">linkedin.com/in/sbgowtham</a></li>
+        <li>X: <a href="https://x.com/gowthamdata" target="_blank" rel="noopener">@gowthamdata</a></li>
+      </ul>
       <p>Found a bug, have feedback, or want to suggest a company scenario? <a href="/contact.html">Get in touch</a>.</p>
     `,
   },
