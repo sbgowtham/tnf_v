@@ -3,9 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blinkit: the product_name of every product… | TableNotFound</title>
+<title>Products from Unflagged Suppliers: the NOT IN NULL Trap | Blinkit SQL</title>
 <meta name="description" content="Blinkit SQL practice question (hard): Return the product_name of every product in blinkit_products whose supplier_id has… Free, runs live in your browser.">
 <link rel="canonical" href="https://www.tablenotfound.com/questions/blinkit-productname-every-product-blinkitproducts-supplier.html">
+<meta name="author" content="Gowtham">
+<meta property="og:title" content="Products from Unflagged Suppliers: the NOT IN NULL Trap">
+<meta property="og:description" content="Blinkit SQL practice question (hard): Return the product_name of every product in blinkit_products whose supplier_id has… Free, runs live in your browser.">
+<meta property="og:url" content="https://www.tablenotfound.com/questions/blinkit-productname-every-product-blinkitproducts-supplier.html">
+<meta property="og:type" content="article">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Products from Unflagged Suppliers: the NOT IN NULL Trap","description":"Blinkit SQL practice question (hard): Return the product_name of every product in blinkit_products whose supplier_id has… Free, runs live in your browser.","url":"https://www.tablenotfound.com/questions/blinkit-productname-every-product-blinkitproducts-supplier.html","learningResourceType":"practice question","educationalLevel":"hard","teaches":"NOT IN, Subquery, LEFT JOIN, IS NOT NULL","inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"Gowtham","url":"https://www.tablenotfound.com/about.html","sameAs":["https://www.linkedin.com/in/sbgowtham/","https://x.com/gowthamdata"]},"isPartOf":{"@type":"WebSite","name":"TableNotFound","url":"https://www.tablenotfound.com/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 
@@ -63,6 +69,19 @@ body{font-family:var(--ff);color:var(--text);min-height:100vh;overflow-x:hidden;
 @keyframes pulse2{0%,100%{opacity:1}50%{opacity:.3}}
 .hero-h{font-size:clamp(30px,5vw,52px);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:.75rem}
 .hero-h em{font-style:normal;background:linear-gradient(135deg,#7c5cfc,#c45cfc,#fc5c9c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-new{display:inline-block;margin-top:1rem;font-size:13px;font-weight:700;color:#6d4ef0;text-decoration:none;background:var(--glass);border:var(--bdr);border-radius:18px;padding:6px 14px}
+.hero-new:hover{text-decoration:underline}
+.home-intro{margin-top:2.5rem;padding:1.75rem 1.75rem 1.25rem;border-radius:20px;background:rgba(255,255,255,.5);border:var(--bdr);line-height:1.7;color:var(--t2);font-size:15px}
+.home-intro h2{font-size:22px;font-weight:800;color:var(--text);margin-bottom:.5rem;letter-spacing:-.4px}
+.home-intro h3{font-size:16px;font-weight:800;color:var(--text);margin:1.5rem 0 .4rem}
+.home-intro p{margin-bottom:.75rem}
+.hi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.85rem;margin:1.25rem 0 .5rem}
+.hi-card{display:flex;flex-direction:column;gap:.3rem;padding:1rem 1.1rem;border-radius:14px;background:rgba(255,255,255,.7);border:var(--bdr);text-decoration:none;color:var(--t2);font-size:13.5px;line-height:1.55;transition:transform .18s}
+.hi-card:hover{transform:translateY(-2px)}
+.hi-card b{color:var(--text);font-size:15px}
+.hi-ic{font-size:22px}
+.hi-by{font-size:13px;color:var(--t3)}
+.hi-by a{color:#6d4ef0;font-weight:600}
 .hero-sub{font-size:15px;color:var(--t2);max-width:460px;line-height:1.75;font-weight:400}
 /* QUESTION TABLE PANEL */
 .panel{background:var(--glass);border:var(--bdr);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);backdrop-filter:var(--blur);animation:up .55s .1s cubic-bezier(.22,1,.36,1) both}
@@ -286,6 +305,15 @@ td{padding:14px 16px;vertical-align:middle}
 .cta-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.75rem}
 .cta-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:20px;border:none;cursor:pointer;font-family:var(--ff);font-size:13px;font-weight:700;text-decoration:none;background:linear-gradient(135deg,#7c5cfc,#c45cfc);color:#fff;box-shadow:0 3px 12px rgba(124,92,252,.35);transition:transform .18s}
 .cta-btn:hover{transform:translateY(-2px)}
+.q-by{font-size:12.5px;color:var(--t3);margin-top:.35rem}
+.q-by a{color:var(--t2);font-weight:600}
+.related{margin-top:2rem;padding:1.25rem 1.4rem;border-radius:16px;background:rgba(255,255,255,.55);border:var(--bdr)}
+.related h2{font-size:15px;font-weight:800;margin:0 0 .6rem;color:var(--text)}
+.related ul{margin:0;padding-left:1.1rem}
+.related li{margin:.45rem 0;font-size:14px;line-height:1.5}
+.related a{color:#6d4ef0;font-weight:600;text-decoration:none}
+.related a:hover{text-decoration:underline}
+.rel-meta{font-size:12px;color:var(--t3)}
 .cta-btn.secondary{background:rgba(255,255,255,.65);color:var(--t2);border:var(--bdr);box-shadow:none}
 
 </style>
@@ -311,6 +339,13 @@ td{padding:14px 16px;vertical-align:middle}
     <div class="dropdown" id="dropdown">
       <div class="dropdown-header">Visualizers &amp; Guides</div>
       <div id="learn-links">
+      <a class="dropdown-item" href="/sql-games/" target="_blank">
+        <div class="di-icon" style="background:#ede9fe">🕹️</div>
+        <div class="di-text">
+          <span class="di-title">SQL Arcade</span>
+          <span class="di-sub">60 animated SQL games</span>
+        </div>
+      </a>
       <a class="dropdown-item" href="/learn/ctrlz-stack-demo.html" target="_blank">
         <div class="di-icon" style="background:#fef3c7">🏗️</div>
         <div class="di-text">
@@ -429,8 +464,9 @@ td{padding:14px 16px;vertical-align:middle}
       <span class="diff-hard">hard</span>
       <span class="chip">NOT IN</span><span class="chip">Subquery</span><span class="chip">LEFT JOIN</span><span class="chip">IS NOT NULL</span>
     </div>
-    <h1 class="q-h1">Return the product_name of every product in blinkit_products whose supplier_id has never appeared in blinkit_quality_flags — meaning that supplier has zero quality complaints on record. Use a NOT IN subquery against blinkit_quality_flags, and make sure the unresolved anonymous complaint (supplier_id IS NULL) doesn't wrongly disqualify every supplier. Sort by product_name.</h1>
+    <h1 class="q-h1">Products from Unflagged Suppliers: the NOT IN NULL Trap</h1>
     <p class="q-sub">Blinkit · Supplier Quality Flags — practice this real-world SQL scenario live in your browser.</p>
+    <p class="q-by">By <a href="/about.html">Gowtham</a> · every query on this page is run against real SQLite before it's published</p>
   </div>
 
   <div class="story" style="--uc:#0c831f">
@@ -548,6 +584,8 @@ ORDER BY product_name;</code></pre>
         <div class="xpl"><div class="xpl-label">💡 Explanation</div><ul class="xpl-list"><li class="xpl-point">Adding WHERE supplier_id IS NOT NULL inside the subquery drops the anonymous complaint before it ever reaches the outer NOT IN, shrinking the list to a clean {103, 104, 105, 106} with no NULL left to poison anything.</li><li class="xpl-point">Four products come back — Amul Milk 1L, Britannia Bread, Maggi Noodles, and Parle-G Biscuits — exactly the products whose suppliers (101 and 102) never appear in blinkit_quality_flags for any reason, resolved or not.</li><li class="xpl-point">The unresolved anonymous complaint isn't lost, it's just correctly excluded from this particular check — once compliance traces it to a real supplier_id, that supplier's products will start disappearing from this list on their own, no query change needed.</li><li class="xpl-point">The general lesson: EXISTS / NOT EXISTS never has this problem because a correlated subquery compares row by row instead of building one list with AND, but if NOT IN is what you reach for, always guard the subquery's column with IS NOT NULL first.</li></ul></div>
       </div>
     </div>
+
+  <section class="related"><h2>Keep practising</h2><ul><li><a href="/questions/cred-user-find-every-reward-category-they-not-successfu.html">Missed Reward Categories with CROSS JOIN and LEFT JOIN</a> <span class="rel-meta">CRED · mid</span></li><li><a href="/questions/notion-habit-morning-meditation-build-full-calendar-seven.html">Fill Missing Habit Days with a Recursive CTE Calendar</a> <span class="rel-meta">Notion · hard</span></li><li><a href="/questions/zomato-every-restaurant-never-had-cancelled-order-meaning.html">Restaurants with No Cancelled Orders using NOT EXISTS</a> <span class="rel-meta">Zomato · mid</span></li><li><a href="/blog/in-vs-exists-vs-join.html">IN vs EXISTS vs JOIN</a> <span class="rel-meta">guide</span></li><li><a href="/blog/left-join-where-clause-trap.html">LEFT JOIN vs INNER JOIN</a> <span class="rel-meta">guide</span></li><li><a href="/sql-games/04-train-yard.html">See it animated: Train Yard</a> <span class="rel-meta">SQL Arcade · INNER JOIN · LEFT JOIN · anti-join</span></li><li><a href="/sql-games/05-haunted-hostel.html">See it animated: Haunted Hostel</a> <span class="rel-meta">SQL Arcade · NULL · IS NULL · COALESCE · COUNT(col)</span></li></ul></section>
 
   <div class="cta-row">
     <a class="cta-btn" href="/">▶ Practice this live</a>

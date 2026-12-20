@@ -3,9 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nykaa: Rank customers into four loyalty… | TableNotFound</title>
+<title>Customer Loyalty Tiers with NTILE | Nykaa SQL</title>
 <meta name="description" content="Nykaa SQL practice question (mid): Rank customers into four loyalty tiers based on total_spend, using NTILE(4) ordered by… Free, runs live in your browser.">
 <link rel="canonical" href="https://www.tablenotfound.com/questions/nykaa-rank-customers-four-loyalty-tiers-totalspend-using.html">
+<meta name="author" content="Gowtham">
+<meta property="og:title" content="Customer Loyalty Tiers with NTILE">
+<meta property="og:description" content="Nykaa SQL practice question (mid): Rank customers into four loyalty tiers based on total_spend, using NTILE(4) ordered by… Free, runs live in your browser.">
+<meta property="og:url" content="https://www.tablenotfound.com/questions/nykaa-rank-customers-four-loyalty-tiers-totalspend-using.html">
+<meta property="og:type" content="article">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Customer Loyalty Tiers with NTILE","description":"Nykaa SQL practice question (mid): Rank customers into four loyalty tiers based on total_spend, using NTILE(4) ordered by… Free, runs live in your browser.","url":"https://www.tablenotfound.com/questions/nykaa-rank-customers-four-loyalty-tiers-totalspend-using.html","learningResourceType":"practice question","educationalLevel":"mid","teaches":"NTILE, CASE WHEN, Window Functions, ORDER BY, WHERE","inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"Gowtham","url":"https://www.tablenotfound.com/about.html","sameAs":["https://www.linkedin.com/in/sbgowtham/","https://x.com/gowthamdata"]},"isPartOf":{"@type":"WebSite","name":"TableNotFound","url":"https://www.tablenotfound.com/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 
@@ -63,6 +69,19 @@ body{font-family:var(--ff);color:var(--text);min-height:100vh;overflow-x:hidden;
 @keyframes pulse2{0%,100%{opacity:1}50%{opacity:.3}}
 .hero-h{font-size:clamp(30px,5vw,52px);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:.75rem}
 .hero-h em{font-style:normal;background:linear-gradient(135deg,#7c5cfc,#c45cfc,#fc5c9c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-new{display:inline-block;margin-top:1rem;font-size:13px;font-weight:700;color:#6d4ef0;text-decoration:none;background:var(--glass);border:var(--bdr);border-radius:18px;padding:6px 14px}
+.hero-new:hover{text-decoration:underline}
+.home-intro{margin-top:2.5rem;padding:1.75rem 1.75rem 1.25rem;border-radius:20px;background:rgba(255,255,255,.5);border:var(--bdr);line-height:1.7;color:var(--t2);font-size:15px}
+.home-intro h2{font-size:22px;font-weight:800;color:var(--text);margin-bottom:.5rem;letter-spacing:-.4px}
+.home-intro h3{font-size:16px;font-weight:800;color:var(--text);margin:1.5rem 0 .4rem}
+.home-intro p{margin-bottom:.75rem}
+.hi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.85rem;margin:1.25rem 0 .5rem}
+.hi-card{display:flex;flex-direction:column;gap:.3rem;padding:1rem 1.1rem;border-radius:14px;background:rgba(255,255,255,.7);border:var(--bdr);text-decoration:none;color:var(--t2);font-size:13.5px;line-height:1.55;transition:transform .18s}
+.hi-card:hover{transform:translateY(-2px)}
+.hi-card b{color:var(--text);font-size:15px}
+.hi-ic{font-size:22px}
+.hi-by{font-size:13px;color:var(--t3)}
+.hi-by a{color:#6d4ef0;font-weight:600}
 .hero-sub{font-size:15px;color:var(--t2);max-width:460px;line-height:1.75;font-weight:400}
 /* QUESTION TABLE PANEL */
 .panel{background:var(--glass);border:var(--bdr);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);backdrop-filter:var(--blur);animation:up .55s .1s cubic-bezier(.22,1,.36,1) both}
@@ -286,6 +305,15 @@ td{padding:14px 16px;vertical-align:middle}
 .cta-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.75rem}
 .cta-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:20px;border:none;cursor:pointer;font-family:var(--ff);font-size:13px;font-weight:700;text-decoration:none;background:linear-gradient(135deg,#7c5cfc,#c45cfc);color:#fff;box-shadow:0 3px 12px rgba(124,92,252,.35);transition:transform .18s}
 .cta-btn:hover{transform:translateY(-2px)}
+.q-by{font-size:12.5px;color:var(--t3);margin-top:.35rem}
+.q-by a{color:var(--t2);font-weight:600}
+.related{margin-top:2rem;padding:1.25rem 1.4rem;border-radius:16px;background:rgba(255,255,255,.55);border:var(--bdr)}
+.related h2{font-size:15px;font-weight:800;margin:0 0 .6rem;color:var(--text)}
+.related ul{margin:0;padding-left:1.1rem}
+.related li{margin:.45rem 0;font-size:14px;line-height:1.5}
+.related a{color:#6d4ef0;font-weight:600;text-decoration:none}
+.related a:hover{text-decoration:underline}
+.rel-meta{font-size:12px;color:var(--t3)}
 .cta-btn.secondary{background:rgba(255,255,255,.65);color:var(--t2);border:var(--bdr);box-shadow:none}
 
 </style>
@@ -311,6 +339,13 @@ td{padding:14px 16px;vertical-align:middle}
     <div class="dropdown" id="dropdown">
       <div class="dropdown-header">Visualizers &amp; Guides</div>
       <div id="learn-links">
+      <a class="dropdown-item" href="/sql-games/" target="_blank">
+        <div class="di-icon" style="background:#ede9fe">🕹️</div>
+        <div class="di-text">
+          <span class="di-title">SQL Arcade</span>
+          <span class="di-sub">60 animated SQL games</span>
+        </div>
+      </a>
       <a class="dropdown-item" href="/learn/ctrlz-stack-demo.html" target="_blank">
         <div class="di-icon" style="background:#fef3c7">🏗️</div>
         <div class="di-text">
@@ -429,8 +464,9 @@ td{padding:14px 16px;vertical-align:middle}
       <span class="diff-mid">mid</span>
       <span class="chip">NTILE</span><span class="chip">CASE WHEN</span><span class="chip">Window Functions</span><span class="chip">ORDER BY</span><span class="chip">WHERE</span>
     </div>
-    <h1 class="q-h1">Rank customers into four loyalty tiers based on total_spend, using NTILE(4) ordered by total_spend descending, so the top-spending quarter becomes tier 1. Exclude any customer with a NULL total_spend entirely — they haven't made a purchase yet and shouldn't be tiered. Label tier 1 as 'Platinum', tier 2 as 'Gold', tier 3 as 'Silver', and tier 4 as 'Bronze'. Return customer_name, total_spend, and loyalty_tier, sorted by total_spend descending.</h1>
+    <h1 class="q-h1">Customer Loyalty Tiers with NTILE</h1>
     <p class="q-sub">Nykaa · Customer Loyalty Tiers — practice this real-world SQL scenario live in your browser.</p>
+    <p class="q-by">By <a href="/about.html">Gowtham</a> · every query on this page is run against real SQLite before it's published</p>
   </div>
 
   <div class="story" style="--uc:#fc2779">
@@ -534,6 +570,8 @@ ORDER BY total_spend DESC;</code></pre>
         <div class="xpl"><div class="xpl-label">💡 Explanation</div><ul class="xpl-list"><li class="xpl-point">This CASE uses the 'CASE expression WHEN value THEN ...' form rather than 'CASE WHEN condition THEN ...' — it's matching the NTILE() result against specific numbers 1, 2, 3, which is a shorter way to write what would otherwise need three separate WHEN NTILE(4) OVER (...) = 1 conditions repeating the whole window function each time.</li><li class="xpl-point">ELSE 'Bronze' quietly covers tier 4 without a WHEN 4 THEN 'Bronze' branch — that's safe here specifically because NTILE(4) can only ever produce 1, 2, 3, or 4, so ELSE and 'exactly tier 4' mean the same thing; the same ELSE shortcut would be a bug if the tier count ever changed to NTILE(5).</li><li class="xpl-point">Kavya still doesn't appear anywhere in this result — the WHERE clause filtering happens before NTILE and CASE ever run, so there was never a tier number for CASE to label in the first place.</li><li class="xpl-point">Platinum ends up with 3 customers and Bronze with 2 — the uneven group sizes from the previous step carry straight through into the labeled output, which is worth knowing before promising stakeholders 'exactly 25% of customers in each tier.'</li></ul></div>
       </div>
     </div>
+
+  <section class="related"><h2>Keep practising</h2><ul><li><a href="/questions/meesho-reseller-calculate-net-revenue-total-value-deliver.html">Reseller Net Revenue with CASE WHEN and HAVING</a> <span class="rel-meta">Meesho · hard</span></li><li><a href="/questions/notion-habit-morning-meditation-build-full-calendar-seven.html">Fill Missing Habit Days with a Recursive CTE Calendar</a> <span class="rel-meta">Notion · hard</span></li><li><a href="/questions/spotify-user-month-listeningstats-use-lag-find-users-previ.html">Month-over-Month Listening Drop with LAG</a> <span class="rel-meta">Spotify · mid</span></li><li><a href="/blog/row-number-vs-rank-vs-dense-rank.html">ROW_NUMBER vs RANK vs DENSE_RANK</a> <span class="rel-meta">guide</span></li><li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> <span class="rel-meta">guide</span></li><li><a href="/sql-games/10-cake-studio.html">See it animated: Cake Studio</a> <span class="rel-meta">SQL Arcade · CASE WHEN · bucketing · conditional SUM</span></li><li><a href="/sql-games/18-marathon-finish.html">See it animated: Marathon Finish</a> <span class="rel-meta">SQL Arcade · NTILE · LEAD · FIRST_VALUE</span></li></ul></section>
 
   <div class="cta-row">
     <a class="cta-btn" href="/">▶ Practice this live</a>

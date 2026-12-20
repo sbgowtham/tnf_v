@@ -3,9 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zepto: store in zepto_daily_sales… | TableNotFound</title>
+<title>3-Day Moving Average Revenue with ROWS BETWEEN | Zepto SQL</title>
 <meta name="description" content="Zepto SQL practice question (hard): For each store in zepto_daily_sales, excluding any row where revenue is NULL (the store… Free, runs live in your browser.">
 <link rel="canonical" href="https://www.tablenotfound.com/questions/zepto-store-zeptodailysales-excluding-any-row-where.html">
+<meta name="author" content="Gowtham">
+<meta property="og:title" content="3-Day Moving Average Revenue with ROWS BETWEEN">
+<meta property="og:description" content="Zepto SQL practice question (hard): For each store in zepto_daily_sales, excluding any row where revenue is NULL (the store… Free, runs live in your browser.">
+<meta property="og:url" content="https://www.tablenotfound.com/questions/zepto-store-zeptodailysales-excluding-any-row-where.html">
+<meta property="og:type" content="article">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"3-Day Moving Average Revenue with ROWS BETWEEN","description":"Zepto SQL practice question (hard): For each store in zepto_daily_sales, excluding any row where revenue is NULL (the store… Free, runs live in your browser.","url":"https://www.tablenotfound.com/questions/zepto-store-zeptodailysales-excluding-any-row-where.html","learningResourceType":"practice question","educationalLevel":"hard","teaches":"ROWS BETWEEN, Window Functions, PARTITION BY, COALESCE","inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"Gowtham","url":"https://www.tablenotfound.com/about.html","sameAs":["https://www.linkedin.com/in/sbgowtham/","https://x.com/gowthamdata"]},"isPartOf":{"@type":"WebSite","name":"TableNotFound","url":"https://www.tablenotfound.com/"}}</script>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 
@@ -63,6 +69,19 @@ body{font-family:var(--ff);color:var(--text);min-height:100vh;overflow-x:hidden;
 @keyframes pulse2{0%,100%{opacity:1}50%{opacity:.3}}
 .hero-h{font-size:clamp(30px,5vw,52px);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:.75rem}
 .hero-h em{font-style:normal;background:linear-gradient(135deg,#7c5cfc,#c45cfc,#fc5c9c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-new{display:inline-block;margin-top:1rem;font-size:13px;font-weight:700;color:#6d4ef0;text-decoration:none;background:var(--glass);border:var(--bdr);border-radius:18px;padding:6px 14px}
+.hero-new:hover{text-decoration:underline}
+.home-intro{margin-top:2.5rem;padding:1.75rem 1.75rem 1.25rem;border-radius:20px;background:rgba(255,255,255,.5);border:var(--bdr);line-height:1.7;color:var(--t2);font-size:15px}
+.home-intro h2{font-size:22px;font-weight:800;color:var(--text);margin-bottom:.5rem;letter-spacing:-.4px}
+.home-intro h3{font-size:16px;font-weight:800;color:var(--text);margin:1.5rem 0 .4rem}
+.home-intro p{margin-bottom:.75rem}
+.hi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.85rem;margin:1.25rem 0 .5rem}
+.hi-card{display:flex;flex-direction:column;gap:.3rem;padding:1rem 1.1rem;border-radius:14px;background:rgba(255,255,255,.7);border:var(--bdr);text-decoration:none;color:var(--t2);font-size:13.5px;line-height:1.55;transition:transform .18s}
+.hi-card:hover{transform:translateY(-2px)}
+.hi-card b{color:var(--text);font-size:15px}
+.hi-ic{font-size:22px}
+.hi-by{font-size:13px;color:var(--t3)}
+.hi-by a{color:#6d4ef0;font-weight:600}
 .hero-sub{font-size:15px;color:var(--t2);max-width:460px;line-height:1.75;font-weight:400}
 /* QUESTION TABLE PANEL */
 .panel{background:var(--glass);border:var(--bdr);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);backdrop-filter:var(--blur);animation:up .55s .1s cubic-bezier(.22,1,.36,1) both}
@@ -286,6 +305,15 @@ td{padding:14px 16px;vertical-align:middle}
 .cta-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.75rem}
 .cta-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:20px;border:none;cursor:pointer;font-family:var(--ff);font-size:13px;font-weight:700;text-decoration:none;background:linear-gradient(135deg,#7c5cfc,#c45cfc);color:#fff;box-shadow:0 3px 12px rgba(124,92,252,.35);transition:transform .18s}
 .cta-btn:hover{transform:translateY(-2px)}
+.q-by{font-size:12.5px;color:var(--t3);margin-top:.35rem}
+.q-by a{color:var(--t2);font-weight:600}
+.related{margin-top:2rem;padding:1.25rem 1.4rem;border-radius:16px;background:rgba(255,255,255,.55);border:var(--bdr)}
+.related h2{font-size:15px;font-weight:800;margin:0 0 .6rem;color:var(--text)}
+.related ul{margin:0;padding-left:1.1rem}
+.related li{margin:.45rem 0;font-size:14px;line-height:1.5}
+.related a{color:#6d4ef0;font-weight:600;text-decoration:none}
+.related a:hover{text-decoration:underline}
+.rel-meta{font-size:12px;color:var(--t3)}
 .cta-btn.secondary{background:rgba(255,255,255,.65);color:var(--t2);border:var(--bdr);box-shadow:none}
 
 </style>
@@ -311,6 +339,13 @@ td{padding:14px 16px;vertical-align:middle}
     <div class="dropdown" id="dropdown">
       <div class="dropdown-header">Visualizers &amp; Guides</div>
       <div id="learn-links">
+      <a class="dropdown-item" href="/sql-games/" target="_blank">
+        <div class="di-icon" style="background:#ede9fe">🕹️</div>
+        <div class="di-text">
+          <span class="di-title">SQL Arcade</span>
+          <span class="di-sub">60 animated SQL games</span>
+        </div>
+      </a>
       <a class="dropdown-item" href="/learn/ctrlz-stack-demo.html" target="_blank">
         <div class="di-icon" style="background:#fef3c7">🏗️</div>
         <div class="di-text">
@@ -429,8 +464,9 @@ td{padding:14px 16px;vertical-align:middle}
       <span class="diff-hard">hard</span>
       <span class="chip">ROWS BETWEEN</span><span class="chip">Window Functions</span><span class="chip">PARTITION BY</span><span class="chip">COALESCE</span>
     </div>
-    <h1 class="q-h1">For each store in zepto_daily_sales, excluding any row where revenue is NULL (the store was closed, not a zero-revenue day), compute a 3-day moving average of revenue ordered by sale_date — the average of the current trading day and the two trading days immediately before it (fewer days if not enough history exists yet). Return store_name, sale_date, revenue, and moving_avg_3day rounded to 2 decimal places, sorted by store_name and sale_date.</h1>
+    <h1 class="q-h1">3-Day Moving Average Revenue with ROWS BETWEEN</h1>
     <p class="q-sub">Zepto · Dark Store Revenue Trends — practice this real-world SQL scenario live in your browser.</p>
+    <p class="q-by">By <a href="/about.html">Gowtham</a> · every query on this page is run against real SQLite before it's published</p>
   </div>
 
   <div class="story" style="--uc:#0891b2">
@@ -538,6 +574,8 @@ ORDER BY store_name, sale_date;</code></pre>
         <div class="xpl"><div class="xpl-label">💡 Explanation</div><ul class="xpl-list"><li class="xpl-point">WHERE revenue IS NOT NULL runs before the window function ever sees a row, so the closed day disappears from Koramangala's history entirely instead of being padded with a fabricated value.</li><li class="xpl-point">ROWS BETWEEN 2 PRECEDING AND CURRENT ROW now looks back over trading days that actually happened — for 08-05 that's 08-02 (45500) and 08-03 (41000) plus 08-05 itself (48000), giving 44833.33, nowhere near the 29666.67 the 0-padded version produced.</li><li class="xpl-point">Early rows in each partition — 08-01 and 08-02 for both stores — don't have two full preceding trading days yet, so the frame just uses however many exist so far, which is why moving_avg_3day equals the raw revenue on the very first day of each store's history.</li><li class="xpl-point">Indiranagar's numbers are identical in both the trap and fix versions because it never had a closed day — this bug stays completely invisible unless the data actually has a gap, which is exactly why it can sit undetected in a dashboard until a store shuts for a day.</li></ul></div>
       </div>
     </div>
+
+  <section class="related"><h2>Keep practising</h2><ul><li><a href="/questions/spotify-user-month-listeningstats-use-lag-find-users-previ.html">Month-over-Month Listening Drop with LAG</a> <span class="rel-meta">Spotify · mid</span></li><li><a href="/questions/urbancompany-ignoring-cancelled-bookings-return-one-row-custome.html">First and Second Service per Customer with NTH_VALUE</a> <span class="rel-meta">Urban Company · hard</span></li><li><a href="/questions/groww-user-portfoliosnapshots-ignoring-any-row-where.html">First and Last Portfolio Value with FIRST_VALUE and LAST_VALUE</a> <span class="rel-meta">Groww · mid</span></li><li><a href="/blog/count-star-vs-count-column-null-trap.html">COUNT(*) vs COUNT(column)</a> <span class="rel-meta">guide</span></li><li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> <span class="rel-meta">guide</span></li><li><a href="/sql-games/01-pizza-patrol.html">See it animated: Pizza Patrol</a> <span class="rel-meta">SQL Arcade · WHERE · AND · OR · IN · BETWEEN</span></li><li><a href="/sql-games/05-haunted-hostel.html">See it animated: Haunted Hostel</a> <span class="rel-meta">SQL Arcade · NULL · IS NULL · COALESCE · COUNT(col)</span></li></ul></section>
 
   <div class="cta-row">
     <a class="cta-btn" href="/">▶ Practice this live</a>
