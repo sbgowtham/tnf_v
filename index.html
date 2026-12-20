@@ -66,6 +66,19 @@ body{font-family:var(--ff);color:var(--text);min-height:100vh;overflow-x:hidden;
 @keyframes pulse2{0%,100%{opacity:1}50%{opacity:.3}}
 .hero-h{font-size:clamp(30px,5vw,52px);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:.75rem}
 .hero-h em{font-style:normal;background:linear-gradient(135deg,#7c5cfc,#c45cfc,#fc5c9c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-new{display:inline-block;margin-top:1rem;font-size:13px;font-weight:700;color:#6d4ef0;text-decoration:none;background:var(--glass);border:var(--bdr);border-radius:18px;padding:6px 14px}
+.hero-new:hover{text-decoration:underline}
+.home-intro{margin-top:2.5rem;padding:1.75rem 1.75rem 1.25rem;border-radius:20px;background:rgba(255,255,255,.5);border:var(--bdr);line-height:1.7;color:var(--t2);font-size:15px}
+.home-intro h2{font-size:22px;font-weight:800;color:var(--text);margin-bottom:.5rem;letter-spacing:-.4px}
+.home-intro h3{font-size:16px;font-weight:800;color:var(--text);margin:1.5rem 0 .4rem}
+.home-intro p{margin-bottom:.75rem}
+.hi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.85rem;margin:1.25rem 0 .5rem}
+.hi-card{display:flex;flex-direction:column;gap:.3rem;padding:1rem 1.1rem;border-radius:14px;background:rgba(255,255,255,.7);border:var(--bdr);text-decoration:none;color:var(--t2);font-size:13.5px;line-height:1.55;transition:transform .18s}
+.hi-card:hover{transform:translateY(-2px)}
+.hi-card b{color:var(--text);font-size:15px}
+.hi-ic{font-size:22px}
+.hi-by{font-size:13px;color:var(--t3)}
+.hi-by a{color:#6d4ef0;font-weight:600}
 .hero-sub{font-size:15px;color:var(--t2);max-width:460px;line-height:1.75;font-weight:400}
 /* QUESTION TABLE PANEL */
 .panel{background:var(--glass);border:var(--bdr);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);backdrop-filter:var(--blur);animation:up .55s .1s cubic-bezier(.22,1,.36,1) both}
@@ -316,6 +329,7 @@ td{padding:14px 16px;vertical-align:middle}
     <div class="hero-tag"><span class="hero-dot"></span>Free · In-browser · No signup</div>
     <h1 class="hero-h">Practice SQL with<br><em>real company scenarios.</em></h1>
     <p class="hero-sub">Click any question below, write SQL, run it live in your browser, and understand every concept in your language.</p>
+    <a class="hero-new" href="/sql-games/">🕹️ New: SQL Arcade, 60 animated SQL games →</a>
   </div>
 
   <!-- QUESTION TABLE -->
@@ -448,6 +462,21 @@ td{padding:14px 16px;vertical-align:middle}
 
   <!-- QUESTION VIEW — appears below the table when a row is clicked -->
   <div id="qview" style="display:none"></div>
+<!--HOME-INTRO-->
+  <section class="home-intro" aria-labelledby="hi-h">
+    <h2 id="hi-h">Learn SQL by solving real problems</h2>
+    <p>TableNotFound is a free place to get genuinely good at SQL. There's nothing to install and no account to create: the database is SQLite running inside your browser, so every query you write runs instantly and nothing leaves your machine.</p>
+    <div class="hi-grid">
+      <a class="hi-card" href="#tbody"><span class="hi-ic">🧩</span><b><span id="hq-count">40</span> practice questions</b><span>Each one starts with a short business story and real tables. Solve it in the live editor, then read the step-by-step walkthrough of the solution.</span></a>
+      <a class="hi-card" href="/sql-games/"><span class="hi-ic">🕹️</span><b>SQL Arcade</b><span>Animated games that show what each clause does to your rows, from WHERE and GROUP BY to window frames, recursion and transactions.</span></a>
+      <a class="hi-card" href="/blog/left-join-where-clause-trap.html"><span class="hi-ic">📝</span><b>SQL guides</b><span>The mistakes that give wrong answers without an error: NOT IN with NULLs, BETWEEN on timestamps, COUNT(*) vs COUNT(column) and more.</span></a>
+    </div>
+    <h3>What makes these questions different</h3>
+    <p>Most practice questions only check whether you know a keyword. These are built around the moment a query <em>looks</em> right and isn't: a NULL that quietly changes an average, a LEFT JOIN that turns into an INNER JOIN because of a WHERE clause, a ranking that breaks on ties. Every dataset includes an awkward case like that on purpose, and every expected result is produced by running the query in real SQLite, never typed by hand.</p>
+    <p>Stories and walkthroughs are available in English, Tamil, Hindi and Telugu, with SQL terms kept in English so what you learn carries straight over to work and interviews.</p>
+    <p class="hi-by">Built and maintained by <a href="/about.html">Gowtham SB</a> · follow on <a href="https://www.linkedin.com/in/sbgowtham/" target="_blank" rel="noopener">LinkedIn</a> and <a href="https://x.com/gowthamdata" target="_blank" rel="noopener">X</a> for new questions.</p>
+  </section>
+<!--/HOME-INTRO-->
 </div>
 
 <script>

@@ -2,23 +2,28 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.tablenotfound.com/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/page/2.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/page/3.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/page/4.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/learn/ctrlz-stack-demo.html</loc>
@@ -37,282 +42,582 @@
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/row-number-vs-rank-vs-dense-rank.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/in-vs-exists-vs-join.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/left-join-where-clause-trap.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/count-star-vs-count-column-null-trap.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/union-vs-union-all-silent-row-drop.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/between-timestamps-missing-last-day.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/where-vs-having-execution-order.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/nullif-sentinel-values-division-by-zero.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/numbers-stored-as-text-sorting-trap.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/group-by-vs-window-functions-collapsed-rows.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/gaps-and-islands-consecutive-streaks.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/blog/cast-silent-truncation-trap.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/01-pizza-patrol.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/02-baggage-claim.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/03-candy-factory.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/04-train-yard.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/05-haunted-hostel.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/06-rocket-rankings.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/07-cargo-river.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/08-claw-arcade.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/09-spy-agency.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/10-cake-studio.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/11-badge-scanner.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/12-parcel-post.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/13-fishing-derby.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/14-assembly-line.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/15-office-tower.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/16-rescue-tower.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/17-outfit-mixer.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/18-marathon-finish.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/19-library-desk.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/20-sign-painter.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/21-juice-bar.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/22-guest-list.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/23-pet-shelter.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/24-school-merger.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/25-movie-night.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/26-food-trucks.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/27-weather-station.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/28-exam-hall.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/29-pie-shop.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/30-streak-tracker.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/31-sensor-logs.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/32-bus-depot.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/33-phone-book.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/34-band-lineup.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/35-coin-sorter.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/36-gym-membership.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/37-stock-ticker.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/38-leaderboard.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/39-savings-jar.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/40-delivery-median.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/41-relay-race.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/42-pancake-stack.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/43-report-card.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/44-talent-show.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/45-coffee-club.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/46-app-funnel.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/47-flavor-poll.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/48-arcade-sessions.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/49-room-booking.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/50-folder-tree.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/51-bakery-calendar.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/52-playlist-match.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/53-price-tags.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/54-cleanup-crew.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/55-window-display.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/56-bank-vault.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/57-grade-calculator.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/58-order-receipts.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/59-email-domains.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tablenotfound.com/sql-games/60-election-night.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/uber-total-earnings-driver-show-top-3-earning-drivers.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/uber-rider-calculate-total-number-trips-theyve-taken.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/snapchat-age-group-calculate-percentage-time-spent-sending.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/tinder-user-count-total-number-likes-they-sent-others.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/netflix-tv-show-calculate-completion-percentage-users.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/youtube-video-calculate-percentage-viewers-watched-until.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/myntra-products-total-sales-quantity-greater-average.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/flipkart-suppliers-average-product-unit-price-greater-categ.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/techcorp-employee-display-name-department-latest-performanc.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/amazon-customer-calculate-total-number-orders-order-amoun.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/meesho-reseller-calculate-net-revenue-total-value-deliver.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/ola-trips-table-sometimes-multiple-rows-tripid-logged.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/spotify-user-month-listeningstats-use-lag-find-users-previ.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/duolingo-user-learningactivity-calculate-totalxp-sum-xpearn.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/airbnb-every-pair-reservations-listing-stay-dates-genuine.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/zomato-every-restaurant-never-had-cancelled-order-meaning.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/groww-user-portfoliosnapshots-ignoring-any-row-where.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/nykaa-rank-customers-four-loyalty-tiers-totalspend-using.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/unacademy-student-mocktestscores-nonnull-score-calculate.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/notion-habit-morning-meditation-build-full-calendar-seven.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/bookmyshow-every-movietitle-thisweekscreenings-brand-new.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/cred-user-find-every-reward-category-they-not-successfu.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/zepto-store-zeptodailysales-excluding-any-row-where.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/swiggy-using-subquery-clause-first-compute-kitchenname.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/razorpay-merchantname-razorpaymerchanttxns-compute-avgfee.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/zerodha-account-zerodhaclients-where-accounttype-corporate.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/blinkit-productname-every-product-blinkitproducts-supplier.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/cars24-carmodel-price-number-aliased-every-listing-cars24.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/policybazaar-customername-policybazaarpurchases-count-number.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/practo-reconcile-doctors-table-appointments-so-every.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/freshworks-leads-valid-wellformed-email-address-one-actually.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/urbancompany-every-service-using-only-jobs-actually-finished.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/urbancompany-partnername-return-totaljobs-completedjobs-cancell.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/urbancompany-ignoring-cancelled-bookings-return-one-row-custome.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/rapido-treat-day-active-when-rides-0-regardless-whether.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/rapido-every-row-compute-earnings3day-sum-settled-earning.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/rapido-compute-captains-totalearnings-sumearnings-keeping.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/delhivery-awb-hub-pincode-every-shipment-pin-code-not-valid.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/delhivery-hub-return-shipments-delivered-nonnull-transitdays.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/questions/delhivery-normalize-destcity-uppertrimreplacedestcity-collap.html</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/about.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/contact.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/terms.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://www.tablenotfound.com/privacy.html</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <priority>0.3</priority>
   </url>
 </urlset>

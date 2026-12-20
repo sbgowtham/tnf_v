@@ -50,6 +50,7 @@ The user regularly asks two things, almost verbatim:
    "
    ```
    Zero hits required before moving on. If it finds something, fix it and re-run — don't assume one pass caught everything.
+4b. **Add a headline to `questions/titles.json`** — key `"<company>:<id>"`, a short human title naming the task and the technique (e.g. `"Remove Duplicate Trips with ROW_NUMBER"`). It becomes the page `<title>`/H1 (the URL slug is still derived from the question text, so titles can be edited without breaking links). Missing entries fall back to the old auto-fragment title.
 5. **Add an entry to `questions/index.json`**: `{id, name, sub, c (hex color, pick something visually distinct from existing ones), difficulty}`.
 6. **Validate**: `node scripts/validate-questions.js` — must show 0 failures for the new file (2 pre-existing unrelated failures on netflix/youtube are expected and not yours to fix unless asked). If the table count is below 5 rows, expand the dataset (don't just accept the failure) — and if you add rows after already writing the explain text, go back and fix any explain bullets that cite specific counts (row totals, "how many survive" etc.) so they match the final data.
 7. **Regenerate static pages**: `node scripts/generate-question-pages.js` — this rebuilds every `questions/*.html` page, updates `questions/slugs.json`, and rebuilds the paginated listing (`index.html` + `questions/page/N.html`).
@@ -119,6 +120,12 @@ The user regularly asks two things, almost verbatim:
 10. `group-by-vs-window-functions-collapsed-rows.html` — `GROUP BY` collapses rows you still needed; SQLite silently allows mixing an aggregate into a per-row SELECT with no `GROUP BY` at all
 
 Good next blog candidates: implicit type coercion beyond the TEXT-numbers case (e.g. comparing genuinely different types, or a DISTINCT-on-multiple-columns misconception), self-join gaps-and-islands (consecutive-run detection), subquery-in-FROM vs JOIN (correctness/readability trade-off), correlated subquery performance (N+1-style row-by-row re-execution), `CAST` failure/truncation behavior.
+
+## Site quality notes (added 2026-12-20, after an AdSense "low value content" rejection)
+- Question pages now carry: hand-written headline (`questions/titles.json`), author byline, JSON-LD, and a "Keep practising" block (related questions by shared concept, matching blog guides, matching SQL Arcade games) — all built by `generate-question-pages.js`.
+- `index.html` has a `<!--HOME-INTRO-->` block (page 1 only; the generator strips it from `questions/page/N.html`) and a `hero-new` link to the arcade.
+- `sql-games/` (SQL Arcade, 60 games) is built outside this repo by a Python builder; each game page has a static `<article id="lesson">` and is listed in the sitemap via `sql-games/list.js`. The hub is in the Learn menu via `learn/index.json`.
+- `generate-sitemap.js` uses file mtimes for `lastmod`; in a fresh clone every file is "today", so restore real dates for untouched files before regenerating if that matters.
 
 ## Key scripts (all in `scripts/`)
 - `generate-question-pages.js` — rebuilds all `questions/*.html`, `slugs.json`, `index.html`, `questions/page/N.html`. Run after any question or index.json change.
