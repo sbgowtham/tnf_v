@@ -12,9 +12,61 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/31-sensor-logs.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/31-sensor-logs.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Sensor Logs: Dedup · ROW_NUMBER per partition · HAVING COUNT > 1", "description": "Learn SQL de-duplication: ROW_NUMBER per partition to keep the latest row, and GROUP BY HAVING to find duplicates.", "url": "https://www.tablenotfound.com/sql-games/31-sensor-logs.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "Dedup · ROW_NUMBER per partition · HAVING COUNT > 1", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Dedup · ROW_NUMBER per partition · HAVING COUNT &gt; 1</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 31 · 3 levels, every result checked in SQLite</p>
+<p>Three sensors send temperature pings, and the network sometimes sends the same ping twice. Learn the two everyday fixes: rank rows inside each sensor to keep the newest, and group identical rows to catch the copies.</p>
+<p>Learn SQL de-duplication: ROW_NUMBER per partition to keep the latest row, and GROUP BY HAVING to find duplicates. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>logs</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>sensor</th><th>ts</th><th>temp</th></tr></thead><tbody><tr><td>A</td><td>10:00</td><td>21</td></tr><tr><td>A</td><td>10:05</td><td>22</td></tr><tr><td>A</td><td>10:10</td><td>24</td></tr><tr><td>B</td><td>10:00</td><td>30</td></tr><tr><td>B</td><td>10:05</td><td>29</td></tr><tr><td>C</td><td>10:00</td><td>18</td></tr><tr><td>C</td><td>10:00</td><td>18</td></tr><tr><td>B</td><td>10:05</td><td>29</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Number the Pings</h3>
+<p>Each sensor gets its own lane, newest ping first, numbered from 1. Numbering restarts in every lane.</p>
+<pre><code>SELECT sensor, ts, temp,
+       ROW_NUMBER() OVER (PARTITION BY sensor
+                          ORDER BY ts DESC) AS rn
+FROM logs;</code></pre>
+<p class="rcap">Result: 8 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>sensor</th><th>ts</th><th>temp</th><th>rn</th></tr></thead><tbody><tr><td>A</td><td>10:10</td><td>24</td><td>1</td></tr><tr><td>A</td><td>10:05</td><td>22</td><td>2</td></tr><tr><td>A</td><td>10:00</td><td>21</td><td>3</td></tr><tr><td>B</td><td>10:05</td><td>29</td><td>1</td></tr><tr><td>B</td><td>10:05</td><td>29</td><td>2</td></tr><tr><td>B</td><td>10:00</td><td>30</td><td>3</td></tr><tr><td>C</td><td>10:00</td><td>18</td><td>1</td></tr><tr><td>C</td><td>10:00</td><td>18</td><td>2</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Latest Reading</h3>
+<p>Same lanes, then keep only rn = 1: the newest ping from every sensor. Everything else fades out.</p>
+<pre><code>WITH r AS (
+  SELECT sensor, ts, temp,
+         ROW_NUMBER() OVER (PARTITION BY sensor
+                            ORDER BY ts DESC) AS rn
+  FROM logs
+)
+SELECT sensor, ts, temp FROM r WHERE rn = 1;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>sensor</th><th>ts</th><th>temp</th></tr></thead><tbody><tr><td>A</td><td>10:10</td><td>24</td></tr><tr><td>B</td><td>10:05</td><td>29</td></tr><tr><td>C</td><td>10:00</td><td>18</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Catch the Copies</h3>
+<p>Identical pings land in the same bin. Bins holding more than one ping are the duplicates.</p>
+<pre><code>SELECT sensor, ts, temp, COUNT(*) AS copies
+FROM logs
+GROUP BY sensor, ts, temp
+HAVING COUNT(*) &gt; 1;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>sensor</th><th>ts</th><th>temp</th><th>copies</th></tr></thead><tbody><tr><td>B</td><td>10:05</td><td>29</td><td>2</td></tr><tr><td>C</td><td>10:00</td><td>18</td><td>2</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Latest per group.</b> <code>ROW_NUMBER() OVER (PARTITION BY sensor ORDER BY ts DESC)</code> puts the newest row at rn = 1 for every sensor.</li><li><b>Exact duplicates.</b> <code>GROUP BY</code> every column + <code>HAVING COUNT(*) &gt; 1</code> lists rows that appear more than once.</li><li><b>Ties need a tiebreaker.</b> Two identical rows get rn 1 and 2 in no promised order. That's fine here because they're identical.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/row-number-vs-rank-vs-dense-rank.html">ROW_NUMBER vs RANK vs DENSE_RANK</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/count-star-vs-count-column-null-trap.html">COUNT(*) vs COUNT(column)</a> (guide on the TableNotFound blog)</li>
+<li><a href="30-streak-tracker.html">Game 30: Streak Tracker</a>, Gaps &amp; islands · day − ROW_NUMBER()</li>
+<li><a href="29-pie-shop.html">Game 29: Pie Shop</a>, SUM OVER () · PARTITION BY · % of total</li>
+<li><a href="28-exam-hall.html">Game 28: Exam Hall</a>, PERCENT_RANK · CUME_DIST · top X%</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Sensor Logs", "intro": "Three sensors send temperature pings, and the network sometimes sends the same ping twice. Learn the two everyday fixes: rank rows inside each sensor to keep the newest, and group identical rows to catch the copies.", "tips": [["Latest per group", "<code>ROW_NUMBER() OVER (PARTITION BY sensor ORDER BY ts DESC)<\/code> puts the newest row at rn = 1 for every sensor."], ["Exact duplicates", "<code>GROUP BY<\/code> every column + <code>HAVING COUNT(*) &gt; 1<\/code> lists rows that appear more than once."], ["Ties need a tiebreaker", "Two identical rows get rn 1 and 2 in no promised order. That's fine here because they're identical."]], "tables": [{"name": "logs", "cols": ["sensor", "ts", "temp"], "rows": [["A", "10:00", 21], ["A", "10:05", 22], ["A", "10:10", 24], ["B", "10:00", 30], ["B", "10:05", 29], ["C", "10:00", 18], ["C", "10:00", 18], ["B", "10:05", 29]]}], "levels": [{"diff": "easy", "title": "Number the Pings", "sql": "SELECT sensor, ts, temp,\n       ROW_NUMBER() OVER (PARTITION BY sensor\n                          ORDER BY ts DESC) AS rn\nFROM logs;", "brief": "Each sensor gets its own lane, newest ping first, numbered from 1. Numbering restarts in every lane.", "cols": ["sensor", "ts", "temp", "rn"], "answer": [["A", "10:10", 24, 1], ["A", "10:05", 22, 2], ["A", "10:00", 21, 3], ["B", "10:05", 29, 1], ["B", "10:05", 29, 2], ["B", "10:00", 30, 3], ["C", "10:00", 18, 1], ["C", "10:00", 18, 2]], "ordered": false}, {"diff": "medium", "title": "Latest Reading", "sql": "WITH r AS (\n  SELECT sensor, ts, temp,\n         ROW_NUMBER() OVER (PARTITION BY sensor\n                            ORDER BY ts DESC) AS rn\n  FROM logs\n)\nSELECT sensor, ts, temp FROM r WHERE rn = 1;", "brief": "Same lanes, then keep only rn = 1: the newest ping from every sensor. Everything else fades out.", "cols": ["sensor", "ts", "temp"], "answer": [["A", "10:10", 24], ["B", "10:05", 29], ["C", "10:00", 18]], "ordered": false}, {"diff": "hard", "title": "Catch the Copies", "sql": "SELECT sensor, ts, temp, COUNT(*) AS copies\nFROM logs\nGROUP BY sensor, ts, temp\nHAVING COUNT(*) > 1;", "brief": "Identical pings land in the same bin. Bins holding more than one ping are the duplicates.", "cols": ["sensor", "ts", "temp", "copies"], "answer": [["B", "10:05", 29, 2], ["C", "10:00", 18, 2]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

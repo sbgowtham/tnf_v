@@ -12,9 +12,61 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/34-band-lineup.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/34-band-lineup.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Band Lineup: GROUP_CONCAT · ORDER BY inside · DISTINCT", "description": "Learn SQL GROUP_CONCAT to combine strings per group, with ORDER BY inside the aggregate and DISTINCT.", "url": "https://www.tablenotfound.com/sql-games/34-band-lineup.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "GROUP_CONCAT · ORDER BY inside · DISTINCT", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: GROUP_CONCAT · ORDER BY inside · DISTINCT</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 34 · 3 levels, every result checked in SQLite</p>
+<p><code>GROUP_CONCAT</code> is the aggregate that <b>glues text</b>: every member that drops into a band's bin gets added to that band's name tag. You can choose the separator, the order and whether to drop repeats.</p>
+<p>Learn SQL GROUP_CONCAT to combine strings per group, with ORDER BY inside the aggregate and DISTINCT. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>members</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>band</th><th>name</th><th>joined</th><th>instrument</th></tr></thead><tbody><tr><td>Echo Park</td><td>Ravi</td><td>2019</td><td>guitar</td></tr><tr><td>Echo Park</td><td>Meena</td><td>2017</td><td>vocals</td></tr><tr><td>Echo Park</td><td>Sam</td><td>2021</td><td>drums</td></tr><tr><td>Neon Tide</td><td>Kiran</td><td>2020</td><td>bass</td></tr><tr><td>Neon Tide</td><td>Lata</td><td>2018</td><td>vocals</td></tr><tr><td>Paper Kites</td><td>Zoe</td><td>2016</td><td>guitar</td></tr><tr><td>Paper Kites</td><td>Om</td><td>2022</td><td>guitar</td></tr><tr><td>Paper Kites</td><td>Ira</td><td>2019</td><td>keys</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Who&#x27;s in the Band</h3>
+<p>Members walk into their band's room and get added to the band's lineup string as they arrive.</p>
+<pre><code>SELECT band, COUNT(*) AS size,
+       GROUP_CONCAT(name, &#x27;, &#x27;) AS lineup
+FROM members
+GROUP BY band;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>band</th><th>size</th><th>lineup</th></tr></thead><tbody><tr><td>Echo Park</td><td>3</td><td>Ravi, Meena, Sam</td></tr><tr><td>Neon Tide</td><td>2</td><td>Kiran, Lata</td></tr><tr><td>Paper Kites</td><td>3</td><td>Zoe, Om, Ira</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: By Seniority</h3>
+<p>Same rooms, but the string is built in <code>joined</code> order: founding members first.</p>
+<pre><code>SELECT band,
+       GROUP_CONCAT(name, &#x27; → &#x27; ORDER BY joined) AS seniority
+FROM members
+GROUP BY band;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>band</th><th>seniority</th></tr></thead><tbody><tr><td>Echo Park</td><td>Meena → Ravi → Sam</td></tr><tr><td>Neon Tide</td><td>Lata → Kiran</td></tr><tr><td>Paper Kites</td><td>Zoe → Ira → Om</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Doubled Up</h3>
+<p>Which bands have two people on the same instrument? Fewer distinct instruments than members gives it away.</p>
+<pre><code>SELECT band,
+       GROUP_CONCAT(DISTINCT instrument) AS instruments
+FROM members
+GROUP BY band
+HAVING COUNT(DISTINCT instrument) &lt; COUNT(*);</code></pre>
+<p class="rcap">Result: 1 row, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>band</th><th>instruments</th></tr></thead><tbody><tr><td>Paper Kites</td><td>guitar,keys</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Separator.</b> <code>GROUP_CONCAT(name, ', ')</code>. The default separator is a comma with no space.</li><li><b>Order inside.</b> SQLite 3.44+ supports <code>GROUP_CONCAT(name ORDER BY joined)</code>. Without it, the order is whatever rows arrive in.</li><li><b>Other databases.</b> PostgreSQL calls it <code>STRING_AGG</code>, MySQL <code>GROUP_CONCAT</code>, SQL Server <code>STRING_AGG</code>.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/duolingo-user-learningactivity-calculate-totalxp-sum-xpearn.html">Duolingo SQL question (mid)</a>: For each user in learning_activity, calculate total_xp as the sum of xp_earned (treating a NULL xp_earned, from a streak-freeze day, as 0). …</li>
+<li><a href="/questions/netflix-tv-show-calculate-completion-percentage-users.html">netflix SQL question (mid)</a>: For each TV show, calculate the completion percentage based on users who started Episode 1 versus users who watched the final episode. Round…</li>
+<li><a href="/questions/policybazaar-customername-policybazaarpurchases-count-number.html">PolicyBazaar SQL question (hard)</a>: For each customer_name in policybazaar_purchases, count the number of DISTINCT policy_category values they&#x27;ve purchased and sum their premiu…</li>
+<li><a href="/blog/numbers-stored-as-text-sorting-trap.html">Numbers Stored as TEXT</a> (guide on the TableNotFound blog)</li>
+<li><a href="32-bus-depot.html">Game 32: Bus Depot</a>, UNION ALL unpivot · UNION dedup</li>
+<li><a href="36-gym-membership.html">Game 36: Gym Membership</a>, date() modifiers · +N days · julianday</li>
+<li><a href="38-leaderboard.html">Game 38: Leaderboard</a>, INSERT OR IGNORE · ON CONFLICT DO UPDATE</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Band Lineup", "intro": "<code>GROUP_CONCAT<\/code> is the aggregate that <b>glues text<\/b>: every member that drops into a band's bin gets added to that band's name tag. You can choose the separator, the order and whether to drop repeats.", "tips": [["Separator", "<code>GROUP_CONCAT(name, ', ')<\/code>. The default separator is a comma with no space."], ["Order inside", "SQLite 3.44+ supports <code>GROUP_CONCAT(name ORDER BY joined)<\/code>. Without it, the order is whatever rows arrive in."], ["Other databases", "PostgreSQL calls it <code>STRING_AGG<\/code>, MySQL <code>GROUP_CONCAT<\/code>, SQL Server <code>STRING_AGG<\/code>."]], "tables": [{"name": "members", "cols": ["band", "name", "joined", "instrument"], "rows": [["Echo Park", "Ravi", 2019, "guitar"], ["Echo Park", "Meena", 2017, "vocals"], ["Echo Park", "Sam", 2021, "drums"], ["Neon Tide", "Kiran", 2020, "bass"], ["Neon Tide", "Lata", 2018, "vocals"], ["Paper Kites", "Zoe", 2016, "guitar"], ["Paper Kites", "Om", 2022, "guitar"], ["Paper Kites", "Ira", 2019, "keys"]]}], "levels": [{"diff": "easy", "title": "Who's in the Band", "sql": "SELECT band, COUNT(*) AS size,\n       GROUP_CONCAT(name, ', ') AS lineup\nFROM members\nGROUP BY band;", "brief": "Members walk into their band's room and get added to the band's lineup string as they arrive.", "cols": ["band", "size", "lineup"], "answer": [["Echo Park", 3, "Ravi, Meena, Sam"], ["Neon Tide", 2, "Kiran, Lata"], ["Paper Kites", 3, "Zoe, Om, Ira"]], "ordered": false}, {"diff": "medium", "title": "By Seniority", "sql": "SELECT band,\n       GROUP_CONCAT(name, ' → ' ORDER BY joined) AS seniority\nFROM members\nGROUP BY band;", "brief": "Same rooms, but the string is built in <code>joined<\/code> order: founding members first.", "cols": ["band", "seniority"], "answer": [["Echo Park", "Meena → Ravi → Sam"], ["Neon Tide", "Lata → Kiran"], ["Paper Kites", "Zoe → Ira → Om"]], "ordered": false}, {"diff": "hard", "title": "Doubled Up", "sql": "SELECT band,\n       GROUP_CONCAT(DISTINCT instrument) AS instruments\nFROM members\nGROUP BY band\nHAVING COUNT(DISTINCT instrument) < COUNT(*);", "brief": "Which bands have two people on the same instrument? Fewer distinct instruments than members gives it away.", "cols": ["band", "instruments"], "answer": [["Paper Kites", "guitar,keys"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

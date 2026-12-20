@@ -12,9 +12,55 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/11-badge-scanner.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/11-badge-scanner.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Badge Scanner: LIKE · % and _ wildcards · NOT LIKE", "description": "Learn SQL LIKE pattern matching with % and _ wildcards and NOT LIKE using conference badges.", "url": "https://www.tablenotfound.com/sql-games/11-badge-scanner.html", "learningResourceType": "interactive game", "educationalLevel": "Beginner", "teaches": "LIKE · % and _ wildcards · NOT LIKE", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: LIKE · % and _ wildcards · NOT LIKE</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 11 · 3 levels, every result checked in SQLite</p>
+<p><code>LIKE</code> compares text against a <b>pattern</b>. <code>%</code> means "any run of characters, even none" and <code>_</code> means "exactly one character". Each badge slides under the scanner, which lights up the letters the pattern pins down.</p>
+<p>Learn SQL LIKE pattern matching with % and _ wildcards and NOT LIKE using conference badges. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>attendees</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>name</th><th>city</th><th>email</th></tr></thead><tbody><tr><td>1</td><td>Sanjay</td><td>Bengaluru</td><td>sanjay@gmail.com</td></tr><tr><td>2</td><td>Kavya</td><td>Chennai</td><td>kavya@outlook.com</td></tr><tr><td>3</td><td>Sara</td><td>Mumbai</td><td>sara@gmail.com</td></tr><tr><td>4</td><td>Rahul</td><td>Bengaluru</td><td>rahul@yahoo.com</td></tr><tr><td>5</td><td>Meera</td><td>Delhi</td><td>meera@gmail.com</td></tr><tr><td>6</td><td>Harish</td><td>Hyderabad</td><td>harish@company.in</td></tr><tr><td>7</td><td>Lakshmi</td><td>Bengaluru</td><td>lakshmi@gmail.com</td></tr><tr><td>8</td><td>Sneha</td><td>Pune</td><td>sneha@outlook.com</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Starts With S</h3>
+<p>The VIP list wants everyone whose name starts with S. The pattern pins the first letter; <code>%</code> accepts whatever comes after.</p>
+<pre><code>SELECT name
+FROM attendees
+WHERE name LIKE &#x27;S%&#x27;;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Sanjay</td></tr><tr><td>Sara</td></tr><tr><td>Sneha</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Gmail Only</h3>
+<p>Now the pattern is pinned at the <b>end</b>. A leading <code>%</code> means the scanner doesn't care what comes before <code>@gmail.com</code>.</p>
+<pre><code>SELECT name, email
+FROM attendees
+WHERE email LIKE &#x27;%@gmail.com&#x27;;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>email</th></tr></thead><tbody><tr><td>Sanjay</td><td>sanjay@gmail.com</td></tr><tr><td>Sara</td><td>sara@gmail.com</td></tr><tr><td>Meera</td><td>meera@gmail.com</td></tr><tr><td>Lakshmi</td><td>lakshmi@gmail.com</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Second Letter A</h3>
+<p><code>_</code> is exactly one character, so <code>'_a%'</code> means "second letter is a". Then a second scanner rejects anyone from a city starting with B.</p>
+<pre><code>SELECT name, city
+FROM attendees
+WHERE name LIKE &#x27;_a%&#x27;
+  AND city NOT LIKE &#x27;B%&#x27;;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>city</th></tr></thead><tbody><tr><td>Kavya</td><td>Chennai</td></tr><tr><td>Sara</td><td>Mumbai</td></tr><tr><td>Harish</td><td>Hyderabad</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>% vs _.</b> <code>'S%'</code> = starts with S. <code>'_a%'</code> = any first letter, then a. <code>'%com'</code> = ends with com.</li><li><b>Case in SQLite.</b> SQLite's <code>LIKE</code> ignores case for plain English letters, so <code>'s%'</code> also finds Sanjay. Many other databases are case-sensitive.</li><li><b>Leading % is slow.</b> <code>LIKE '%gmail.com'</code> can't use an index, so the database must check every row. Prefix patterns like <code>'S%'</code> can.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/zerodha-account-zerodhaclients-where-accounttype-corporate.html">Zerodha SQL question (mid)</a>: For each account in zerodha_clients where account_type is &#x27;corporate&#x27;, return client_name and email for accounts that either use a personal …</li>
+<li><a href="13-fishing-derby.html">Game 13: Fishing Derby</a>, MIN · MAX · COUNT(DISTINCT) · GROUP BY 2 cols</li>
+<li><a href="03-candy-factory.html">Game 03: Candy Factory</a>, GROUP BY · COUNT · SUM · AVG · HAVING</li>
+<li><a href="19-library-desk.html">Game 19: Library Desk</a>, INSERT · UPDATE · DELETE</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Badge Scanner", "intro": "<code>LIKE<\/code> compares text against a <b>pattern<\/b>. <code>%<\/code> means \"any run of characters, even none\" and <code>_<\/code> means \"exactly one character\". Each badge slides under the scanner, which lights up the letters the pattern pins down.", "tips": [["% vs _", "<code>'S%'<\/code> = starts with S. <code>'_a%'<\/code> = any first letter, then a. <code>'%com'<\/code> = ends with com."], ["Case in SQLite", "SQLite's <code>LIKE<\/code> ignores case for plain English letters, so <code>'s%'<\/code> also finds Sanjay. Many other databases are case-sensitive."], ["Leading % is slow", "<code>LIKE '%gmail.com'<\/code> can't use an index, so the database must check every row. Prefix patterns like <code>'S%'<\/code> can."]], "tables": [{"name": "attendees", "cols": ["id", "name", "city", "email"], "rows": [[1, "Sanjay", "Bengaluru", "sanjay@gmail.com"], [2, "Kavya", "Chennai", "kavya@outlook.com"], [3, "Sara", "Mumbai", "sara@gmail.com"], [4, "Rahul", "Bengaluru", "rahul@yahoo.com"], [5, "Meera", "Delhi", "meera@gmail.com"], [6, "Harish", "Hyderabad", "harish@company.in"], [7, "Lakshmi", "Bengaluru", "lakshmi@gmail.com"], [8, "Sneha", "Pune", "sneha@outlook.com"]]}], "levels": [{"diff": "easy", "title": "Starts With S", "sql": "SELECT name\nFROM attendees\nWHERE name LIKE 'S%';", "brief": "The VIP list wants everyone whose name starts with S. The pattern pins the first letter; <code>%<\/code> accepts whatever comes after.", "cols": ["name"], "answer": [["Sanjay"], ["Sara"], ["Sneha"]], "ordered": false}, {"diff": "medium", "title": "Gmail Only", "sql": "SELECT name, email\nFROM attendees\nWHERE email LIKE '%@gmail.com';", "brief": "Now the pattern is pinned at the <b>end<\/b>. A leading <code>%<\/code> means the scanner doesn't care what comes before <code>@gmail.com<\/code>.", "cols": ["name", "email"], "answer": [["Sanjay", "sanjay@gmail.com"], ["Sara", "sara@gmail.com"], ["Meera", "meera@gmail.com"], ["Lakshmi", "lakshmi@gmail.com"]], "ordered": false}, {"diff": "hard", "title": "Second Letter A", "sql": "SELECT name, city\nFROM attendees\nWHERE name LIKE '_a%'\n  AND city NOT LIKE 'B%';", "brief": "<code>_<\/code> is exactly one character, so <code>'_a%'<\/code> means \"second letter is a\". Then a second scanner rejects anyone from a city starting with B.", "cols": ["name", "city"], "answer": [["Kavya", "Chennai"], ["Sara", "Mumbai"], ["Harish", "Hyderabad"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

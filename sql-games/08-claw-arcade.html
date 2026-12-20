@@ -12,9 +12,58 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/08-claw-arcade.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/08-claw-arcade.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Claw Arcade: DISTINCT · UNION · UNION ALL · EXCEPT", "description": "Learn SQL DISTINCT, UNION vs UNION ALL, and EXCEPT with toys from two claw machines.", "url": "https://www.tablenotfound.com/sql-games/08-claw-arcade.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "DISTINCT · UNION · UNION ALL · EXCEPT", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: DISTINCT · UNION · UNION ALL · EXCEPT</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 08 · 3 levels, every result checked in SQLite</p>
+<p>Two claw machines, two tables of prizes, plenty of duplicates. <code>DISTINCT</code> and the set operators run every toy through a <b>de-duplicating press</b>: a toy already on the prize shelf gets crushed.</p>
+<p>Learn SQL DISTINCT, UNION vs UNION ALL, and EXCEPT with toys from two claw machines. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>machine_a</code> · 5 rows</p>
+<div class="ltbl"><table><thead><tr><th>toy</th></tr></thead><tbody><tr><td>Bear</td></tr><tr><td>Robot</td></tr><tr><td>Duck</td></tr><tr><td>Bear</td></tr><tr><td>Rocket</td></tr></tbody></table></div>
+<p class="tname"><code>machine_b</code> · 5 rows</p>
+<div class="ltbl"><table><thead><tr><th>toy</th></tr></thead><tbody><tr><td>Duck</td></tr><tr><td>Dino</td></tr><tr><td>Bear</td></tr><tr><td>Owl</td></tr><tr><td>Duck</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: One of Each</h3>
+<p>Machine A drops 5 toys, but Bear shows up twice. The <code>DISTINCT</code> press lets the first Bear through and crushes the copy.</p>
+<pre><code>SELECT DISTINCT toy
+FROM machine_a;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>toy</th></tr></thead><tbody><tr><td>Bear</td></tr><tr><td>Robot</td></tr><tr><td>Duck</td></tr><tr><td>Rocket</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Merge the Machines</h3>
+<p>Both machines feed one press. <code>UNION</code> stacks the two results and removes duplicates across <b>both</b>. Watch the "UNION ALL would be" counter.</p>
+<pre><code>SELECT toy FROM machine_a
+UNION
+SELECT toy FROM machine_b;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>toy</th></tr></thead><tbody><tr><td>Bear</td></tr><tr><td>Dino</td></tr><tr><td>Duck</td></tr><tr><td>Owl</td></tr><tr><td>Robot</td></tr><tr><td>Rocket</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Exclusive Prizes</h3>
+<p>Machine B's toys go up on the block board first. Then every machine A toy is checked: on the board? Zapped. Already on the shelf? Crushed. <code>EXCEPT</code> keeps what only A has.</p>
+<pre><code>SELECT toy FROM machine_a
+EXCEPT
+SELECT toy FROM machine_b;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>toy</th></tr></thead><tbody><tr><td>Robot</td></tr><tr><td>Rocket</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>UNION removes duplicates.</b> <code>UNION</code> = combine + <code>DISTINCT</code>. It returns 6 toys here; <code>UNION ALL</code> keeps all 10 and is faster.</li><li><b>Columns must line up.</b> Set operators need the same number of columns, matched by position, not by name.</li><li><b>EXCEPT and INTERSECT.</b> <code>A EXCEPT B</code>: in A but not in B. <code>A INTERSECT B</code>: in both. Both remove duplicates too.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/bookmyshow-every-movietitle-thisweekscreenings-brand-new.html">BookMyShow SQL question (mid)</a>: Find every movie_title in this_week_screenings that is a brand new release — meaning it never appeared anywhere in last_week_screenings, acr…</li>
+<li><a href="/questions/duolingo-user-learningactivity-calculate-totalxp-sum-xpearn.html">Duolingo SQL question (mid)</a>: For each user in learning_activity, calculate total_xp as the sum of xp_earned (treating a NULL xp_earned, from a streak-freeze day, as 0). …</li>
+<li><a href="/questions/netflix-tv-show-calculate-completion-percentage-users.html">netflix SQL question (mid)</a>: For each TV show, calculate the completion percentage based on users who started Episode 1 versus users who watched the final episode. Round…</li>
+<li><a href="/blog/union-vs-union-all-silent-row-drop.html">UNION vs UNION ALL</a> (guide on the TableNotFound blog)</li>
+<li><a href="10-cake-studio.html">Game 10: Cake Studio</a>, CASE WHEN · bucketing · conditional SUM</li>
+<li><a href="05-haunted-hostel.html">Game 05: Haunted Hostel</a>, NULL · IS NULL · COALESCE · COUNT(col)</li>
+<li><a href="04-train-yard.html">Game 04: Train Yard</a>, INNER JOIN · LEFT JOIN · anti-join</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Claw Arcade", "intro": "Two claw machines, two tables of prizes, plenty of duplicates. <code>DISTINCT<\/code> and the set operators run every toy through a <b>de-duplicating press<\/b>: a toy already on the prize shelf gets crushed.", "tips": [["UNION removes duplicates", "<code>UNION<\/code> = combine + <code>DISTINCT<\/code>. It returns 6 toys here; <code>UNION ALL<\/code> keeps all 10 and is faster."], ["Columns must line up", "Set operators need the same number of columns, matched by position, not by name."], ["EXCEPT and INTERSECT", "<code>A EXCEPT B<\/code>: in A but not in B. <code>A INTERSECT B<\/code>: in both. Both remove duplicates too."]], "tables": [{"name": "machine_a", "cols": ["toy"], "rows": [["Bear"], ["Robot"], ["Duck"], ["Bear"], ["Rocket"]]}, {"name": "machine_b", "cols": ["toy"], "rows": [["Duck"], ["Dino"], ["Bear"], ["Owl"], ["Duck"]]}], "levels": [{"diff": "easy", "title": "One of Each", "sql": "SELECT DISTINCT toy\nFROM machine_a;", "brief": "Machine A drops 5 toys, but Bear shows up twice. The <code>DISTINCT<\/code> press lets the first Bear through and crushes the copy.", "tables": ["machine_a"], "cols": ["toy"], "answer": [["Bear"], ["Robot"], ["Duck"], ["Rocket"]], "ordered": false}, {"diff": "medium", "title": "Merge the Machines", "sql": "SELECT toy FROM machine_a\nUNION\nSELECT toy FROM machine_b;", "brief": "Both machines feed one press. <code>UNION<\/code> stacks the two results and removes duplicates across <b>both<\/b>. Watch the \"UNION ALL would be\" counter.", "cols": ["toy"], "answer": [["Bear"], ["Dino"], ["Duck"], ["Owl"], ["Robot"], ["Rocket"]], "ordered": false}, {"diff": "hard", "title": "Exclusive Prizes", "sql": "SELECT toy FROM machine_a\nEXCEPT\nSELECT toy FROM machine_b;", "brief": "Machine B's toys go up on the block board first. Then every machine A toy is checked: on the board? Zapped. Already on the shelf? Crushed. <code>EXCEPT<\/code> keeps what only A has.", "cols": ["toy"], "answer": [["Robot"], ["Rocket"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

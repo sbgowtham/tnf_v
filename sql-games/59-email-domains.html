@@ -12,9 +12,57 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/59-email-domains.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/59-email-domains.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Email Domains: INSTR · SUBSTR · LOWER/TRIM · REPLACE", "description": "Learn SQL string parsing with INSTR and SUBSTR, cleaning with LOWER and TRIM, grouping by domain, and REPLACE.", "url": "https://www.tablenotfound.com/sql-games/59-email-domains.html", "learningResourceType": "interactive game", "educationalLevel": "Beginner", "teaches": "INSTR · SUBSTR · LOWER/TRIM · REPLACE", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: INSTR · SUBSTR · LOWER/TRIM · REPLACE</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 59 · 3 levels, every result checked in SQLite</p>
+<p>The part after @ is the email's <b>domain</b>. <code>INSTR</code> finds the @, <code>SUBSTR</code> cuts everything after it. But the data is messy: stray spaces and random capitals split one domain into several unless you clean it first.</p>
+<p>Learn SQL string parsing with INSTR and SUBSTR, cleaning with LOWER and TRIM, grouping by domain, and REPLACE. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>users</code> · 6 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>email</th></tr></thead><tbody><tr><td>1</td><td> Ravi@Gmail.com</td></tr><tr><td>2</td><td>meena@outlook.com</td></tr><tr><td>3</td><td>om@gmail.com</td></tr><tr><td>4</td><td>ZOE@company.in </td></tr><tr><td>5</td><td>lata@GMAIL.com</td></tr><tr><td>6</td><td>kiran@outlook.com</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Cut the Domain</h3>
+<p>Find the @ and cut after it. Notice the mess that survives: capitals and trailing spaces.</p>
+<pre><code>SELECT email,
+       SUBSTR(email, INSTR(email, &#x27;@&#x27;) + 1) AS domain
+FROM users;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>email</th><th>domain</th></tr></thead><tbody><tr><td> Ravi@Gmail.com</td><td>Gmail.com</td></tr><tr><td>meena@outlook.com</td><td>outlook.com</td></tr><tr><td>om@gmail.com</td><td>gmail.com</td></tr><tr><td>ZOE@company.in </td><td>company.in </td></tr><tr><td>lata@GMAIL.com</td><td>GMAIL.com</td></tr><tr><td>kiran@outlook.com</td><td>outlook.com</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Clean &amp; Count</h3>
+<p>Clean each domain with TRIM and LOWER, then group. Three spellings of gmail collapse into one bin.</p>
+<pre><code>SELECT LOWER(TRIM(SUBSTR(email, INSTR(email, &#x27;@&#x27;) + 1))) AS domain,
+       COUNT(*) AS users
+FROM users
+GROUP BY domain;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>domain</th><th>users</th></tr></thead><tbody><tr><td>company.in</td><td>1</td></tr><tr><td>gmail.com</td><td>3</td></tr><tr><td>outlook.com</td><td>2</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Shorten Gmail</h3>
+<p>Keep the gmail users, normalise each address, then REPLACE swaps the long domain for a short tag.</p>
+<pre><code>SELECT REPLACE(LOWER(TRIM(email)), &#x27;@gmail.com&#x27;, &#x27;@g&#x27;) AS short
+FROM users
+WHERE LOWER(email) LIKE &#x27;%gmail%&#x27;;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>short</th></tr></thead><tbody><tr><td>ravi@g</td></tr><tr><td>om@g</td></tr><tr><td>lata@g</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>INSTR finds, SUBSTR cuts.</b> <code>SUBSTR(email, INSTR(email, '@') + 1)</code> = everything after the @.</li><li><b>Clean before grouping.</b> Gmail.com, gmail.com and GMAIL.com are three groups until LOWER() makes them one.</li><li><b>REPLACE swaps every copy.</b> <code>REPLACE(s, '@gmail.com', '@g')</code> replaces all occurrences, case-sensitively, so lower-case first.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/delhivery-normalize-destcity-uppertrimreplacedestcity-collap.html">Delhivery SQL question (easy)</a>: Normalize dest_city with UPPER(TRIM(REPLACE(dest_city, &#x27;  &#x27;, &#x27; &#x27;))) — collapse the double space, strip leading/trailing spaces, and make it …</li>
+<li><a href="/questions/freshworks-leads-valid-wellformed-email-address-one-actually.html">Freshworks SQL question (hard)</a>: For leads that have a valid, well-formed email address (one that actually contains &#x27;@&#x27;), extract the domain — everything after the &#x27;@&#x27; — usi…</li>
+<li><a href="/blog/cast-silent-truncation-trap.html">CAST&#x27;s Silent Truncation</a> (guide on the TableNotFound blog)</li>
+<li><a href="57-grade-calculator.html">Game 57: Grade Calculator</a>, Weighted average · SUM(x*w)/SUM(w) · HAVING</li>
+<li><a href="55-window-display.html">Game 55: Window Display</a>, CREATE VIEW · live views · views in subqueries</li>
+<li><a href="35-coin-sorter.html">Game 35: Coin Sorter</a>, CAST · typeof · text vs number sorting</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Email Domains", "intro": "The part after @ is the email's <b>domain<\/b>. <code>INSTR<\/code> finds the @, <code>SUBSTR<\/code> cuts everything after it. But the data is messy: stray spaces and random capitals split one domain into several unless you clean it first.", "tips": [["INSTR finds, SUBSTR cuts", "<code>SUBSTR(email, INSTR(email, '@') + 1)<\/code> = everything after the @."], ["Clean before grouping", "Gmail.com, gmail.com and GMAIL.com are three groups until LOWER() makes them one."], ["REPLACE swaps every copy", "<code>REPLACE(s, '@gmail.com', '@g')<\/code> replaces all occurrences, case-sensitively, so lower-case first."]], "tables": [{"name": "users", "cols": ["id", "email"], "rows": [[1, " Ravi@Gmail.com"], [2, "meena@outlook.com"], [3, "om@gmail.com"], [4, "ZOE@company.in "], [5, "lata@GMAIL.com"], [6, "kiran@outlook.com"]]}], "levels": [{"diff": "easy", "title": "Cut the Domain", "sql": "SELECT email,\n       SUBSTR(email, INSTR(email, '@') + 1) AS domain\nFROM users;", "brief": "Find the @ and cut after it. Notice the mess that survives: capitals and trailing spaces.", "cols": ["email", "domain"], "answer": [[" Ravi@Gmail.com", "Gmail.com"], ["meena@outlook.com", "outlook.com"], ["om@gmail.com", "gmail.com"], ["ZOE@company.in ", "company.in "], ["lata@GMAIL.com", "GMAIL.com"], ["kiran@outlook.com", "outlook.com"]], "ordered": false}, {"diff": "medium", "title": "Clean & Count", "sql": "SELECT LOWER(TRIM(SUBSTR(email, INSTR(email, '@') + 1))) AS domain,\n       COUNT(*) AS users\nFROM users\nGROUP BY domain;", "brief": "Clean each domain with TRIM and LOWER, then group. Three spellings of gmail collapse into one bin.", "cols": ["domain", "users"], "answer": [["company.in", 1], ["gmail.com", 3], ["outlook.com", 2]], "ordered": false}, {"diff": "hard", "title": "Shorten Gmail", "sql": "SELECT REPLACE(LOWER(TRIM(email)), '@gmail.com', '@g') AS short\nFROM users\nWHERE LOWER(email) LIKE '%gmail%';", "brief": "Keep the gmail users, normalise each address, then REPLACE swaps the long domain for a short tag.", "cols": ["short"], "answer": [["ravi@g"], ["om@g"], ["lata@g"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

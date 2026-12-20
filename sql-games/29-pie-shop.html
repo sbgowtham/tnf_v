@@ -12,9 +12,58 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/29-pie-shop.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/29-pie-shop.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Pie Shop: SUM OVER () · PARTITION BY · % of total", "description": "Learn SQL SUM OVER with and without PARTITION BY to compute totals and percent of total.", "url": "https://www.tablenotfound.com/sql-games/29-pie-shop.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "SUM OVER () · PARTITION BY · % of total", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: SUM OVER () · PARTITION BY · % of total</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 29 · 3 levels, every result checked in SQLite</p>
+<p>Window aggregates let each row see a total <b>without collapsing</b> the rows. <code>OVER ()</code> means the whole table; <code>OVER (PARTITION BY category)</code> means just my category's shelf.</p>
+<p>Learn SQL SUM OVER with and without PARTITION BY to compute totals and percent of total. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>pies</code> · 6 rows</p>
+<div class="ltbl"><table><thead><tr><th>pie</th><th>category</th><th>sold</th></tr></thead><tbody><tr><td>Apple</td><td>Fruit</td><td>30</td></tr><tr><td>Cherry</td><td>Fruit</td><td>20</td></tr><tr><td>Mango</td><td>Fruit</td><td>50</td></tr><tr><td>Chicken</td><td>Savory</td><td>40</td></tr><tr><td>Veg</td><td>Savory</td><td>10</td></tr><tr><td>Mushroom</td><td>Savory</td><td>30</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Grand Total</h3>
+<p>Every pie stays on the counter, and every pie is tagged with the same number: total sales across the whole shop.</p>
+<pre><code>SELECT pie, sold,
+       SUM(sold) OVER () AS all_pies
+FROM pies;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>pie</th><th>sold</th><th>all_pies</th></tr></thead><tbody><tr><td>Apple</td><td>30</td><td>180</td></tr><tr><td>Cherry</td><td>20</td><td>180</td></tr><tr><td>Mango</td><td>50</td><td>180</td></tr><tr><td>Chicken</td><td>40</td><td>180</td></tr><tr><td>Veg</td><td>10</td><td>180</td></tr><tr><td>Mushroom</td><td>30</td><td>180</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Shelf Totals</h3>
+<p>Pies split onto two shelves. Each pie is tagged with its own shelf's total, not the whole shop's.</p>
+<pre><code>SELECT pie, category, sold,
+       SUM(sold) OVER (PARTITION BY category) AS cat_total
+FROM pies;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>pie</th><th>category</th><th>sold</th><th>cat_total</th></tr></thead><tbody><tr><td>Apple</td><td>Fruit</td><td>30</td><td>100</td></tr><tr><td>Cherry</td><td>Fruit</td><td>20</td><td>100</td></tr><tr><td>Mango</td><td>Fruit</td><td>50</td><td>100</td></tr><tr><td>Chicken</td><td>Savory</td><td>40</td><td>80</td></tr><tr><td>Veg</td><td>Savory</td><td>10</td><td>80</td></tr><tr><td>Mushroom</td><td>Savory</td><td>30</td><td>80</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Share of Shelf</h3>
+<p>Divide each pie by its shelf total to get its percentage share. Each shelf adds up to 100.</p>
+<pre><code>SELECT pie, category,
+       ROUND(100.0 * sold /
+         SUM(sold) OVER (PARTITION BY category), 1) AS pct
+FROM pies;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>pie</th><th>category</th><th>pct</th></tr></thead><tbody><tr><td>Apple</td><td>Fruit</td><td>30.0</td></tr><tr><td>Cherry</td><td>Fruit</td><td>20.0</td></tr><tr><td>Mango</td><td>Fruit</td><td>50.0</td></tr><tr><td>Chicken</td><td>Savory</td><td>50.0</td></tr><tr><td>Veg</td><td>Savory</td><td>12.5</td></tr><tr><td>Mushroom</td><td>Savory</td><td>37.5</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>OVER () = everything.</b> An empty window is the whole result set, so every row gets the same grand total.</li><li><b>GROUP BY vs OVER.</b> GROUP BY category would give 2 rows. SUM OVER (PARTITION BY category) keeps all 6 and repeats the total on each.</li><li><b>Multiply by 100.0.</b> <code>100.0 * sold / total</code> forces decimal maths. With 100 instead, 20 / 80 would round to 0 first.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/groww-user-portfoliosnapshots-ignoring-any-row-where.html">Groww SQL question (mid)</a>: For each user in portfolio_snapshots, ignoring any row where portfolio_value is NULL, find their first_value (portfolio_value on their earli…</li>
+<li><a href="/questions/ola-trips-table-sometimes-multiple-rows-tripid-logged.html">Ola SQL question (mid)</a>: The trips table sometimes has multiple rows for the same trip_id, logged because of app retries. For each trip_id, keep only the row with th…</li>
+<li><a href="/questions/spotify-user-month-listeningstats-use-lag-find-users-previ.html">Spotify SQL question (mid)</a>: For each user and month in listening_stats, use LAG() to find that same user&#x27;s previous month minutes_streamed (ordered by month). Treat a N…</li>
+<li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> (guide on the TableNotFound blog)</li>
+<li><a href="28-exam-hall.html">Game 28: Exam Hall</a>, PERCENT_RANK · CUME_DIST · top X%</li>
+<li><a href="30-streak-tracker.html">Game 30: Streak Tracker</a>, Gaps &amp; islands · day − ROW_NUMBER()</li>
+<li><a href="31-sensor-logs.html">Game 31: Sensor Logs</a>, Dedup · ROW_NUMBER per partition · HAVING COUNT &gt; 1</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Pie Shop", "intro": "Window aggregates let each row see a total <b>without collapsing<\/b> the rows. <code>OVER ()<\/code> means the whole table; <code>OVER (PARTITION BY category)<\/code> means just my category's shelf.", "tips": [["OVER () = everything", "An empty window is the whole result set, so every row gets the same grand total."], ["GROUP BY vs OVER", "GROUP BY category would give 2 rows. SUM OVER (PARTITION BY category) keeps all 6 and repeats the total on each."], ["Multiply by 100.0", "<code>100.0 * sold / total<\/code> forces decimal maths. With 100 instead, 20 / 80 would round to 0 first."]], "tables": [{"name": "pies", "cols": ["pie", "category", "sold"], "rows": [["Apple", "Fruit", 30], ["Cherry", "Fruit", 20], ["Mango", "Fruit", 50], ["Chicken", "Savory", 40], ["Veg", "Savory", 10], ["Mushroom", "Savory", 30]]}], "levels": [{"diff": "easy", "title": "Grand Total", "sql": "SELECT pie, sold,\n       SUM(sold) OVER () AS all_pies\nFROM pies;", "brief": "Every pie stays on the counter, and every pie is tagged with the same number: total sales across the whole shop.", "cols": ["pie", "sold", "all_pies"], "answer": [["Apple", 30, 180], ["Cherry", 20, 180], ["Mango", 50, 180], ["Chicken", 40, 180], ["Veg", 10, 180], ["Mushroom", 30, 180]], "ordered": false}, {"diff": "medium", "title": "Shelf Totals", "sql": "SELECT pie, category, sold,\n       SUM(sold) OVER (PARTITION BY category) AS cat_total\nFROM pies;", "brief": "Pies split onto two shelves. Each pie is tagged with its own shelf's total, not the whole shop's.", "cols": ["pie", "category", "sold", "cat_total"], "answer": [["Apple", "Fruit", 30, 100], ["Cherry", "Fruit", 20, 100], ["Mango", "Fruit", 50, 100], ["Chicken", "Savory", 40, 80], ["Veg", "Savory", 10, 80], ["Mushroom", "Savory", 30, 80]], "ordered": false}, {"diff": "hard", "title": "Share of Shelf", "sql": "SELECT pie, category,\n       ROUND(100.0 * sold /\n         SUM(sold) OVER (PARTITION BY category), 1) AS pct\nFROM pies;", "brief": "Divide each pie by its shelf total to get its percentage share. Each shelf adds up to 100.", "cols": ["pie", "category", "pct"], "answer": [["Apple", "Fruit", 30.0], ["Cherry", "Fruit", 20.0], ["Mango", "Fruit", 50.0], ["Chicken", "Savory", 50.0], ["Veg", "Savory", 12.5], ["Mushroom", "Savory", 37.5]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

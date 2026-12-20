@@ -12,9 +12,58 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/38-leaderboard.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/38-leaderboard.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Leaderboard: INSERT OR IGNORE · ON CONFLICT DO UPDATE", "description": "Learn SQL upserts: INSERT OR IGNORE and INSERT … ON CONFLICT DO UPDATE with a game leaderboard.", "url": "https://www.tablenotfound.com/sql-games/38-leaderboard.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "INSERT OR IGNORE · ON CONFLICT DO UPDATE", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: INSERT OR IGNORE · ON CONFLICT DO UPDATE</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 38 · 3 levels, every result checked in SQLite</p>
+<p><code>player</code> is the PRIMARY KEY, so each name can appear only once. When a new score arrives for an existing player you must choose: ignore it, overwrite it, or keep the better one. That's an <b>upsert</b>.</p>
+<p>Learn SQL upserts: INSERT OR IGNORE and INSERT … ON CONFLICT DO UPDATE with a game leaderboard. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>scores</code> · 3 rows</p>
+<div class="ltbl"><table><thead><tr><th>player</th><th>best</th></tr></thead><tbody><tr><td>Ana</td><td>120</td></tr><tr><td>Raj</td><td>300</td></tr><tr><td>Lee</td><td>210</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Ignore Repeats</h3>
+<p>Two scores arrive. Raj already has a row, so his 999 bounces off the PRIMARY KEY; newcomer Mo gets in.</p>
+<pre><code>INSERT OR IGNORE INTO scores
+VALUES (&#x27;Raj&#x27;, 999), (&#x27;Mo&#x27;, 150);
+
+SELECT * FROM scores ORDER BY best DESC;</code></pre>
+<p class="rcap">Result: 4 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>player</th><th>best</th></tr></thead><tbody><tr><td>Raj</td><td>300</td></tr><tr><td>Lee</td><td>210</td></tr><tr><td>Mo</td><td>150</td></tr><tr><td>Ana</td><td>120</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Overwrite</h3>
+<p>Now a conflict <b>updates</b> the existing row with the incoming value. Zed is new, so he's simply inserted.</p>
+<pre><code>INSERT INTO scores VALUES (&#x27;Ana&#x27;, 180), (&#x27;Zed&#x27;, 90)
+ON CONFLICT(player) DO UPDATE SET best = excluded.best;
+
+SELECT * FROM scores ORDER BY best DESC;</code></pre>
+<p class="rcap">Result: 4 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>player</th><th>best</th></tr></thead><tbody><tr><td>Raj</td><td>300</td></tr><tr><td>Lee</td><td>210</td></tr><tr><td>Ana</td><td>180</td></tr><tr><td>Zed</td><td>90</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Keep the Best</h3>
+<p>Overwrite only if the new score is higher. Raj's 250 can't beat his 300; Lee's 260 beats 210.</p>
+<pre><code>INSERT INTO scores VALUES (&#x27;Raj&#x27;, 250), (&#x27;Lee&#x27;, 260)
+ON CONFLICT(player)
+DO UPDATE SET best = MAX(best, excluded.best);
+
+SELECT player, best FROM scores ORDER BY best DESC;</code></pre>
+<p class="rcap">Result: 3 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>player</th><th>best</th></tr></thead><tbody><tr><td>Raj</td><td>300</td></tr><tr><td>Lee</td><td>260</td></tr><tr><td>Ana</td><td>120</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>OR IGNORE.</b> <code>INSERT OR IGNORE</code> silently skips any row that would break a unique constraint.</li><li><b>excluded..</b> Inside DO UPDATE, <code>excluded.best</code> is the value you tried to insert; plain <code>best</code> is the value already stored.</li><li><b>MAX(a, b).</b> With two arguments, SQLite's MAX is a scalar function: it returns the bigger value, so you never lower a high score.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/between-timestamps-missing-last-day.html">BETWEEN with Timestamps</a> (guide on the TableNotFound blog)</li>
+<li><a href="36-gym-membership.html">Game 36: Gym Membership</a>, date() modifiers · +N days · julianday</li>
+<li><a href="34-band-lineup.html">Game 34: Band Lineup</a>, GROUP_CONCAT · ORDER BY inside · DISTINCT</li>
+<li><a href="43-report-card.html">Game 43: Report Card</a>, Pivot · MAX(CASE …) · GROUP BY</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Leaderboard", "intro": "<code>player<\/code> is the PRIMARY KEY, so each name can appear only once. When a new score arrives for an existing player you must choose: ignore it, overwrite it, or keep the better one. That's an <b>upsert<\/b>.", "tips": [["OR IGNORE", "<code>INSERT OR IGNORE<\/code> silently skips any row that would break a unique constraint."], ["excluded.", "Inside DO UPDATE, <code>excluded.best<\/code> is the value you tried to insert; plain <code>best<\/code> is the value already stored."], ["MAX(a, b)", "With two arguments, SQLite's MAX is a scalar function: it returns the bigger value, so you never lower a high score."]], "tables": [{"name": "scores", "cols": ["player", "best"], "rows": [["Ana", 120], ["Raj", 300], ["Lee", 210]], "ddl": "CREATE TABLE scores (player TEXT PRIMARY KEY, best INTEGER)"}], "levels": [{"diff": "easy", "title": "Ignore Repeats", "sql": "INSERT OR IGNORE INTO scores\nVALUES ('Raj', 999), ('Mo', 150);\n\nSELECT * FROM scores ORDER BY best DESC;", "brief": "Two scores arrive. Raj already has a row, so his 999 bounces off the PRIMARY KEY; newcomer Mo gets in.", "cols": ["player", "best"], "answer": [["Raj", 300], ["Lee", 210], ["Mo", 150], ["Ana", 120]], "ordered": true}, {"diff": "medium", "title": "Overwrite", "sql": "INSERT INTO scores VALUES ('Ana', 180), ('Zed', 90)\nON CONFLICT(player) DO UPDATE SET best = excluded.best;\n\nSELECT * FROM scores ORDER BY best DESC;", "brief": "Now a conflict <b>updates<\/b> the existing row with the incoming value. Zed is new, so he's simply inserted.", "cols": ["player", "best"], "answer": [["Raj", 300], ["Lee", 210], ["Ana", 180], ["Zed", 90]], "ordered": true}, {"diff": "hard", "title": "Keep the Best", "sql": "INSERT INTO scores VALUES ('Raj', 250), ('Lee', 260)\nON CONFLICT(player)\nDO UPDATE SET best = MAX(best, excluded.best);\n\nSELECT player, best FROM scores ORDER BY best DESC;", "brief": "Overwrite only if the new score is higher. Raj's 250 can't beat his 300; Lee's 260 beats 210.", "cols": ["player", "best"], "answer": [["Raj", 300], ["Lee", 260], ["Ana", 120]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

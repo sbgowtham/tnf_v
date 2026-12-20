@@ -12,9 +12,58 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/20-sign-painter.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/20-sign-painter.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Sign Painter: TRIM · UPPER · LENGTH · SUBSTR · ||", "description": "Learn SQL string functions TRIM, UPPER, LOWER, LENGTH, SUBSTR and || concatenation by cleaning messy shop names.", "url": "https://www.tablenotfound.com/sql-games/20-sign-painter.html", "learningResourceType": "interactive game", "educationalLevel": "Beginner", "teaches": "TRIM · UPPER · LENGTH · SUBSTR · ||", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: TRIM · UPPER · LENGTH · SUBSTR · ||</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 20 · 3 levels, every result checked in SQLite</p>
+<p>Real data is messy: stray spaces, random capitals. String functions are machines that clean it. Here each raw shop name rolls through them: <code>TRIM</code> shaves spaces off the ends, <code>UPPER</code>/<code>LOWER</code> repaint, <code>SUBSTR</code> cuts, <code>||</code> glues pieces together.</p>
+<p>Learn SQL string functions TRIM, UPPER, LOWER, LENGTH, SUBSTR and || concatenation by cleaning messy shop names. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>shops</code> · 5 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>raw_name</th><th>city</th></tr></thead><tbody><tr><td>1</td><td>  chai point </td><td>Chennai</td></tr><tr><td>2</td><td>DOSA hub</td><td>Bengaluru</td></tr><tr><td>3</td><td>biryani   BAY </td><td>Hyderabad</td></tr><tr><td>4</td><td>Filter  Kaapi</td><td>Madurai</td></tr><tr><td>5</td><td>idli express</td><td>Coimbatore</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Shout It</h3>
+<p>Functions run inside out: <code>TRIM</code> first shaves the edge spaces, then <code>UPPER</code> repaints every letter. Watch the spaces in the middle survive.</p>
+<pre><code>SELECT UPPER(TRIM(raw_name)) AS sign
+FROM shops;</code></pre>
+<p class="rcap">Result: 5 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>sign</th></tr></thead><tbody><tr><td>CHAI POINT</td></tr><tr><td>DOSA HUB</td></tr><tr><td>BIRYANI   BAY</td></tr><tr><td>FILTER  KAAPI</td></tr><tr><td>IDLI EXPRESS</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Long Names Only</h3>
+<p>Trim each name, measure it with <code>LENGTH</code>, and keep only names longer than 10 characters. Spaces count as characters!</p>
+<pre><code>SELECT TRIM(raw_name) AS name,
+       LENGTH(TRIM(raw_name)) AS letters
+FROM shops
+WHERE LENGTH(TRIM(raw_name)) &gt; 10;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>letters</th></tr></thead><tbody><tr><td>biryani   BAY</td><td>13</td></tr><tr><td>Filter  Kaapi</td><td>13</td></tr><tr><td>idli express</td><td>12</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Proper Case</h3>
+<p>Cut the first letter off with <code>SUBSTR</code> and paint it upper case, lower-case the rest, then glue them back with <code>||</code>. Signs come out sorted by city.</p>
+<pre><code>SELECT city,
+       UPPER(SUBSTR(TRIM(raw_name), 1, 1))
+       || LOWER(SUBSTR(TRIM(raw_name), 2)) AS pretty
+FROM shops
+ORDER BY city;</code></pre>
+<p class="rcap">Result: 5 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>city</th><th>pretty</th></tr></thead><tbody><tr><td>Bengaluru</td><td>Dosa hub</td></tr><tr><td>Chennai</td><td>Chai point</td></tr><tr><td>Coimbatore</td><td>Idli express</td></tr><tr><td>Hyderabad</td><td>Biryani   bay</td></tr><tr><td>Madurai</td><td>Filter  kaapi</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>TRIM only touches the ends.</b> Spaces <b>inside</b> the text survive: <code>'biryani   BAY'</code> keeps its triple space. Use <code>REPLACE</code> for those.</li><li><b>LENGTH counts characters.</b> Spaces count too. Trim first, or <code>'  chai point '</code> measures 13 instead of 10.</li><li><b>SUBSTR is 1-based.</b> <code>SUBSTR(s, 1, 1)</code> is the first character; <code>SUBSTR(s, 2)</code> is everything after it.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/delhivery-normalize-destcity-uppertrimreplacedestcity-collap.html">Delhivery SQL question (easy)</a>: Normalize dest_city with UPPER(TRIM(REPLACE(dest_city, &#x27;  &#x27;, &#x27; &#x27;))) — collapse the double space, strip leading/trailing spaces, and make it …</li>
+<li><a href="/questions/freshworks-leads-valid-wellformed-email-address-one-actually.html">Freshworks SQL question (hard)</a>: For leads that have a valid, well-formed email address (one that actually contains &#x27;@&#x27;), extract the domain — everything after the &#x27;@&#x27; — usi…</li>
+<li><a href="/blog/cast-silent-truncation-trap.html">CAST&#x27;s Silent Truncation</a> (guide on the TableNotFound blog)</li>
+<li><a href="19-library-desk.html">Game 19: Library Desk</a>, INSERT · UPDATE · DELETE</li>
+<li><a href="21-juice-bar.html">Game 21: Juice Bar</a>, Computed columns · ROUND · integer division</li>
+<li><a href="13-fishing-derby.html">Game 13: Fishing Derby</a>, MIN · MAX · COUNT(DISTINCT) · GROUP BY 2 cols</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Sign Painter", "intro": "Real data is messy: stray spaces, random capitals. String functions are machines that clean it. Here each raw shop name rolls through them: <code>TRIM<\/code> shaves spaces off the ends, <code>UPPER<\/code>/<code>LOWER<\/code> repaint, <code>SUBSTR<\/code> cuts, <code>||<\/code> glues pieces together.", "tips": [["TRIM only touches the ends", "Spaces <b>inside<\/b> the text survive: <code>'biryani   BAY'<\/code> keeps its triple space. Use <code>REPLACE<\/code> for those."], ["LENGTH counts characters", "Spaces count too. Trim first, or <code>'  chai point '<\/code> measures 13 instead of 10."], ["SUBSTR is 1-based", "<code>SUBSTR(s, 1, 1)<\/code> is the first character; <code>SUBSTR(s, 2)<\/code> is everything after it."]], "tables": [{"name": "shops", "cols": ["id", "raw_name", "city"], "rows": [[1, "  chai point ", "Chennai"], [2, "DOSA hub", "Bengaluru"], [3, "biryani   BAY ", "Hyderabad"], [4, "Filter  Kaapi", "Madurai"], [5, "idli express", "Coimbatore"]]}], "levels": [{"diff": "easy", "title": "Shout It", "sql": "SELECT UPPER(TRIM(raw_name)) AS sign\nFROM shops;", "brief": "Functions run inside out: <code>TRIM<\/code> first shaves the edge spaces, then <code>UPPER<\/code> repaints every letter. Watch the spaces in the middle survive.", "cols": ["sign"], "answer": [["CHAI POINT"], ["DOSA HUB"], ["BIRYANI   BAY"], ["FILTER  KAAPI"], ["IDLI EXPRESS"]], "ordered": false}, {"diff": "medium", "title": "Long Names Only", "sql": "SELECT TRIM(raw_name) AS name,\n       LENGTH(TRIM(raw_name)) AS letters\nFROM shops\nWHERE LENGTH(TRIM(raw_name)) > 10;", "brief": "Trim each name, measure it with <code>LENGTH<\/code>, and keep only names longer than 10 characters. Spaces count as characters!", "cols": ["name", "letters"], "answer": [["biryani   BAY", 13], ["Filter  Kaapi", 13], ["idli express", 12]], "ordered": false}, {"diff": "hard", "title": "Proper Case", "sql": "SELECT city,\n       UPPER(SUBSTR(TRIM(raw_name), 1, 1))\n       || LOWER(SUBSTR(TRIM(raw_name), 2)) AS pretty\nFROM shops\nORDER BY city;", "brief": "Cut the first letter off with <code>SUBSTR<\/code> and paint it upper case, lower-case the rest, then glue them back with <code>||<\/code>. Signs come out sorted by city.", "cols": ["city", "pretty"], "answer": [["Bengaluru", "Dosa hub"], ["Chennai", "Chai point"], ["Coimbatore", "Idli express"], ["Hyderabad", "Biryani   bay"], ["Madurai", "Filter  kaapi"]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

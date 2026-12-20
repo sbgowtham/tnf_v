@@ -12,9 +12,62 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/15-office-tower.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/15-office-tower.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Office Tower: Self JOIN · LEFT self join · compare to manager", "description": "Learn SQL self joins: joining a table to itself to pair employees with their managers.", "url": "https://www.tablenotfound.com/sql-games/15-office-tower.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "Self JOIN · LEFT self join · compare to manager", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Self JOIN · LEFT self join · compare to manager</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 15 · 3 levels, every result checked in SQLite</p>
+<p>A <b>self join</b> uses the same table twice under two aliases: <code>e</code> for the employee and <code>m</code> for the manager. Picture a mirror tower: every employee takes the sky-bridge to the row whose <code>id</code> equals their <code>manager_id</code>.</p>
+<p>Learn SQL self joins: joining a table to itself to pair employees with their managers. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>employees</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>name</th><th>role</th><th>manager_id</th><th>salary</th></tr></thead><tbody><tr><td>1</td><td>Priya</td><td>CEO</td><td class="null">NULL</td><td>300</td></tr><tr><td>2</td><td>Karan</td><td>CTO</td><td>1</td><td>220</td></tr><tr><td>3</td><td>Leela</td><td>CFO</td><td>1</td><td>210</td></tr><tr><td>4</td><td>Om</td><td>Engineer</td><td>2</td><td>140</td></tr><tr><td>5</td><td>Ishaan</td><td>Engineer</td><td>2</td><td>230</td></tr><tr><td>6</td><td>Tara</td><td>Analyst</td><td>3</td><td>120</td></tr><tr><td>7</td><td>Vik</td><td>Analyst</td><td>3</td><td>215</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Who&#x27;s Your Boss?</h3>
+<p>Each employee walks the sky-bridge to the mirror tower and finds the person whose <code>id</code> matches their <code>manager_id</code>. No match, no row.</p>
+<pre><code>SELECT e.name AS employee,
+       m.name AS manager
+FROM employees e
+JOIN employees m
+  ON e.manager_id = m.id;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>employee</th><th>manager</th></tr></thead><tbody><tr><td>Karan</td><td>Priya</td></tr><tr><td>Leela</td><td>Priya</td></tr><tr><td>Om</td><td>Karan</td></tr><tr><td>Ishaan</td><td>Karan</td></tr><tr><td>Tara</td><td>Leela</td></tr><tr><td>Vik</td><td>Leela</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Nobody Left Out</h3>
+<p>Same walk, but <code>LEFT JOIN</code> keeps everyone. The CEO has no manager, so her row gets a NULL ghost on the manager side.</p>
+<pre><code>SELECT e.name AS employee,
+       m.name AS manager
+FROM employees e
+LEFT JOIN employees m
+  ON e.manager_id = m.id;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>employee</th><th>manager</th></tr></thead><tbody><tr><td>Priya</td><td class="null">NULL</td></tr><tr><td>Karan</td><td>Priya</td></tr><tr><td>Leela</td><td>Priya</td></tr><tr><td>Om</td><td>Karan</td></tr><tr><td>Ishaan</td><td>Karan</td></tr><tr><td>Tara</td><td>Leela</td></tr><tr><td>Vik</td><td>Leela</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Out-Earning the Boss</h3>
+<p>Pair everyone with their manager, then compare the two salaries in the same row. Only people who earn more than their boss make it out.</p>
+<pre><code>SELECT e.name, e.salary,
+       m.name AS manager,
+       m.salary AS manager_salary
+FROM employees e
+JOIN employees m
+  ON e.manager_id = m.id
+WHERE e.salary &gt; m.salary;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>salary</th><th>manager</th><th>manager_salary</th></tr></thead><tbody><tr><td>Ishaan</td><td>230</td><td>Karan</td><td>220</td></tr><tr><td>Vik</td><td>215</td><td>Leela</td><td>210</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Aliases are mandatory.</b> Without <code>e</code> and <code>m</code>, SQL can't tell which copy of <code>employees</code> a column comes from.</li><li><b>The CEO problem.</b> Priya has <code>manager_id NULL</code>, so an inner self join drops her. <code>LEFT JOIN</code> keeps her with a NULL manager.</li><li><b>Compare across rows.</b> Once paired, you can compare <code>e.salary</code> with <code>m.salary</code> in one row. That is hard to do any other way.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/airbnb-every-pair-reservations-listing-stay-dates-genuine.html">Airbnb SQL question (mid)</a>: Find every pair of reservations for the same listing whose stay dates genuinely overlap — not reservations that simply share a listing, and …</li>
+<li><a href="14-assembly-line.html">Game 14: Assembly Line</a>, Derived tables · CTE · chained CTEs</li>
+<li><a href="17-outfit-mixer.html">Game 17: Outfit Mixer</a>, CROSS JOIN · filtered combos · missing pairs</li>
+<li><a href="12-parcel-post.html">Game 12: Parcel Post</a>, Dates · strftime · julianday</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Office Tower", "intro": "A <b>self join<\/b> uses the same table twice under two aliases: <code>e<\/code> for the employee and <code>m<\/code> for the manager. Picture a mirror tower: every employee takes the sky-bridge to the row whose <code>id<\/code> equals their <code>manager_id<\/code>.", "tips": [["Aliases are mandatory", "Without <code>e<\/code> and <code>m<\/code>, SQL can't tell which copy of <code>employees<\/code> a column comes from."], ["The CEO problem", "Priya has <code>manager_id NULL<\/code>, so an inner self join drops her. <code>LEFT JOIN<\/code> keeps her with a NULL manager."], ["Compare across rows", "Once paired, you can compare <code>e.salary<\/code> with <code>m.salary<\/code> in one row. That is hard to do any other way."]], "tables": [{"name": "employees", "cols": ["id", "name", "role", "manager_id", "salary"], "rows": [[1, "Priya", "CEO", null, 300], [2, "Karan", "CTO", 1, 220], [3, "Leela", "CFO", 1, 210], [4, "Om", "Engineer", 2, 140], [5, "Ishaan", "Engineer", 2, 230], [6, "Tara", "Analyst", 3, 120], [7, "Vik", "Analyst", 3, 215]]}], "levels": [{"diff": "easy", "title": "Who's Your Boss?", "sql": "SELECT e.name AS employee,\n       m.name AS manager\nFROM employees e\nJOIN employees m\n  ON e.manager_id = m.id;", "brief": "Each employee walks the sky-bridge to the mirror tower and finds the person whose <code>id<\/code> matches their <code>manager_id<\/code>. No match, no row.", "cols": ["employee", "manager"], "answer": [["Karan", "Priya"], ["Leela", "Priya"], ["Om", "Karan"], ["Ishaan", "Karan"], ["Tara", "Leela"], ["Vik", "Leela"]], "ordered": false}, {"diff": "medium", "title": "Nobody Left Out", "sql": "SELECT e.name AS employee,\n       m.name AS manager\nFROM employees e\nLEFT JOIN employees m\n  ON e.manager_id = m.id;", "brief": "Same walk, but <code>LEFT JOIN<\/code> keeps everyone. The CEO has no manager, so her row gets a NULL ghost on the manager side.", "cols": ["employee", "manager"], "answer": [["Priya", null], ["Karan", "Priya"], ["Leela", "Priya"], ["Om", "Karan"], ["Ishaan", "Karan"], ["Tara", "Leela"], ["Vik", "Leela"]], "ordered": false}, {"diff": "hard", "title": "Out-Earning the Boss", "sql": "SELECT e.name, e.salary,\n       m.name AS manager,\n       m.salary AS manager_salary\nFROM employees e\nJOIN employees m\n  ON e.manager_id = m.id\nWHERE e.salary > m.salary;", "brief": "Pair everyone with their manager, then compare the two salaries in the same row. Only people who earn more than their boss make it out.", "cols": ["name", "salary", "manager", "manager_salary"], "answer": [["Ishaan", 230, "Karan", 220], ["Vik", 215, "Leela", 210]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

@@ -12,9 +12,57 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/18-marathon-finish.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/18-marathon-finish.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Marathon Finish: NTILE · LEAD · FIRST_VALUE", "description": "Learn SQL window functions NTILE, LEAD and FIRST_VALUE with marathon runners.", "url": "https://www.tablenotfound.com/sql-games/18-marathon-finish.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "NTILE · LEAD · FIRST_VALUE", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: NTILE · LEAD · FIRST_VALUE</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 18 · 3 levels, every result checked in SQLite</p>
+<p>Runners cross the finish line in order of their time. Window functions then let each runner see the others: <code>NTILE</code> splits them into pace groups, <code>LEAD</code> peeks at the next finisher, and <code>FIRST_VALUE</code> looks back at the winner.</p>
+<p>Learn SQL window functions NTILE, LEAD and FIRST_VALUE with marathon runners. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>runners</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>minutes</th></tr></thead><tbody><tr><td>Asha</td><td>182</td></tr><tr><td>Bilal</td><td>195</td></tr><tr><td>Cyrus</td><td>201</td></tr><tr><td>Deepa</td><td>176</td></tr><tr><td>Ezra</td><td>214</td></tr><tr><td>Farah</td><td>188</td></tr><tr><td>Gopi</td><td>230</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Pace Groups</h3>
+<p>Runners finish in time order, then the marshal splits the line into 3 groups as evenly as possible. Seven doesn't divide by three, so group 1 gets the extra runner.</p>
+<pre><code>SELECT name, minutes,
+       NTILE(3) OVER (ORDER BY minutes) AS pace_group
+FROM runners;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>minutes</th><th>pace_group</th></tr></thead><tbody><tr><td>Deepa</td><td>176</td><td>1</td></tr><tr><td>Asha</td><td>182</td><td>1</td></tr><tr><td>Farah</td><td>188</td><td>1</td></tr><tr><td>Bilal</td><td>195</td><td>2</td></tr><tr><td>Cyrus</td><td>201</td><td>2</td></tr><tr><td>Ezra</td><td>214</td><td>3</td></tr><tr><td>Gopi</td><td>230</td><td>3</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Gap to the Next</h3>
+<p>Each runner looks over their shoulder at the next finisher. <code>LEAD</code> fetches the next row's time; the last runner has nobody behind: NULL.</p>
+<pre><code>SELECT name, minutes,
+       LEAD(minutes) OVER (ORDER BY minutes) - minutes AS gap_to_next
+FROM runners;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>minutes</th><th>gap_to_next</th></tr></thead><tbody><tr><td>Deepa</td><td>176</td><td>6</td></tr><tr><td>Asha</td><td>182</td><td>6</td></tr><tr><td>Farah</td><td>188</td><td>7</td></tr><tr><td>Bilal</td><td>195</td><td>6</td></tr><tr><td>Cyrus</td><td>201</td><td>13</td></tr><tr><td>Ezra</td><td>214</td><td>16</td></tr><tr><td>Gopi</td><td>230</td><td class="null">NULL</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Behind the Winner</h3>
+<p>Every runner measures the distance back to the winner's flag. <code>FIRST_VALUE</code> always returns the first row of the window: Deepa's 176.</p>
+<pre><code>SELECT name, minutes,
+       minutes - FIRST_VALUE(minutes) OVER (ORDER BY minutes) AS behind_winner
+FROM runners;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>minutes</th><th>behind_winner</th></tr></thead><tbody><tr><td>Deepa</td><td>176</td><td>0</td></tr><tr><td>Asha</td><td>182</td><td>6</td></tr><tr><td>Farah</td><td>188</td><td>12</td></tr><tr><td>Bilal</td><td>195</td><td>19</td></tr><tr><td>Cyrus</td><td>201</td><td>25</td></tr><tr><td>Ezra</td><td>214</td><td>38</td></tr><tr><td>Gopi</td><td>230</td><td>54</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>NTILE splits unevenly.</b> 7 runners into 3 groups gives sizes 3, 2, 2: the extra goes to the first group.</li><li><b>LEAD looks forward.</b> <code>LEAD(x)</code> is the next row's value; the last row gets NULL. <code>LAG</code> is its mirror.</li><li><b>FIRST_VALUE is safe; LAST_VALUE isn&#x27;t.</b> With <code>ORDER BY</code> the default frame ends at the current row, so FIRST_VALUE works but LAST_VALUE just returns the current row.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/groww-user-portfoliosnapshots-ignoring-any-row-where.html">Groww SQL question (mid)</a>: For each user in portfolio_snapshots, ignoring any row where portfolio_value is NULL, find their first_value (portfolio_value on their earli…</li>
+<li><a href="/questions/nykaa-rank-customers-four-loyalty-tiers-totalspend-using.html">Nykaa SQL question (mid)</a>: Rank customers into four loyalty tiers based on total_spend, using NTILE(4) ordered by total_spend descending, so the top-spending quarter b…</li>
+<li><a href="/questions/techcorp-employee-display-name-department-latest-performanc.html">techcorp SQL question (mid)</a>: For each employee, display their name, department, latest performance rating, the previous performance rating (to track improvement), their …</li>
+<li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> (guide on the TableNotFound blog)</li>
+<li><a href="16-rescue-tower.html">Game 16: Rescue Tower</a>, WITH RECURSIVE · anchor + recursive step</li>
+<li><a href="09-spy-agency.html">Game 09: Spy Agency</a>, Scalar subquery · IN (subquery) · correlated</li>
+<li><a href="28-exam-hall.html">Game 28: Exam Hall</a>, PERCENT_RANK · CUME_DIST · top X%</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Marathon Finish", "intro": "Runners cross the finish line in order of their time. Window functions then let each runner see the others: <code>NTILE<\/code> splits them into pace groups, <code>LEAD<\/code> peeks at the next finisher, and <code>FIRST_VALUE<\/code> looks back at the winner.", "tips": [["NTILE splits unevenly", "7 runners into 3 groups gives sizes 3, 2, 2: the extra goes to the first group."], ["LEAD looks forward", "<code>LEAD(x)<\/code> is the next row's value; the last row gets NULL. <code>LAG<\/code> is its mirror."], ["FIRST_VALUE is safe; LAST_VALUE isn't", "With <code>ORDER BY<\/code> the default frame ends at the current row, so FIRST_VALUE works but LAST_VALUE just returns the current row."]], "tables": [{"name": "runners", "cols": ["name", "minutes"], "rows": [["Asha", 182], ["Bilal", 195], ["Cyrus", 201], ["Deepa", 176], ["Ezra", 214], ["Farah", 188], ["Gopi", 230]]}], "levels": [{"diff": "easy", "title": "Pace Groups", "sql": "SELECT name, minutes,\n       NTILE(3) OVER (ORDER BY minutes) AS pace_group\nFROM runners;", "brief": "Runners finish in time order, then the marshal splits the line into 3 groups as evenly as possible. Seven doesn't divide by three, so group 1 gets the extra runner.", "cols": ["name", "minutes", "pace_group"], "answer": [["Deepa", 176, 1], ["Asha", 182, 1], ["Farah", 188, 1], ["Bilal", 195, 2], ["Cyrus", 201, 2], ["Ezra", 214, 3], ["Gopi", 230, 3]], "ordered": false}, {"diff": "medium", "title": "Gap to the Next", "sql": "SELECT name, minutes,\n       LEAD(minutes) OVER (ORDER BY minutes) - minutes AS gap_to_next\nFROM runners;", "brief": "Each runner looks over their shoulder at the next finisher. <code>LEAD<\/code> fetches the next row's time; the last runner has nobody behind: NULL.", "cols": ["name", "minutes", "gap_to_next"], "answer": [["Deepa", 176, 6], ["Asha", 182, 6], ["Farah", 188, 7], ["Bilal", 195, 6], ["Cyrus", 201, 13], ["Ezra", 214, 16], ["Gopi", 230, null]], "ordered": false}, {"diff": "hard", "title": "Behind the Winner", "sql": "SELECT name, minutes,\n       minutes - FIRST_VALUE(minutes) OVER (ORDER BY minutes) AS behind_winner\nFROM runners;", "brief": "Every runner measures the distance back to the winner's flag. <code>FIRST_VALUE<\/code> always returns the first row of the window: Deepa's 176.", "cols": ["name", "minutes", "behind_winner"], "answer": [["Deepa", 176, 0], ["Asha", 182, 6], ["Farah", 188, 12], ["Bilal", 195, 19], ["Cyrus", 201, 25], ["Ezra", 214, 38], ["Gopi", 230, 54]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

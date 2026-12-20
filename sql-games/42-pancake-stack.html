@@ -12,9 +12,58 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/42-pancake-stack.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/42-pancake-stack.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Pancake Stack: RANGE vs ROWS frames · ties · RANGE offsets", "description": "Learn SQL window frames: default RANGE with ties, explicit ROWS frames, and RANGE with numeric offsets.", "url": "https://www.tablenotfound.com/sql-games/42-pancake-stack.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "RANGE vs ROWS frames · ties · RANGE offsets", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: RANGE vs ROWS frames · ties · RANGE offsets</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 42 · 3 levels, every result checked in SQLite</p>
+<p>A running total with <code>ORDER BY pancakes</code> hides a gotcha: the default frame is <b>RANGE</b>, so rows that tie are added <b>together</b>. Switch to <code>ROWS</code> and they're added one at a time.</p>
+<p>Learn SQL window frames: default RANGE with ties, explicit ROWS frames, and RANGE with numeric offsets. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>orders</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>table_no</th><th>pancakes</th></tr></thead><tbody><tr><td>1</td><td>T1</td><td>2</td></tr><tr><td>2</td><td>T2</td><td>3</td></tr><tr><td>3</td><td>T3</td><td>3</td></tr><tr><td>4</td><td>T4</td><td>5</td></tr><tr><td>5</td><td>T5</td><td>5</td></tr><tr><td>6</td><td>T6</td><td>5</td></tr><tr><td>7</td><td>T7</td><td>8</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Ties Stack Together</h3>
+<p>Plates stack in order. Watch the three 5-pancake orders: the default RANGE frame adds all of them at once, so they share one total.</p>
+<pre><code>SELECT table_no, pancakes,
+       SUM(pancakes) OVER (ORDER BY pancakes) AS running
+FROM orders;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>table_no</th><th>pancakes</th><th>running</th></tr></thead><tbody><tr><td>T1</td><td>2</td><td>2</td></tr><tr><td>T2</td><td>3</td><td>8</td></tr><tr><td>T3</td><td>3</td><td>8</td></tr><tr><td>T4</td><td>5</td><td>23</td></tr><tr><td>T5</td><td>5</td><td>23</td></tr><tr><td>T6</td><td>5</td><td>23</td></tr><tr><td>T7</td><td>8</td><td>31</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: One Plate at a Time</h3>
+<p>A ROWS frame adds exactly one plate per row. Ties now get different running totals.</p>
+<pre><code>SELECT table_no, pancakes,
+       SUM(pancakes) OVER (
+         ORDER BY pancakes, id
+         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running
+FROM orders;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>table_no</th><th>pancakes</th><th>running</th></tr></thead><tbody><tr><td>T1</td><td>2</td><td>2</td></tr><tr><td>T2</td><td>3</td><td>5</td></tr><tr><td>T3</td><td>3</td><td>8</td></tr><tr><td>T4</td><td>5</td><td>13</td></tr><tr><td>T5</td><td>5</td><td>18</td></tr><tr><td>T6</td><td>5</td><td>23</td></tr><tr><td>T7</td><td>8</td><td>31</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Similar Orders</h3>
+<p>For each order, count orders within ±1 pancake of it. RANGE offsets measure <b>values</b>, not row positions.</p>
+<pre><code>SELECT table_no, pancakes,
+       COUNT(*) OVER (
+         ORDER BY pancakes
+         RANGE BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS similar
+FROM orders;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>table_no</th><th>pancakes</th><th>similar</th></tr></thead><tbody><tr><td>T1</td><td>2</td><td>3</td></tr><tr><td>T2</td><td>3</td><td>3</td></tr><tr><td>T3</td><td>3</td><td>3</td></tr><tr><td>T4</td><td>5</td><td>3</td></tr><tr><td>T5</td><td>5</td><td>3</td></tr><tr><td>T6</td><td>5</td><td>3</td></tr><tr><td>T7</td><td>8</td><td>1</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>RANGE = peers together.</b> With ORDER BY and no frame, SQL uses RANGE … CURRENT ROW, which includes every row with the same value.</li><li><b>ROWS = one by one.</b> ROWS counts physical rows, so ties get different running totals. Add a tiebreaker (id) to make it deterministic.</li><li><b>RANGE with offsets.</b> <code>RANGE BETWEEN 1 PRECEDING AND 1 FOLLOWING</code> means "values within ±1 of mine", not "1 row before".</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> (guide on the TableNotFound blog)</li>
+<li><a href="41-relay-race.html">Game 41: Relay Race</a>, LAST_VALUE frame trap · full frame · NTH_VALUE</li>
+<li><a href="40-delivery-median.html">Game 40: Delivery Median</a>, Median with ROW_NUMBER + COUNT OVER</li>
+<li><a href="44-talent-show.html">Game 44: Talent Show</a>, Top-N per group · RANK vs ROW_NUMBER ties</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Pancake Stack", "intro": "A running total with <code>ORDER BY pancakes<\/code> hides a gotcha: the default frame is <b>RANGE<\/b>, so rows that tie are added <b>together<\/b>. Switch to <code>ROWS<\/code> and they're added one at a time.", "tips": [["RANGE = peers together", "With ORDER BY and no frame, SQL uses RANGE … CURRENT ROW, which includes every row with the same value."], ["ROWS = one by one", "ROWS counts physical rows, so ties get different running totals. Add a tiebreaker (id) to make it deterministic."], ["RANGE with offsets", "<code>RANGE BETWEEN 1 PRECEDING AND 1 FOLLOWING<\/code> means \"values within ±1 of mine\", not \"1 row before\"."]], "tables": [{"name": "orders", "cols": ["id", "table_no", "pancakes"], "rows": [[1, "T1", 2], [2, "T2", 3], [3, "T3", 3], [4, "T4", 5], [5, "T5", 5], [6, "T6", 5], [7, "T7", 8]]}], "levels": [{"diff": "easy", "title": "Ties Stack Together", "sql": "SELECT table_no, pancakes,\n       SUM(pancakes) OVER (ORDER BY pancakes) AS running\nFROM orders;", "brief": "Plates stack in order. Watch the three 5-pancake orders: the default RANGE frame adds all of them at once, so they share one total.", "cols": ["table_no", "pancakes", "running"], "answer": [["T1", 2, 2], ["T2", 3, 8], ["T3", 3, 8], ["T4", 5, 23], ["T5", 5, 23], ["T6", 5, 23], ["T7", 8, 31]], "ordered": false}, {"diff": "medium", "title": "One Plate at a Time", "sql": "SELECT table_no, pancakes,\n       SUM(pancakes) OVER (\n         ORDER BY pancakes, id\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running\nFROM orders;", "brief": "A ROWS frame adds exactly one plate per row. Ties now get different running totals.", "cols": ["table_no", "pancakes", "running"], "answer": [["T1", 2, 2], ["T2", 3, 5], ["T3", 3, 8], ["T4", 5, 13], ["T5", 5, 18], ["T6", 5, 23], ["T7", 8, 31]], "ordered": false}, {"diff": "hard", "title": "Similar Orders", "sql": "SELECT table_no, pancakes,\n       COUNT(*) OVER (\n         ORDER BY pancakes\n         RANGE BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS similar\nFROM orders;", "brief": "For each order, count orders within ±1 pancake of it. RANGE offsets measure <b>values<\/b>, not row positions.", "cols": ["table_no", "pancakes", "similar"], "answer": [["T1", 2, 3], ["T2", 3, 3], ["T3", 3, 3], ["T4", 5, 3], ["T5", 5, 3], ["T6", 5, 3], ["T7", 8, 1]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

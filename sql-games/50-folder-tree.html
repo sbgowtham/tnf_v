@@ -12,9 +12,67 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/50-folder-tree.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/50-folder-tree.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Folder Tree: Recursive paths · depth · subtree SUM", "description": "Learn recursive CTEs on hierarchies: building full paths, depth filters, and totalling a subtree.", "url": "https://www.tablenotfound.com/sql-games/50-folder-tree.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "Recursive paths · depth · subtree SUM", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Recursive paths · depth · subtree SUM</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 50 · 3 levels, every result checked in SQLite</p>
+<p>Folders point to their parent. A recursive CTE walks down from the root, and at each level it <b>glues</b> the child's name onto the parent's path. The same walk can collect a whole subtree to total its size.</p>
+<p>Learn recursive CTEs on hierarchies: building full paths, depth filters, and totalling a subtree. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>folders</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>name</th><th>parent_id</th><th>size_kb</th></tr></thead><tbody><tr><td>1</td><td>root</td><td class="null">NULL</td><td>0</td></tr><tr><td>2</td><td>docs</td><td>1</td><td>10</td></tr><tr><td>3</td><td>photos</td><td>1</td><td>50</td></tr><tr><td>4</td><td>cv</td><td>2</td><td>5</td></tr><tr><td>5</td><td>trips</td><td>3</td><td>120</td></tr><tr><td>6</td><td>goa</td><td>5</td><td>80</td></tr><tr><td>7</td><td>notes</td><td>2</td><td>3</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Full Paths</h3>
+<p>Start at the root. Every step visits the children of the level just built and extends their path.</p>
+<pre><code>WITH RECURSIVE t(id, path) AS (
+  SELECT id, name FROM folders WHERE parent_id IS NULL
+  UNION ALL
+  SELECT f.id, t.path || &#x27;/&#x27; || f.name
+  FROM folders f JOIN t ON f.parent_id = t.id
+)
+SELECT path FROM t;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>path</th></tr></thead><tbody><tr><td>root</td></tr><tr><td>root/docs</td></tr><tr><td>root/photos</td></tr><tr><td>root/docs/cv</td></tr><tr><td>root/docs/notes</td></tr><tr><td>root/photos/trips</td></tr><tr><td>root/photos/trips/goa</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Just the Photos</h3>
+<p>Carry a depth counter down the tree too, then keep only the photos branch.</p>
+<pre><code>WITH RECURSIVE t(id, path, depth) AS (
+  SELECT id, name, 0 FROM folders WHERE parent_id IS NULL
+  UNION ALL
+  SELECT f.id, t.path || &#x27;/&#x27; || f.name, t.depth + 1
+  FROM folders f JOIN t ON f.parent_id = t.id
+)
+SELECT path, depth FROM t
+WHERE path LIKE &#x27;root/photos%&#x27;;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>path</th><th>depth</th></tr></thead><tbody><tr><td>root/photos</td><td>1</td></tr><tr><td>root/photos/trips</td><td>2</td></tr><tr><td>root/photos/trips/goa</td><td>3</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Branch Size</h3>
+<p>Anchor at photos, collect every folder beneath it, then total their sizes in one row.</p>
+<pre><code>WITH RECURSIVE sub(id) AS (
+  SELECT id FROM folders WHERE name = &#x27;photos&#x27;
+  UNION ALL
+  SELECT f.id FROM folders f JOIN sub ON f.parent_id = sub.id
+)
+SELECT COUNT(*) AS folders, SUM(size_kb) AS total_kb
+FROM folders
+WHERE id IN (SELECT id FROM sub);</code></pre>
+<p class="rcap">Result: 1 row, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>folders</th><th>total_kb</th></tr></thead><tbody><tr><td>3</td><td>250</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Carry state down.</b> Each recursive step can compute new columns from the parent row: path || '/' || name, depth + 1.</li><li><b>Start anywhere.</b> The anchor doesn't have to be the root: start at 'photos' to walk just that branch.</li><li><b>Then aggregate.</b> Once the CTE lists the subtree ids, a plain SUM over them gives the branch size.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="49-room-booking.html">Game 49: Room Booking</a>, Overlapping intervals · self join · NOT EXISTS</li>
+<li><a href="51-bakery-calendar.html">Game 51: Bakery Calendar</a>, Date spine · recursive dates · LEFT JOIN zeros</li>
+<li><a href="48-arcade-sessions.html">Game 48: Arcade Sessions</a>, Sessionization · LAG gap · running SUM of flags</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Folder Tree", "intro": "Folders point to their parent. A recursive CTE walks down from the root, and at each level it <b>glues<\/b> the child's name onto the parent's path. The same walk can collect a whole subtree to total its size.", "tips": [["Carry state down", "Each recursive step can compute new columns from the parent row: path || '/' || name, depth + 1."], ["Start anywhere", "The anchor doesn't have to be the root: start at 'photos' to walk just that branch."], ["Then aggregate", "Once the CTE lists the subtree ids, a plain SUM over them gives the branch size."]], "tables": [{"name": "folders", "cols": ["id", "name", "parent_id", "size_kb"], "rows": [[1, "root", null, 0], [2, "docs", 1, 10], [3, "photos", 1, 50], [4, "cv", 2, 5], [5, "trips", 3, 120], [6, "goa", 5, 80], [7, "notes", 2, 3]]}], "levels": [{"diff": "easy", "title": "Full Paths", "sql": "WITH RECURSIVE t(id, path) AS (\n  SELECT id, name FROM folders WHERE parent_id IS NULL\n  UNION ALL\n  SELECT f.id, t.path || '/' || f.name\n  FROM folders f JOIN t ON f.parent_id = t.id\n)\nSELECT path FROM t;", "brief": "Start at the root. Every step visits the children of the level just built and extends their path.", "cols": ["path"], "answer": [["root"], ["root/docs"], ["root/photos"], ["root/docs/cv"], ["root/docs/notes"], ["root/photos/trips"], ["root/photos/trips/goa"]], "ordered": false}, {"diff": "medium", "title": "Just the Photos", "sql": "WITH RECURSIVE t(id, path, depth) AS (\n  SELECT id, name, 0 FROM folders WHERE parent_id IS NULL\n  UNION ALL\n  SELECT f.id, t.path || '/' || f.name, t.depth + 1\n  FROM folders f JOIN t ON f.parent_id = t.id\n)\nSELECT path, depth FROM t\nWHERE path LIKE 'root/photos%';", "brief": "Carry a depth counter down the tree too, then keep only the photos branch.", "cols": ["path", "depth"], "answer": [["root/photos", 1], ["root/photos/trips", 2], ["root/photos/trips/goa", 3]], "ordered": false}, {"diff": "hard", "title": "Branch Size", "sql": "WITH RECURSIVE sub(id) AS (\n  SELECT id FROM folders WHERE name = 'photos'\n  UNION ALL\n  SELECT f.id FROM folders f JOIN sub ON f.parent_id = sub.id\n)\nSELECT COUNT(*) AS folders, SUM(size_kb) AS total_kb\nFROM folders\nWHERE id IN (SELECT id FROM sub);", "brief": "Anchor at photos, collect every folder beneath it, then total their sizes in one row.", "cols": ["folders", "total_kb"], "answer": [[3, 250]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

@@ -12,9 +12,62 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/27-weather-station.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/27-weather-station.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Weather Station: HAVING · aggregate FILTER (WHERE …)", "description": "Learn SQL GROUP BY with HAVING and aggregate FILTER clauses using weather readings.", "url": "https://www.tablenotfound.com/sql-games/27-weather-station.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "HAVING · aggregate FILTER (WHERE …)", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: HAVING · aggregate FILTER (WHERE …)</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 27 · 3 levels, every result checked in SQLite</p>
+<p>Three cities, three days of readings. Group by city, then ask smarter questions: which cities got real rain (<code>HAVING</code>), and how to count or average only <b>some</b> rows inside a group (<code>FILTER</code>).</p>
+<p>Learn SQL GROUP BY with HAVING and aggregate FILTER clauses using weather readings. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>readings</code> · 9 rows</p>
+<div class="ltbl"><table><thead><tr><th>city</th><th>day</th><th>rain_mm</th><th>temp</th></tr></thead><tbody><tr><td>Mumbai</td><td>1</td><td>12</td><td>29</td></tr><tr><td>Mumbai</td><td>2</td><td>0</td><td>31</td></tr><tr><td>Mumbai</td><td>3</td><td>25</td><td>28</td></tr><tr><td>Chennai</td><td>1</td><td>0</td><td>34</td></tr><tr><td>Chennai</td><td>2</td><td>3</td><td>33</td></tr><tr><td>Chennai</td><td>3</td><td>0</td><td>35</td></tr><tr><td>Shimla</td><td>1</td><td>8</td><td>14</td></tr><tr><td>Shimla</td><td>2</td><td>15</td><td>12</td></tr><tr><td>Shimla</td><td>3</td><td>0</td><td>16</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Monsoon Cities</h3>
+<p>Readings drop into city bins and the rain adds up. Then HAVING inspects each bin: more than 20 mm ships, the rest are stamped out.</p>
+<pre><code>SELECT city, SUM(rain_mm) AS total_rain
+FROM readings
+GROUP BY city
+HAVING SUM(rain_mm) &gt; 20;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>city</th><th>total_rain</th></tr></thead><tbody><tr><td>Mumbai</td><td>37</td></tr><tr><td>Shimla</td><td>23</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Rainy Days</h3>
+<p>Two counters per bin: one counts every reading, the other only readings with rain.</p>
+<pre><code>SELECT city,
+       COUNT(*) FILTER (WHERE rain_mm &gt; 0) AS rainy_days,
+       COUNT(*) AS days
+FROM readings
+GROUP BY city;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>city</th><th>rainy_days</th><th>days</th></tr></thead><tbody><tr><td>Chennai</td><td>1</td><td>3</td></tr><tr><td>Mumbai</td><td>2</td><td>3</td></tr><tr><td>Shimla</td><td>2</td><td>3</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Dry vs Wet</h3>
+<p>Split each bin's temperatures into dry and wet days and average each side separately. Rain cools things down!</p>
+<pre><code>SELECT city,
+       AVG(temp) FILTER (WHERE rain_mm = 0) AS dry_avg,
+       AVG(temp) FILTER (WHERE rain_mm &gt; 0) AS wet_avg
+FROM readings
+GROUP BY city;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>city</th><th>dry_avg</th><th>wet_avg</th></tr></thead><tbody><tr><td>Chennai</td><td>34.5</td><td>33.0</td></tr><tr><td>Mumbai</td><td>31.0</td><td>28.5</td></tr><tr><td>Shimla</td><td>16.0</td><td>13.0</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>FILTER (WHERE …).</b> <code>COUNT(*) FILTER (WHERE rain_mm &gt; 0)</code> counts only the rainy rows of each group. Same as <code>SUM(CASE WHEN … THEN 1 ELSE 0 END)</code>.</li><li><b>Two aggregates, two filters.</b> Each aggregate can have its own FILTER, so one query compares dry vs wet days side by side.</li><li><b>HAVING judges whole groups.</b> <code>HAVING SUM(rain_mm) &gt; 20</code> keeps or drops each city as a unit.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/flipkart-suppliers-average-product-unit-price-greater-categ.html">flipkart SQL question (mid)</a>: Find suppliers whose average product unit price is greater than the average unit price of all suppliers in the same category. Return the sup…</li>
+<li><a href="/questions/meesho-reseller-calculate-net-revenue-total-value-deliver.html">Meesho SQL question (hard)</a>: For each reseller, calculate net revenue as the total value of delivered orders minus the total value of RTO (returned) orders. Only include…</li>
+<li><a href="/questions/myntra-products-total-sales-quantity-greater-average.html">myntra SQL question (mid)</a>: Find products whose total sales quantity is greater than the average total sales quantity of products from the same brand. Return the produc…</li>
+<li><a href="/blog/where-vs-having-execution-order.html">WHERE vs HAVING</a> (guide on the TableNotFound blog)</li>
+<li><a href="26-food-trucks.html">Game 26: Food Trucks</a>, LEFT JOIN + GROUP BY · COUNT(*) vs COUNT(col)</li>
+<li><a href="25-movie-night.html">Game 25: Movie Night</a>, 3-table JOINs · filter across tables</li>
+<li><a href="24-school-merger.html">Game 24: School Merger</a>, LEFT · RIGHT · FULL OUTER JOIN</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Weather Station", "intro": "Three cities, three days of readings. Group by city, then ask smarter questions: which cities got real rain (<code>HAVING<\/code>), and how to count or average only <b>some<\/b> rows inside a group (<code>FILTER<\/code>).", "tips": [["FILTER (WHERE …)", "<code>COUNT(*) FILTER (WHERE rain_mm &gt; 0)<\/code> counts only the rainy rows of each group. Same as <code>SUM(CASE WHEN … THEN 1 ELSE 0 END)<\/code>."], ["Two aggregates, two filters", "Each aggregate can have its own FILTER, so one query compares dry vs wet days side by side."], ["HAVING judges whole groups", "<code>HAVING SUM(rain_mm) &gt; 20<\/code> keeps or drops each city as a unit."]], "tables": [{"name": "readings", "cols": ["city", "day", "rain_mm", "temp"], "rows": [["Mumbai", 1, 12, 29], ["Mumbai", 2, 0, 31], ["Mumbai", 3, 25, 28], ["Chennai", 1, 0, 34], ["Chennai", 2, 3, 33], ["Chennai", 3, 0, 35], ["Shimla", 1, 8, 14], ["Shimla", 2, 15, 12], ["Shimla", 3, 0, 16]]}], "levels": [{"diff": "easy", "title": "Monsoon Cities", "sql": "SELECT city, SUM(rain_mm) AS total_rain\nFROM readings\nGROUP BY city\nHAVING SUM(rain_mm) > 20;", "brief": "Readings drop into city bins and the rain adds up. Then HAVING inspects each bin: more than 20 mm ships, the rest are stamped out.", "cols": ["city", "total_rain"], "answer": [["Mumbai", 37], ["Shimla", 23]], "ordered": false}, {"diff": "medium", "title": "Rainy Days", "sql": "SELECT city,\n       COUNT(*) FILTER (WHERE rain_mm > 0) AS rainy_days,\n       COUNT(*) AS days\nFROM readings\nGROUP BY city;", "brief": "Two counters per bin: one counts every reading, the other only readings with rain.", "cols": ["city", "rainy_days", "days"], "answer": [["Chennai", 1, 3], ["Mumbai", 2, 3], ["Shimla", 2, 3]], "ordered": false}, {"diff": "hard", "title": "Dry vs Wet", "sql": "SELECT city,\n       AVG(temp) FILTER (WHERE rain_mm = 0) AS dry_avg,\n       AVG(temp) FILTER (WHERE rain_mm > 0) AS wet_avg\nFROM readings\nGROUP BY city;", "brief": "Split each bin's temperatures into dry and wet days and average each side separately. Rain cools things down!", "cols": ["city", "dry_avg", "wet_avg"], "answer": [["Chennai", 34.5, 33.0], ["Mumbai", 31.0, 28.5], ["Shimla", 16.0, 13.0]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

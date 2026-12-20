@@ -12,9 +12,63 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/24-school-merger.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/24-school-merger.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "School Merger: LEFT · RIGHT · FULL OUTER JOIN", "description": "Learn SQL LEFT JOIN, RIGHT JOIN and FULL OUTER JOIN as two schools merge their rosters.", "url": "https://www.tablenotfound.com/sql-games/24-school-merger.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "LEFT · RIGHT · FULL OUTER JOIN", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: LEFT · RIGHT · FULL OUTER JOIN</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 24 · 3 levels, every result checked in SQLite</p>
+<p>Two schools merge. School A knows grades, school B knows clubs. Which side keeps its unmatched students depends on the join: <code>LEFT</code> keeps A, <code>RIGHT</code> keeps B, <code>FULL OUTER</code> keeps everyone.</p>
+<p>Learn SQL LEFT JOIN, RIGHT JOIN and FULL OUTER JOIN as two schools merge their rosters. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>school_a</code> · 4 rows</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>grade</th></tr></thead><tbody><tr><td>Arun</td><td>9</td></tr><tr><td>Bhavna</td><td>10</td></tr><tr><td>Chitra</td><td>9</td></tr><tr><td>Deepak</td><td>11</td></tr></tbody></table></div>
+<p class="tname"><code>school_b</code> · 4 rows</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>club</th></tr></thead><tbody><tr><td>Chitra</td><td>Chess</td></tr><tr><td>Deepak</td><td>Robotics</td></tr><tr><td>Esha</td><td>Drama</td></tr><tr><td>Farhan</td><td>Chess</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Keep School A</h3>
+<p>Every school A student looks for a twin in school B. No twin? They stay, with a NULL club.</p>
+<pre><code>SELECT a.student, a.grade, b.club
+FROM school_a a
+LEFT JOIN school_b b
+  ON a.student = b.student;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>grade</th><th>club</th></tr></thead><tbody><tr><td>Arun</td><td>9</td><td class="null">NULL</td></tr><tr><td>Bhavna</td><td>10</td><td class="null">NULL</td></tr><tr><td>Chitra</td><td>9</td><td>Chess</td></tr><tr><td>Deepak</td><td>11</td><td>Robotics</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Keep School B</h3>
+<p>Now school B drives. Every B student stays; the ones not in A get a NULL grade.</p>
+<pre><code>SELECT b.student, a.grade, b.club
+FROM school_a a
+RIGHT JOIN school_b b
+  ON a.student = b.student;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>grade</th><th>club</th></tr></thead><tbody><tr><td>Chitra</td><td>9</td><td>Chess</td></tr><tr><td>Deepak</td><td>11</td><td>Robotics</td></tr><tr><td>Esha</td><td class="null">NULL</td><td>Drama</td></tr><tr><td>Farhan</td><td class="null">NULL</td><td>Chess</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Everyone Stays</h3>
+<p>Matched pairs appear once; unmatched students from <b>both</b> schools stay too. COALESCE picks whichever name exists.</p>
+<pre><code>SELECT COALESCE(a.student, b.student) AS student,
+       a.grade, b.club
+FROM school_a a
+FULL OUTER JOIN school_b b
+  ON a.student = b.student;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>grade</th><th>club</th></tr></thead><tbody><tr><td>Arun</td><td>9</td><td class="null">NULL</td></tr><tr><td>Bhavna</td><td>10</td><td class="null">NULL</td></tr><tr><td>Chitra</td><td>9</td><td>Chess</td></tr><tr><td>Deepak</td><td>11</td><td>Robotics</td></tr><tr><td>Esha</td><td class="null">NULL</td><td>Drama</td></tr><tr><td>Farhan</td><td class="null">NULL</td><td>Chess</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>RIGHT = flipped LEFT.</b> <code>A RIGHT JOIN B</code> gives the same rows as <code>B LEFT JOIN A</code>. Many teams only ever write LEFT.</li><li><b>FULL OUTER keeps both.</b> Matched rows once, plus unmatched rows from both sides with NULLs on the missing side.</li><li><b>COALESCE the key.</b> After a FULL join the name can be on either side, so <code>COALESCE(a.student, b.student)</code> builds one clean column.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/blinkit-productname-every-product-blinkitproducts-supplier.html">Blinkit SQL question (hard)</a>: Return the product_name of every product in blinkit_products whose supplier_id has never appeared in blinkit_quality_flags — meaning that su…</li>
+<li><a href="/questions/cred-user-find-every-reward-category-they-not-successfu.html">CRED SQL question (mid)</a>: For each user, find every reward category they have NOT successfully redeemed any points in this month — meaning either they have no redempt…</li>
+<li><a href="/questions/notion-habit-morning-meditation-build-full-calendar-seven.html">Notion SQL question (hard)</a>: For the habit &#x27;Morning Meditation&#x27;, build a full calendar of all seven days from 2026-08-01 through 2026-08-07 using a recursive CTE, then L…</li>
+<li><a href="/blog/left-join-where-clause-trap.html">LEFT JOIN vs INNER JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="23-pet-shelter.html">Game 23: Pet Shelter</a>, EXISTS · NOT EXISTS · scalar subquery</li>
+<li><a href="25-movie-night.html">Game 25: Movie Night</a>, 3-table JOINs · filter across tables</li>
+<li><a href="22-guest-list.html">Game 22: Guest List</a>, IN · NOT IN NULL trap · NOT EXISTS</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "School Merger", "intro": "Two schools merge. School A knows grades, school B knows clubs. Which side keeps its unmatched students depends on the join: <code>LEFT<\/code> keeps A, <code>RIGHT<\/code> keeps B, <code>FULL OUTER<\/code> keeps everyone.", "tips": [["RIGHT = flipped LEFT", "<code>A RIGHT JOIN B<\/code> gives the same rows as <code>B LEFT JOIN A<\/code>. Many teams only ever write LEFT."], ["FULL OUTER keeps both", "Matched rows once, plus unmatched rows from both sides with NULLs on the missing side."], ["COALESCE the key", "After a FULL join the name can be on either side, so <code>COALESCE(a.student, b.student)<\/code> builds one clean column."]], "tables": [{"name": "school_a", "cols": ["student", "grade"], "rows": [["Arun", 9], ["Bhavna", 10], ["Chitra", 9], ["Deepak", 11]]}, {"name": "school_b", "cols": ["student", "club"], "rows": [["Chitra", "Chess"], ["Deepak", "Robotics"], ["Esha", "Drama"], ["Farhan", "Chess"]]}], "levels": [{"diff": "easy", "title": "Keep School A", "sql": "SELECT a.student, a.grade, b.club\nFROM school_a a\nLEFT JOIN school_b b\n  ON a.student = b.student;", "brief": "Every school A student looks for a twin in school B. No twin? They stay, with a NULL club.", "cols": ["student", "grade", "club"], "answer": [["Arun", 9, null], ["Bhavna", 10, null], ["Chitra", 9, "Chess"], ["Deepak", 11, "Robotics"]], "ordered": false}, {"diff": "medium", "title": "Keep School B", "sql": "SELECT b.student, a.grade, b.club\nFROM school_a a\nRIGHT JOIN school_b b\n  ON a.student = b.student;", "brief": "Now school B drives. Every B student stays; the ones not in A get a NULL grade.", "cols": ["student", "grade", "club"], "answer": [["Chitra", 9, "Chess"], ["Deepak", 11, "Robotics"], ["Esha", null, "Drama"], ["Farhan", null, "Chess"]], "ordered": false}, {"diff": "hard", "title": "Everyone Stays", "sql": "SELECT COALESCE(a.student, b.student) AS student,\n       a.grade, b.club\nFROM school_a a\nFULL OUTER JOIN school_b b\n  ON a.student = b.student;", "brief": "Matched pairs appear once; unmatched students from <b>both<\/b> schools stay too. COALESCE picks whichever name exists.", "cols": ["student", "grade", "club"], "answer": [["Arun", 9, null], ["Bhavna", 10, null], ["Chitra", 9, "Chess"], ["Deepak", 11, "Robotics"], ["Esha", null, "Drama"], ["Farhan", null, "Chess"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

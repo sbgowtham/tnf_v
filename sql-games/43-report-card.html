@@ -12,9 +12,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/43-report-card.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/43-report-card.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Report Card: Pivot · MAX(CASE …) · GROUP BY", "description": "Learn to pivot rows into columns in SQL with CASE WHEN inside MAX and GROUP BY.", "url": "https://www.tablenotfound.com/sql-games/43-report-card.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "Pivot · MAX(CASE …) · GROUP BY", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Pivot · MAX(CASE …) · GROUP BY</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 43 · 3 levels, every result checked in SQLite</p>
+<p>Marks arrive as one row per student <b>per subject</b>. A report card needs one row per student with a column per subject. That reshaping is a <b>pivot</b>: CASE sorts each mark into a column, then MAX squashes the student's rows together.</p>
+<p>Learn to pivot rows into columns in SQL with CASE WHEN inside MAX and GROUP BY. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>marks</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>subject</th><th>score</th></tr></thead><tbody><tr><td>Anu</td><td>Math</td><td>88</td></tr><tr><td>Anu</td><td>Science</td><td>92</td></tr><tr><td>Anu</td><td>English</td><td>79</td></tr><tr><td>Bala</td><td>Math</td><td>75</td></tr><tr><td>Bala</td><td>English</td><td>81</td></tr><tr><td>Chitra</td><td>Math</td><td>95</td></tr><tr><td>Chitra</td><td>Science</td><td>89</td></tr><tr><td>Chitra</td><td>English</td><td>90</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Sort Into Columns</h3>
+<p>Each mark drops into the right column of its own row. Still 8 rows, mostly NULL: half a pivot.</p>
+<pre><code>SELECT student,
+  CASE WHEN subject = &#x27;Math&#x27;    THEN score END AS math,
+  CASE WHEN subject = &#x27;Science&#x27; THEN score END AS science,
+  CASE WHEN subject = &#x27;English&#x27; THEN score END AS english
+FROM marks;</code></pre>
+<p class="rcap">Result: 8 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>math</th><th>science</th><th>english</th></tr></thead><tbody><tr><td>Anu</td><td>88</td><td class="null">NULL</td><td class="null">NULL</td></tr><tr><td>Anu</td><td class="null">NULL</td><td>92</td><td class="null">NULL</td></tr><tr><td>Anu</td><td class="null">NULL</td><td class="null">NULL</td><td>79</td></tr><tr><td>Bala</td><td>75</td><td class="null">NULL</td><td class="null">NULL</td></tr><tr><td>Bala</td><td class="null">NULL</td><td class="null">NULL</td><td>81</td></tr><tr><td>Chitra</td><td>95</td><td class="null">NULL</td><td class="null">NULL</td></tr><tr><td>Chitra</td><td class="null">NULL</td><td>89</td><td class="null">NULL</td></tr><tr><td>Chitra</td><td class="null">NULL</td><td class="null">NULL</td><td>90</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: One Row per Student</h3>
+<p>Group by student and let MAX collapse each column. The sparse rows fold into one complete report card each.</p>
+<pre><code>SELECT student,
+  MAX(CASE WHEN subject = &#x27;Math&#x27;    THEN score END) AS math,
+  MAX(CASE WHEN subject = &#x27;Science&#x27; THEN score END) AS science,
+  MAX(CASE WHEN subject = &#x27;English&#x27; THEN score END) AS english
+FROM marks
+GROUP BY student;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>math</th><th>science</th><th>english</th></tr></thead><tbody><tr><td>Anu</td><td>88</td><td>92</td><td>79</td></tr><tr><td>Bala</td><td>75</td><td class="null">NULL</td><td>81</td></tr><tr><td>Chitra</td><td>95</td><td>89</td><td>90</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Full Cards, Ranked</h3>
+<p>Only students with all three subjects, ranked by total. The pivoted Math column rides along.</p>
+<pre><code>SELECT student, SUM(score) AS total,
+  MAX(CASE WHEN subject = &#x27;Math&#x27; THEN score END) AS math
+FROM marks
+GROUP BY student
+HAVING COUNT(*) = 3
+ORDER BY total DESC;</code></pre>
+<p class="rcap">Result: 2 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>total</th><th>math</th></tr></thead><tbody><tr><td>Chitra</td><td>274</td><td>95</td></tr><tr><td>Anu</td><td>259</td><td>88</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>CASE alone is sparse.</b> Without GROUP BY, every row still has only one filled subject column; the others are NULL.</li><li><b>MAX ignores NULL.</b> MAX over a column of one number and several NULLs simply returns the number. That's why the pivot works.</li><li><b>Missing = NULL.</b> Bala never took Science, so his science cell stays NULL. COALESCE it if you want a dash or 0.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/amazon-customer-calculate-total-number-orders-order-amoun.html">Amazon SQL question (easy)</a>: For each customer, calculate the total number of orders and total order amount per month. Treat any NULL order_amount as 0. Return customer_…</li>
+<li><a href="/questions/delhivery-hub-return-shipments-delivered-nonnull-transitdays.html">Delhivery SQL question (mid)</a>: For each hub, return hub, shipments (all shipments), delivered (shipments with a non-NULL transit_days) and avg_transit_days (average transi…</li>
+<li><a href="/questions/delhivery-normalize-destcity-uppertrimreplacedestcity-collap.html">Delhivery SQL question (easy)</a>: Normalize dest_city with UPPER(TRIM(REPLACE(dest_city, &#x27;  &#x27;, &#x27; &#x27;))) — collapse the double space, strip leading/trailing spaces, and make it …</li>
+<li><a href="45-coffee-club.html">Game 45: Coffee Club</a>, First visit MIN · cohorts · returning customers</li>
+<li><a href="46-app-funnel.html">Game 46: App Funnel</a>, COUNT(DISTINCT) · funnel order · conversion %</li>
+<li><a href="47-flavor-poll.html">Game 47: Flavor Poll</a>, Mode · LIMIT 1 tie trap · HAVING = MAX</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Report Card", "intro": "Marks arrive as one row per student <b>per subject<\/b>. A report card needs one row per student with a column per subject. That reshaping is a <b>pivot<\/b>: CASE sorts each mark into a column, then MAX squashes the student's rows together.", "tips": [["CASE alone is sparse", "Without GROUP BY, every row still has only one filled subject column; the others are NULL."], ["MAX ignores NULL", "MAX over a column of one number and several NULLs simply returns the number. That's why the pivot works."], ["Missing = NULL", "Bala never took Science, so his science cell stays NULL. COALESCE it if you want a dash or 0."]], "tables": [{"name": "marks", "cols": ["student", "subject", "score"], "rows": [["Anu", "Math", 88], ["Anu", "Science", 92], ["Anu", "English", 79], ["Bala", "Math", 75], ["Bala", "English", 81], ["Chitra", "Math", 95], ["Chitra", "Science", 89], ["Chitra", "English", 90]]}], "levels": [{"diff": "easy", "title": "Sort Into Columns", "sql": "SELECT student,\n  CASE WHEN subject = 'Math'    THEN score END AS math,\n  CASE WHEN subject = 'Science' THEN score END AS science,\n  CASE WHEN subject = 'English' THEN score END AS english\nFROM marks;", "brief": "Each mark drops into the right column of its own row. Still 8 rows, mostly NULL: half a pivot.", "cols": ["student", "math", "science", "english"], "answer": [["Anu", 88, null, null], ["Anu", null, 92, null], ["Anu", null, null, 79], ["Bala", 75, null, null], ["Bala", null, null, 81], ["Chitra", 95, null, null], ["Chitra", null, 89, null], ["Chitra", null, null, 90]], "ordered": false}, {"diff": "medium", "title": "One Row per Student", "sql": "SELECT student,\n  MAX(CASE WHEN subject = 'Math'    THEN score END) AS math,\n  MAX(CASE WHEN subject = 'Science' THEN score END) AS science,\n  MAX(CASE WHEN subject = 'English' THEN score END) AS english\nFROM marks\nGROUP BY student;", "brief": "Group by student and let MAX collapse each column. The sparse rows fold into one complete report card each.", "cols": ["student", "math", "science", "english"], "answer": [["Anu", 88, 92, 79], ["Bala", 75, null, 81], ["Chitra", 95, 89, 90]], "ordered": false}, {"diff": "hard", "title": "Full Cards, Ranked", "sql": "SELECT student, SUM(score) AS total,\n  MAX(CASE WHEN subject = 'Math' THEN score END) AS math\nFROM marks\nGROUP BY student\nHAVING COUNT(*) = 3\nORDER BY total DESC;", "brief": "Only students with all three subjects, ranked by total. The pivoted Math column rides along.", "cols": ["student", "total", "math"], "answer": [["Chitra", 274, 95], ["Anu", 259, 88]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

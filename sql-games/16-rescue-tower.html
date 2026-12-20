@@ -12,9 +12,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/16-rescue-tower.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/16-rescue-tower.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Rescue Tower: WITH RECURSIVE · anchor + recursive step", "description": "Learn SQL recursive CTEs with WITH RECURSIVE: anchor member, recursive member and stop condition.", "url": "https://www.tablenotfound.com/sql-games/16-rescue-tower.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "WITH RECURSIVE · anchor + recursive step", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: WITH RECURSIVE · anchor + recursive step</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 16 · 3 levels, every result checked in SQLite</p>
+<p><code>WITH RECURSIVE</code> builds rows from rows. The <b>anchor</b> lays the first floor; the <b>recursive step</b> reads the floor just built and adds the next one, again and again, until the <code>WHERE</code> condition stops returning rows.</p>
+<p>Learn SQL recursive CTEs with WITH RECURSIVE: anchor member, recursive member and stop condition. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>crew</code> · 6 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>name</th><th>boss_id</th></tr></thead><tbody><tr><td>1</td><td>Captain</td><td class="null">NULL</td></tr><tr><td>2</td><td>Pilot</td><td>1</td></tr><tr><td>3</td><td>Medic</td><td>1</td></tr><tr><td>4</td><td>Cadet</td><td>2</td></tr><tr><td>5</td><td>Rookie</td><td>4</td></tr><tr><td>6</td><td>Nurse</td><td>3</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Count to Five</h3>
+<p>The anchor places floor 1. Each recursive step reads the floor below and builds <code>x + 1</code> on top, until <code>x &lt; 5</code> fails.</p>
+<pre><code>WITH RECURSIVE n(x) AS (
+  SELECT 1
+  UNION ALL
+  SELECT x + 1 FROM n WHERE x &lt; 5
+)
+SELECT x FROM n;</code></pre>
+<p class="rcap">Result: 5 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>x</th></tr></thead><tbody><tr><td>1</td></tr><tr><td>2</td></tr><tr><td>3</td></tr><tr><td>4</td></tr><tr><td>5</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Doubling Ladder</h3>
+<p>Same climb, but every floor doubles the one below. The stop check uses the <b>previous</b> floor's value, so 64 still gets built.</p>
+<pre><code>WITH RECURSIVE d(step, value) AS (
+  SELECT 1, 1
+  UNION ALL
+  SELECT step + 1, value * 2
+  FROM d WHERE value &lt; 64
+)
+SELECT step, value FROM d;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>step</th><th>value</th></tr></thead><tbody><tr><td>1</td><td>1</td></tr><tr><td>2</td><td>2</td></tr><tr><td>3</td><td>4</td></tr><tr><td>4</td><td>8</td></tr><tr><td>5</td><td>16</td></tr><tr><td>6</td><td>32</td></tr><tr><td>7</td><td>64</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Chain of Command</h3>
+<p>The anchor is the Captain (no boss). Each step joins crew members whose <code>boss_id</code> is someone on the level just built, one level deeper every time.</p>
+<pre><code>WITH RECURSIVE chain(id, name, depth) AS (
+  SELECT id, name, 0 FROM crew WHERE boss_id IS NULL
+  UNION ALL
+  SELECT c.id, c.name, chain.depth + 1
+  FROM crew c JOIN chain ON c.boss_id = chain.id
+)
+SELECT name, depth FROM chain;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>depth</th></tr></thead><tbody><tr><td>Captain</td><td>0</td></tr><tr><td>Pilot</td><td>1</td></tr><tr><td>Medic</td><td>1</td></tr><tr><td>Cadet</td><td>2</td></tr><tr><td>Nurse</td><td>2</td></tr><tr><td>Rookie</td><td>3</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Anchor + UNION ALL + step.</b> The anchor runs once. The step runs against the <b>previous iteration only</b>, never the whole result so far.</li><li><b>Always a stop condition.</b> Forget <code>WHERE x &lt; 5</code> and the tower never stops climbing. Add a depth limit when you are unsure.</li><li><b>Hierarchies.</b> Walking an org chart or a folder tree is the classic use: the anchor is the root, the step joins children to the level above.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="18-marathon-finish.html">Game 18: Marathon Finish</a>, NTILE · LEAD · FIRST_VALUE</li>
+<li><a href="09-spy-agency.html">Game 09: Spy Agency</a>, Scalar subquery · IN (subquery) · correlated</li>
+<li><a href="07-cargo-river.html">Game 07: Cargo River</a>, SUM OVER · LAG · moving average frames</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Rescue Tower", "intro": "<code>WITH RECURSIVE<\/code> builds rows from rows. The <b>anchor<\/b> lays the first floor; the <b>recursive step<\/b> reads the floor just built and adds the next one, again and again, until the <code>WHERE<\/code> condition stops returning rows.", "tips": [["Anchor + UNION ALL + step", "The anchor runs once. The step runs against the <b>previous iteration only<\/b>, never the whole result so far."], ["Always a stop condition", "Forget <code>WHERE x &lt; 5<\/code> and the tower never stops climbing. Add a depth limit when you are unsure."], ["Hierarchies", "Walking an org chart or a folder tree is the classic use: the anchor is the root, the step joins children to the level above."]], "tables": [{"name": "crew", "cols": ["id", "name", "boss_id"], "rows": [[1, "Captain", null], [2, "Pilot", 1], [3, "Medic", 1], [4, "Cadet", 2], [5, "Rookie", 4], [6, "Nurse", 3]]}], "levels": [{"diff": "easy", "title": "Count to Five", "sql": "WITH RECURSIVE n(x) AS (\n  SELECT 1\n  UNION ALL\n  SELECT x + 1 FROM n WHERE x < 5\n)\nSELECT x FROM n;", "brief": "The anchor places floor 1. Each recursive step reads the floor below and builds <code>x + 1<\/code> on top, until <code>x &lt; 5<\/code> fails.", "tables": [], "cols": ["x"], "answer": [[1], [2], [3], [4], [5]], "ordered": false}, {"diff": "medium", "title": "Doubling Ladder", "sql": "WITH RECURSIVE d(step, value) AS (\n  SELECT 1, 1\n  UNION ALL\n  SELECT step + 1, value * 2\n  FROM d WHERE value < 64\n)\nSELECT step, value FROM d;", "brief": "Same climb, but every floor doubles the one below. The stop check uses the <b>previous<\/b> floor's value, so 64 still gets built.", "tables": [], "cols": ["step", "value"], "answer": [[1, 1], [2, 2], [3, 4], [4, 8], [5, 16], [6, 32], [7, 64]], "ordered": false}, {"diff": "hard", "title": "Chain of Command", "sql": "WITH RECURSIVE chain(id, name, depth) AS (\n  SELECT id, name, 0 FROM crew WHERE boss_id IS NULL\n  UNION ALL\n  SELECT c.id, c.name, chain.depth + 1\n  FROM crew c JOIN chain ON c.boss_id = chain.id\n)\nSELECT name, depth FROM chain;", "brief": "The anchor is the Captain (no boss). Each step joins crew members whose <code>boss_id<\/code> is someone on the level just built, one level deeper every time.", "cols": ["name", "depth"], "answer": [["Captain", 0], ["Pilot", 1], ["Medic", 1], ["Cadet", 2], ["Nurse", 2], ["Rookie", 3]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

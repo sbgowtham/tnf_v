@@ -12,9 +12,59 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/36-gym-membership.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/36-gym-membership.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Gym Membership: date() modifiers · +N days · julianday", "description": "Learn SQL date arithmetic: date() modifiers to add days, comparing dates, and days remaining with julianday.", "url": "https://www.tablenotfound.com/sql-games/36-gym-membership.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "date() modifiers · +N days · julianday", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: date() modifiers · +N days · julianday</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 36 · 3 levels, every result checked in SQLite</p>
+<p>Each membership starts on <code>joined</code> and lasts <code>plan_days</code>. SQLite's <code>date()</code> takes <b>modifiers</b> like <code>'+30 days'</code>, so you can build the expiry date right in the query. Today is 2026-12-13.</p>
+<p>Learn SQL date arithmetic: date() modifiers to add days, comparing dates, and days remaining with julianday. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>members</code> · 5 rows</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>joined</th><th>plan_days</th></tr></thead><tbody><tr><td>Asha</td><td>2026-10-01</td><td>30</td></tr><tr><td>Bala</td><td>2026-11-20</td><td>30</td></tr><tr><td>Cyra</td><td>2026-09-15</td><td>90</td></tr><tr><td>Dev</td><td>2026-12-01</td><td>7</td></tr><tr><td>Eli</td><td>2026-11-01</td><td>60</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Expiry Dates</h3>
+<p>Each card goes through the date machine: start on <code>joined</code>, jump forward <code>plan_days</code> days, stamp the expiry.</p>
+<pre><code>SELECT name,
+       date(joined, &#x27;+&#x27; || plan_days || &#x27; days&#x27;) AS expires
+FROM members;</code></pre>
+<p class="rcap">Result: 5 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>expires</th></tr></thead><tbody><tr><td>Asha</td><td>2026-10-31</td></tr><tr><td>Bala</td><td>2026-12-20</td></tr><tr><td>Cyra</td><td>2026-12-14</td></tr><tr><td>Dev</td><td>2026-12-08</td></tr><tr><td>Eli</td><td>2026-12-31</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Already Expired</h3>
+<p>Same expiry dates, then a gate compares each one with today. Anyone before 2026-12-13 has run out.</p>
+<pre><code>SELECT name,
+       date(joined, &#x27;+&#x27; || plan_days || &#x27; days&#x27;) AS expires
+FROM members
+WHERE date(joined, &#x27;+&#x27; || plan_days || &#x27; days&#x27;) &lt; &#x27;2026-12-13&#x27;;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>expires</th></tr></thead><tbody><tr><td>Asha</td><td>2026-10-31</td></tr><tr><td>Dev</td><td>2026-12-08</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Countdown</h3>
+<p>Turn both dates into day numbers, subtract, and sort. Negative means expired that many days ago.</p>
+<pre><code>SELECT name,
+       CAST(julianday(date(joined, &#x27;+&#x27; || plan_days || &#x27; days&#x27;))
+            - julianday(&#x27;2026-12-13&#x27;) AS INTEGER) AS days_left
+FROM members
+ORDER BY days_left;</code></pre>
+<p class="rcap">Result: 5 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>days_left</th></tr></thead><tbody><tr><td>Asha</td><td>-43</td></tr><tr><td>Dev</td><td>-5</td></tr><tr><td>Cyra</td><td>1</td></tr><tr><td>Bala</td><td>7</td></tr><tr><td>Eli</td><td>18</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Modifiers stack.</b> <code>date('2026-01-31', '+1 month', 'start of month')</code>: you can chain several modifiers.</li><li><b>Build them with ||.</b> <code>'+' || plan_days || ' days'</code> turns the number 30 into the modifier '+30 days'.</li><li><b>julianday for gaps.</b> Subtract two julianday values to get days between them, then CAST to drop the decimals.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/rapido-treat-day-active-when-rides-0-regardless-whether.html">Rapido SQL question (hard)</a>: Treat a day as active when rides &gt; 0 (regardless of whether earnings has settled). For every captain, find the longest streak of consecutive…</li>
+<li><a href="/questions/urbancompany-every-service-using-only-jobs-actually-finished.html">Urban Company SQL question (mid)</a>: For every service, using only jobs that have actually finished (completed_at IS NOT NULL), return service, completed_jobs (how many finished…</li>
+<li><a href="/blog/between-timestamps-missing-last-day.html">BETWEEN with Timestamps</a> (guide on the TableNotFound blog)</li>
+<li><a href="34-band-lineup.html">Game 34: Band Lineup</a>, GROUP_CONCAT · ORDER BY inside · DISTINCT</li>
+<li><a href="38-leaderboard.html">Game 38: Leaderboard</a>, INSERT OR IGNORE · ON CONFLICT DO UPDATE</li>
+<li><a href="32-bus-depot.html">Game 32: Bus Depot</a>, UNION ALL unpivot · UNION dedup</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Gym Membership", "intro": "Each membership starts on <code>joined<\/code> and lasts <code>plan_days<\/code>. SQLite's <code>date()<\/code> takes <b>modifiers<\/b> like <code>'+30 days'<\/code>, so you can build the expiry date right in the query. Today is 2026-12-13.", "tips": [["Modifiers stack", "<code>date('2026-01-31', '+1 month', 'start of month')<\/code>: you can chain several modifiers."], ["Build them with ||", "<code>'+' || plan_days || ' days'<\/code> turns the number 30 into the modifier '+30 days'."], ["julianday for gaps", "Subtract two julianday values to get days between them, then CAST to drop the decimals."]], "tables": [{"name": "members", "cols": ["name", "joined", "plan_days"], "rows": [["Asha", "2026-10-01", 30], ["Bala", "2026-11-20", 30], ["Cyra", "2026-09-15", 90], ["Dev", "2026-12-01", 7], ["Eli", "2026-11-01", 60]]}], "levels": [{"diff": "easy", "title": "Expiry Dates", "sql": "SELECT name,\n       date(joined, '+' || plan_days || ' days') AS expires\nFROM members;", "brief": "Each card goes through the date machine: start on <code>joined<\/code>, jump forward <code>plan_days<\/code> days, stamp the expiry.", "cols": ["name", "expires"], "answer": [["Asha", "2026-10-31"], ["Bala", "2026-12-20"], ["Cyra", "2026-12-14"], ["Dev", "2026-12-08"], ["Eli", "2026-12-31"]], "ordered": false}, {"diff": "medium", "title": "Already Expired", "sql": "SELECT name,\n       date(joined, '+' || plan_days || ' days') AS expires\nFROM members\nWHERE date(joined, '+' || plan_days || ' days') < '2026-12-13';", "brief": "Same expiry dates, then a gate compares each one with today. Anyone before 2026-12-13 has run out.", "cols": ["name", "expires"], "answer": [["Asha", "2026-10-31"], ["Dev", "2026-12-08"]], "ordered": false}, {"diff": "hard", "title": "Countdown", "sql": "SELECT name,\n       CAST(julianday(date(joined, '+' || plan_days || ' days'))\n            - julianday('2026-12-13') AS INTEGER) AS days_left\nFROM members\nORDER BY days_left;", "brief": "Turn both dates into day numbers, subtract, and sort. Negative means expired that many days ago.", "cols": ["name", "days_left"], "answer": [["Asha", -43], ["Dev", -5], ["Cyra", 1], ["Bala", 7], ["Eli", 18]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

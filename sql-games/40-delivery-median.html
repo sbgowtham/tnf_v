@@ -12,9 +12,68 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/40-delivery-median.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/40-delivery-median.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Delivery Median: Median with ROW_NUMBER + COUNT OVER", "description": "Learn how to compute a median in SQL with ROW_NUMBER and COUNT window functions, for odd and even row counts.", "url": "https://www.tablenotfound.com/sql-games/40-delivery-median.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "Median with ROW_NUMBER + COUNT OVER", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Median with ROW_NUMBER + COUNT OVER</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 40 · 3 levels, every result checked in SQLite</p>
+<p>SQLite has no MEDIAN function, so we build one. Line the deliveries up by time, number them, and count them. The median is the middle position, or the <b>average of the two middle ones</b> when the count is even.</p>
+<p>Learn how to compute a median in SQL with ROW_NUMBER and COUNT window functions, for odd and even row counts. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>deliveries</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>minutes</th></tr></thead><tbody><tr><td>1</td><td>18</td></tr><tr><td>2</td><td>25</td></tr><tr><td>3</td><td>22</td></tr><tr><td>4</td><td>40</td></tr><tr><td>5</td><td>31</td></tr><tr><td>6</td><td>19</td></tr><tr><td>7</td><td>27</td></tr></tbody></table></div>
+<p class="tname"><code>deliveries_8</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>minutes</th></tr></thead><tbody><tr><td>1</td><td>18</td></tr><tr><td>2</td><td>25</td></tr><tr><td>3</td><td>22</td></tr><tr><td>4</td><td>40</td></tr><tr><td>5</td><td>31</td></tr><tr><td>6</td><td>19</td></tr><tr><td>7</td><td>27</td></tr><tr><td>8</td><td>35</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Line Them Up</h3>
+<p>Deliveries line up fastest to slowest. Each gets its position (rn) and the total count (n), the two ingredients of a median.</p>
+<pre><code>SELECT minutes,
+       ROW_NUMBER() OVER (ORDER BY minutes) AS rn,
+       COUNT(*) OVER () AS n
+FROM deliveries;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>minutes</th><th>rn</th><th>n</th></tr></thead><tbody><tr><td>18</td><td>1</td><td>7</td></tr><tr><td>19</td><td>2</td><td>7</td></tr><tr><td>22</td><td>3</td><td>7</td></tr><tr><td>25</td><td>4</td><td>7</td></tr><tr><td>27</td><td>5</td><td>7</td></tr><tr><td>31</td><td>6</td><td>7</td></tr><tr><td>40</td><td>7</td><td>7</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Odd Count Median</h3>
+<p>Seven deliveries: the median is position (7 + 1) / 2 = 4. Everything else steps aside.</p>
+<pre><code>WITH r AS (
+  SELECT minutes,
+         ROW_NUMBER() OVER (ORDER BY minutes) AS rn,
+         COUNT(*) OVER () AS n
+  FROM deliveries
+)
+SELECT minutes AS median FROM r WHERE rn = (n + 1) / 2;</code></pre>
+<p class="rcap">Result: 1 row, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>median</th></tr></thead><tbody><tr><td>25</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Even Count Median</h3>
+<p>Eight deliveries have two middles (positions 4 and 5). Keep both and average them.</p>
+<pre><code>WITH r AS (
+  SELECT minutes,
+         ROW_NUMBER() OVER (ORDER BY minutes) AS rn,
+         COUNT(*) OVER () AS n
+  FROM deliveries_8
+)
+SELECT AVG(minutes) AS median
+FROM r
+WHERE rn IN ((n + 1) / 2, (n + 2) / 2);</code></pre>
+<p class="rcap">Result: 1 row, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>median</th></tr></thead><tbody><tr><td>26.0</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Why not AVG?.</b> One 40-minute disaster pulls the average up. The median ignores how extreme the outliers are.</li><li><b>Integer division helps.</b> With n = 7, (n + 1) / 2 = 4. With n = 8, (n + 1) / 2 = 4 and (n + 2) / 2 = 5: the two middle positions.</li><li><b>COUNT(*) OVER ().</b> Puts the total count on every row, so the middle position can be computed in WHERE without a second query.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/row-number-vs-rank-vs-dense-rank.html">ROW_NUMBER vs RANK vs DENSE_RANK</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/count-star-vs-count-column-null-trap.html">COUNT(*) vs COUNT(column)</a> (guide on the TableNotFound blog)</li>
+<li><a href="39-savings-jar.html">Game 39: Savings Jar</a>, Running balance · CTE filter · summary</li>
+<li><a href="41-relay-race.html">Game 41: Relay Race</a>, LAST_VALUE frame trap · full frame · NTH_VALUE</li>
+<li><a href="42-pancake-stack.html">Game 42: Pancake Stack</a>, RANGE vs ROWS frames · ties · RANGE offsets</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Delivery Median", "intro": "SQLite has no MEDIAN function, so we build one. Line the deliveries up by time, number them, and count them. The median is the middle position, or the <b>average of the two middle ones<\/b> when the count is even.", "tips": [["Why not AVG?", "One 40-minute disaster pulls the average up. The median ignores how extreme the outliers are."], ["Integer division helps", "With n = 7, (n + 1) / 2 = 4. With n = 8, (n + 1) / 2 = 4 and (n + 2) / 2 = 5: the two middle positions."], ["COUNT(*) OVER ()", "Puts the total count on every row, so the middle position can be computed in WHERE without a second query."]], "tables": [{"name": "deliveries", "cols": ["id", "minutes"], "rows": [[1, 18], [2, 25], [3, 22], [4, 40], [5, 31], [6, 19], [7, 27]]}, {"name": "deliveries_8", "cols": ["id", "minutes"], "rows": [[1, 18], [2, 25], [3, 22], [4, 40], [5, 31], [6, 19], [7, 27], [8, 35]]}], "levels": [{"diff": "easy", "title": "Line Them Up", "sql": "SELECT minutes,\n       ROW_NUMBER() OVER (ORDER BY minutes) AS rn,\n       COUNT(*) OVER () AS n\nFROM deliveries;", "brief": "Deliveries line up fastest to slowest. Each gets its position (rn) and the total count (n), the two ingredients of a median.", "tables": ["deliveries"], "cols": ["minutes", "rn", "n"], "answer": [[18, 1, 7], [19, 2, 7], [22, 3, 7], [25, 4, 7], [27, 5, 7], [31, 6, 7], [40, 7, 7]], "ordered": false}, {"diff": "medium", "title": "Odd Count Median", "sql": "WITH r AS (\n  SELECT minutes,\n         ROW_NUMBER() OVER (ORDER BY minutes) AS rn,\n         COUNT(*) OVER () AS n\n  FROM deliveries\n)\nSELECT minutes AS median FROM r WHERE rn = (n + 1) / 2;", "brief": "Seven deliveries: the median is position (7 + 1) / 2 = 4. Everything else steps aside.", "tables": ["deliveries"], "cols": ["median"], "answer": [[25]], "ordered": false}, {"diff": "hard", "title": "Even Count Median", "sql": "WITH r AS (\n  SELECT minutes,\n         ROW_NUMBER() OVER (ORDER BY minutes) AS rn,\n         COUNT(*) OVER () AS n\n  FROM deliveries_8\n)\nSELECT AVG(minutes) AS median\nFROM r\nWHERE rn IN ((n + 1) / 2, (n + 2) / 2);", "brief": "Eight deliveries have two middles (positions 4 and 5). Keep both and average them.", "tables": ["deliveries_8"], "cols": ["median"], "answer": [[26.0]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

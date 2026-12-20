@@ -12,9 +12,53 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/58-order-receipts.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/58-order-receipts.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Order Receipts: JSON · json_extract · ->> · json_each", "description": "Learn SQLite JSON functions: json_extract, the ->> operator, and json_each to turn a JSON array into rows.", "url": "https://www.tablenotfound.com/sql-games/58-order-receipts.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "JSON · json_extract · ->> · json_each", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: JSON · json_extract · -&gt;&gt; · json_each</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 58 · 3 levels, every result checked in SQLite</p>
+<p>Some columns hold <b>JSON</b> text. SQLite can reach inside it: <code>json_extract</code> or <code>-&gt;&gt;</code> pull out a field, and <code>json_each</code> unpacks an array into one row per element, like a table.</p>
+<p>Learn SQLite JSON functions: json_extract, the -&gt;&gt; operator, and json_each to turn a JSON array into rows. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>orders</code> · 3 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>payload</th></tr></thead><tbody><tr><td>1</td><td>{&quot;item&quot;:&quot;Pizza&quot;,&quot;qty&quot;:2,&quot;paid&quot;:true,&quot;toppings&quot;:[&quot;olive&quot;,&quot;corn&quot;]}</td></tr><tr><td>2</td><td>{&quot;item&quot;:&quot;Burger&quot;,&quot;qty&quot;:1,&quot;paid&quot;:false,&quot;toppings&quot;:[&quot;cheese&quot;]}</td></tr><tr><td>3</td><td>{&quot;item&quot;:&quot;Pasta&quot;,&quot;qty&quot;:3,&quot;paid&quot;:true,&quot;toppings&quot;:[]}</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Read the Receipt</h3>
+<p>Each receipt goes under the JSON scanner, which pulls out two fields by path.</p>
+<pre><code>SELECT id,
+       json_extract(payload, &#x27;$.item&#x27;) AS item,
+       json_extract(payload, &#x27;$.qty&#x27;)  AS qty
+FROM orders;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>item</th><th>qty</th></tr></thead><tbody><tr><td>1</td><td>Pizza</td><td>2</td></tr><tr><td>2</td><td>Burger</td><td>1</td></tr><tr><td>3</td><td>Pasta</td><td>3</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Paid Orders</h3>
+<p>The <code>-&gt;&gt;</code> operator reads a field as a SQL value, so JSON true can be compared with 1.</p>
+<pre><code>SELECT id, payload -&gt;&gt; &#x27;$.item&#x27; AS item
+FROM orders
+WHERE payload -&gt;&gt; &#x27;$.paid&#x27; = 1;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>item</th></tr></thead><tbody><tr><td>1</td><td>Pizza</td></tr><tr><td>3</td><td>Pasta</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Explode the Toppings</h3>
+<p>json_each turns each toppings array into rows. Two toppings means two rows; an empty array means none at all.</p>
+<pre><code>SELECT o.id, j.value AS topping
+FROM orders o, json_each(o.payload, &#x27;$.toppings&#x27;) j;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>topping</th></tr></thead><tbody><tr><td>1</td><td>olive</td></tr><tr><td>1</td><td>corn</td></tr><tr><td>2</td><td>cheese</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>&#x27;$.item&#x27;.</b> A JSON path: $ is the whole document, .item one key, .toppings[0] the first array element.</li><li><b>-&gt; vs -&gt;&gt;.</b> <code>-&gt;&gt;</code> returns a plain SQL value (text, number; true becomes 1). <code>-&gt;</code> returns JSON text.</li><li><b>json_each.</b> A table-valued function: put it in FROM and every array element becomes a row with a <code>value</code> column.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="60-election-night.html">Game 60: Election Night</a>, printf % share · winners per group · LEAD margin</li>
+<li><a href="51-bakery-calendar.html">Game 51: Bakery Calendar</a>, Date spine · recursive dates · LEFT JOIN zeros</li>
+<li><a href="50-folder-tree.html">Game 50: Folder Tree</a>, Recursive paths · depth · subtree SUM</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Order Receipts", "intro": "Some columns hold <b>JSON<\/b> text. SQLite can reach inside it: <code>json_extract<\/code> or <code>-&gt;&gt;<\/code> pull out a field, and <code>json_each<\/code> unpacks an array into one row per element, like a table.", "tips": [["'$.item'", "A JSON path: $ is the whole document, .item one key, .toppings[0] the first array element."], ["-> vs ->>", "<code>-&gt;&gt;<\/code> returns a plain SQL value (text, number; true becomes 1). <code>-&gt;<\/code> returns JSON text."], ["json_each", "A table-valued function: put it in FROM and every array element becomes a row with a <code>value<\/code> column."]], "tables": [{"name": "orders", "cols": ["id", "payload"], "rows": [[1, "{\"item\":\"Pizza\",\"qty\":2,\"paid\":true,\"toppings\":[\"olive\",\"corn\"]}"], [2, "{\"item\":\"Burger\",\"qty\":1,\"paid\":false,\"toppings\":[\"cheese\"]}"], [3, "{\"item\":\"Pasta\",\"qty\":3,\"paid\":true,\"toppings\":[]}"]]}], "levels": [{"diff": "easy", "title": "Read the Receipt", "sql": "SELECT id,\n       json_extract(payload, '$.item') AS item,\n       json_extract(payload, '$.qty')  AS qty\nFROM orders;", "brief": "Each receipt goes under the JSON scanner, which pulls out two fields by path.", "cols": ["id", "item", "qty"], "answer": [[1, "Pizza", 2], [2, "Burger", 1], [3, "Pasta", 3]], "ordered": false}, {"diff": "medium", "title": "Paid Orders", "sql": "SELECT id, payload ->> '$.item' AS item\nFROM orders\nWHERE payload ->> '$.paid' = 1;", "brief": "The <code>-&gt;&gt;<\/code> operator reads a field as a SQL value, so JSON true can be compared with 1.", "cols": ["id", "item"], "answer": [[1, "Pizza"], [3, "Pasta"]], "ordered": false}, {"diff": "hard", "title": "Explode the Toppings", "sql": "SELECT o.id, j.value AS topping\nFROM orders o, json_each(o.payload, '$.toppings') j;", "brief": "json_each turns each toppings array into rows. Two toppings means two rows; an empty array means none at all.", "cols": ["id", "topping"], "answer": [[1, "olive"], [1, "corn"], [2, "cheese"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

@@ -12,9 +12,61 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/25-movie-night.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/25-movie-night.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Movie Night: 3-table JOINs · filter across tables", "description": "Learn SQL multi-table joins: chaining three tables with JOIN and filtering the result.", "url": "https://www.tablenotfound.com/sql-games/25-movie-night.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "3-table JOINs · filter across tables", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: 3-table JOINs · filter across tables</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 25 · 3 levels, every result checked in SQLite</p>
+<p>A screening row only holds ids. To print a ticket you need two more tables: <code>movies</code> for the title and <code>halls</code> for the room. Each JOIN is a station that attaches one more piece.</p>
+<p>Learn SQL multi-table joins: chaining three tables with JOIN and filtering the result. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>screenings</code> · 6 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>movie_id</th><th>hall_id</th><th>time</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>1</td><td>18:00</td></tr><tr><td>2</td><td>2</td><td>2</td><td>19:30</td></tr><tr><td>3</td><td>4</td><td>3</td><td>20:00</td></tr><tr><td>4</td><td>1</td><td>2</td><td>21:00</td></tr><tr><td>5</td><td>3</td><td>3</td><td>17:00</td></tr><tr><td>6</td><td>4</td><td>1</td><td>22:15</td></tr></tbody></table></div>
+<p class="tname"><code>movies</code> · 4 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>title</th><th>genre</th></tr></thead><tbody><tr><td>1</td><td>Star Voyage</td><td>Sci-Fi</td></tr><tr><td>2</td><td>Laugh Riot</td><td>Comedy</td></tr><tr><td>3</td><td>Deep Blue</td><td>Documentary</td></tr><tr><td>4</td><td>Robo Heart</td><td>Sci-Fi</td></tr></tbody></table></div>
+<p class="tname"><code>halls</code> · 3 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>hall</th><th>seats</th></tr></thead><tbody><tr><td>1</td><td>Imax</td><td>300</td></tr><tr><td>2</td><td>Classic</td><td>120</td></tr><tr><td>3</td><td>Mini</td><td>40</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Add the Title</h3>
+<p>Each screening rolls to the movies station, which looks up <code>movie_id</code> and staples the title on.</p>
+<pre><code>SELECT s.time, m.title
+FROM screenings s
+JOIN movies m ON m.id = s.movie_id;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>time</th><th>title</th></tr></thead><tbody><tr><td>18:00</td><td>Star Voyage</td></tr><tr><td>19:30</td><td>Laugh Riot</td></tr><tr><td>20:00</td><td>Robo Heart</td></tr><tr><td>21:00</td><td>Star Voyage</td></tr><tr><td>17:00</td><td>Deep Blue</td></tr><tr><td>22:15</td><td>Robo Heart</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Add the Hall</h3>
+<p>Two stations now. After the title, the halls station looks up <code>hall_id</code>. Three tables, one row per screening.</p>
+<pre><code>SELECT s.time, m.title, h.hall
+FROM screenings s
+JOIN movies m ON m.id = s.movie_id
+JOIN halls  h ON h.id = s.hall_id;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>time</th><th>title</th><th>hall</th></tr></thead><tbody><tr><td>18:00</td><td>Star Voyage</td><td>Imax</td></tr><tr><td>19:30</td><td>Laugh Riot</td><td>Classic</td></tr><tr><td>20:00</td><td>Robo Heart</td><td>Mini</td></tr><tr><td>21:00</td><td>Star Voyage</td><td>Classic</td></tr><tr><td>17:00</td><td>Deep Blue</td><td>Mini</td></tr><tr><td>22:15</td><td>Robo Heart</td><td>Imax</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Big-Screen Sci-Fi</h3>
+<p>Join everything, then filter on columns from <b>two different</b> joined tables: sci-fi only, in halls with 100+ seats.</p>
+<pre><code>SELECT s.time, m.title, h.hall, h.seats
+FROM screenings s
+JOIN movies m ON m.id = s.movie_id
+JOIN halls  h ON h.id = s.hall_id
+WHERE m.genre = &#x27;Sci-Fi&#x27;
+  AND h.seats &gt;= 100;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>time</th><th>title</th><th>hall</th><th>seats</th></tr></thead><tbody><tr><td>18:00</td><td>Star Voyage</td><td>Imax</td><td>300</td></tr><tr><td>21:00</td><td>Star Voyage</td><td>Classic</td><td>120</td></tr><tr><td>22:15</td><td>Robo Heart</td><td>Imax</td><td>300</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Joins chain left to right.</b> The result of the first JOIN is joined to the next table. Each ON links the new table to something already there.</li><li><b>Aliases keep it readable.</b> <code>s</code>, <code>m</code>, <code>h</code> make it obvious which table each column comes from.</li><li><b>Filter after joining.</b> WHERE can use columns from any joined table: <code>m.genre</code> and <code>h.seats</code> in the same condition.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="24-school-merger.html">Game 24: School Merger</a>, LEFT · RIGHT · FULL OUTER JOIN</li>
+<li><a href="26-food-trucks.html">Game 26: Food Trucks</a>, LEFT JOIN + GROUP BY · COUNT(*) vs COUNT(col)</li>
+<li><a href="23-pet-shelter.html">Game 23: Pet Shelter</a>, EXISTS · NOT EXISTS · scalar subquery</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Movie Night", "intro": "A screening row only holds ids. To print a ticket you need two more tables: <code>movies<\/code> for the title and <code>halls<\/code> for the room. Each JOIN is a station that attaches one more piece.", "tips": [["Joins chain left to right", "The result of the first JOIN is joined to the next table. Each ON links the new table to something already there."], ["Aliases keep it readable", "<code>s<\/code>, <code>m<\/code>, <code>h<\/code> make it obvious which table each column comes from."], ["Filter after joining", "WHERE can use columns from any joined table: <code>m.genre<\/code> and <code>h.seats<\/code> in the same condition."]], "tables": [{"name": "screenings", "cols": ["id", "movie_id", "hall_id", "time"], "rows": [[1, 1, 1, "18:00"], [2, 2, 2, "19:30"], [3, 4, 3, "20:00"], [4, 1, 2, "21:00"], [5, 3, 3, "17:00"], [6, 4, 1, "22:15"]]}, {"name": "movies", "cols": ["id", "title", "genre"], "rows": [[1, "Star Voyage", "Sci-Fi"], [2, "Laugh Riot", "Comedy"], [3, "Deep Blue", "Documentary"], [4, "Robo Heart", "Sci-Fi"]]}, {"name": "halls", "cols": ["id", "hall", "seats"], "rows": [[1, "Imax", 300], [2, "Classic", 120], [3, "Mini", 40]]}], "levels": [{"diff": "easy", "title": "Add the Title", "sql": "SELECT s.time, m.title\nFROM screenings s\nJOIN movies m ON m.id = s.movie_id;", "brief": "Each screening rolls to the movies station, which looks up <code>movie_id<\/code> and staples the title on.", "tables": ["screenings", "movies"], "cols": ["time", "title"], "answer": [["18:00", "Star Voyage"], ["19:30", "Laugh Riot"], ["20:00", "Robo Heart"], ["21:00", "Star Voyage"], ["17:00", "Deep Blue"], ["22:15", "Robo Heart"]], "ordered": false}, {"diff": "medium", "title": "Add the Hall", "sql": "SELECT s.time, m.title, h.hall\nFROM screenings s\nJOIN movies m ON m.id = s.movie_id\nJOIN halls  h ON h.id = s.hall_id;", "brief": "Two stations now. After the title, the halls station looks up <code>hall_id<\/code>. Three tables, one row per screening.", "cols": ["time", "title", "hall"], "answer": [["18:00", "Star Voyage", "Imax"], ["19:30", "Laugh Riot", "Classic"], ["20:00", "Robo Heart", "Mini"], ["21:00", "Star Voyage", "Classic"], ["17:00", "Deep Blue", "Mini"], ["22:15", "Robo Heart", "Imax"]], "ordered": false}, {"diff": "hard", "title": "Big-Screen Sci-Fi", "sql": "SELECT s.time, m.title, h.hall, h.seats\nFROM screenings s\nJOIN movies m ON m.id = s.movie_id\nJOIN halls  h ON h.id = s.hall_id\nWHERE m.genre = 'Sci-Fi'\n  AND h.seats >= 100;", "brief": "Join everything, then filter on columns from <b>two different<\/b> joined tables: sci-fi only, in halls with 100+ seats.", "cols": ["time", "title", "hall", "seats"], "answer": [["18:00", "Star Voyage", "Imax", 300], ["21:00", "Star Voyage", "Classic", 120], ["22:15", "Robo Heart", "Imax", 300]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

@@ -12,9 +12,59 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/35-coin-sorter.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/35-coin-sorter.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Coin Sorter: CAST · typeof · text vs number sorting", "description": "Learn SQL CAST and type affinity: why numbers stored as text sort wrong and how CAST fixes it.", "url": "https://www.tablenotfound.com/sql-games/35-coin-sorter.html", "learningResourceType": "interactive game", "educationalLevel": "Beginner", "teaches": "CAST · typeof · text vs number sorting", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: CAST · typeof · text vs number sorting</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 35 · 3 levels, every result checked in SQLite</p>
+<p>These locker codes were saved as <b>text</b>. Text sorts character by character, so '100' comes before '25'. <code>CAST(code AS INTEGER)</code> turns each code into a real number before sorting or maths.</p>
+<p>Learn SQL CAST and type affinity: why numbers stored as text sort wrong and how CAST fixes it. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>lockers</code> · 6 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>code</th></tr></thead><tbody><tr><td>1</td><td>9</td></tr><tr><td>2</td><td>10</td></tr><tr><td>3</td><td>100</td></tr><tr><td>4</td><td>25</td></tr><tr><td>5</td><td>3</td></tr><tr><td>6</td><td>42</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Text Sort</h3>
+<p>Sort the codes as stored: text. Watch the rack compare the first character first. Is 100 really smaller than 25?</p>
+<pre><code>SELECT code
+FROM lockers
+ORDER BY code;</code></pre>
+<p class="rcap">Result: 6 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>code</th></tr></thead><tbody><tr><td>10</td></tr><tr><td>100</td></tr><tr><td>25</td></tr><tr><td>3</td></tr><tr><td>42</td></tr><tr><td>9</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Number Sort</h3>
+<p>The CAST machine converts every code into a number, and then the rack sorts by value. The output column is still text.</p>
+<pre><code>SELECT code
+FROM lockers
+ORDER BY CAST(code AS INTEGER);</code></pre>
+<p class="rcap">Result: 6 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>code</th></tr></thead><tbody><tr><td>3</td></tr><tr><td>9</td></tr><tr><td>10</td></tr><tr><td>25</td></tr><tr><td>42</td></tr><tr><td>100</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Big Codes Only</h3>
+<p>Filter by numeric value, then compare maths (+) with text gluing (||) on the same column.</p>
+<pre><code>SELECT code, typeof(code) AS t,
+       CAST(code AS INTEGER) + 1 AS next,
+       code || &#x27;1&#x27; AS glued
+FROM lockers
+WHERE CAST(code AS INTEGER) &gt; 20
+ORDER BY CAST(code AS INTEGER);</code></pre>
+<p class="rcap">Result: 3 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>code</th><th>t</th><th>next</th><th>glued</th></tr></thead><tbody><tr><td>25</td><td>text</td><td>26</td><td>251</td></tr><tr><td>42</td><td>text</td><td>43</td><td>421</td></tr><tr><td>100</td><td>text</td><td>101</td><td>1001</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Text compares like a dictionary.</b> '100' &lt; '25' because '1' &lt; '2'. Same reason 'Apple' comes before 'Banana'.</li><li><b>typeof() tells the truth.</b> <code>typeof(code)</code> returns 'text', 'integer', 'real', 'blob' or 'null'.</li><li><b>+ vs ||.</b> <code>code + 1</code> converts to a number on the fly; <code>code || '1'</code> glues text. Same column, two very different results.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/cars24-carmodel-price-number-aliased-every-listing-cars24.html">Cars24 SQL question (mid)</a>: Return car_model and the price as a number (aliased price) for every listing in cars24_listings priced above 500000. Use CAST to convert pri…</li>
+<li><a href="/blog/cast-silent-truncation-trap.html">CAST&#x27;s Silent Truncation</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/numbers-stored-as-text-sorting-trap.html">Numbers Stored as TEXT</a> (guide on the TableNotFound blog)</li>
+<li><a href="33-phone-book.html">Game 33: Phone Book</a>, COALESCE chains · NULLIF · COUNT</li>
+<li><a href="21-juice-bar.html">Game 21: Juice Bar</a>, Computed columns · ROUND · integer division</li>
+<li><a href="20-sign-painter.html">Game 20: Sign Painter</a>, TRIM · UPPER · LENGTH · SUBSTR · ||</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Coin Sorter", "intro": "These locker codes were saved as <b>text<\/b>. Text sorts character by character, so '100' comes before '25'. <code>CAST(code AS INTEGER)<\/code> turns each code into a real number before sorting or maths.", "tips": [["Text compares like a dictionary", "'100' &lt; '25' because '1' &lt; '2'. Same reason 'Apple' comes before 'Banana'."], ["typeof() tells the truth", "<code>typeof(code)<\/code> returns 'text', 'integer', 'real', 'blob' or 'null'."], ["+ vs ||", "<code>code + 1<\/code> converts to a number on the fly; <code>code || '1'<\/code> glues text. Same column, two very different results."]], "tables": [{"name": "lockers", "cols": ["id", "code"], "rows": [[1, "9"], [2, "10"], [3, "100"], [4, "25"], [5, "3"], [6, "42"]]}], "levels": [{"diff": "easy", "title": "Text Sort", "sql": "SELECT code\nFROM lockers\nORDER BY code;", "brief": "Sort the codes as stored: text. Watch the rack compare the first character first. Is 100 really smaller than 25?", "cols": ["code"], "answer": [["10"], ["100"], ["25"], ["3"], ["42"], ["9"]], "ordered": true}, {"diff": "medium", "title": "Number Sort", "sql": "SELECT code\nFROM lockers\nORDER BY CAST(code AS INTEGER);", "brief": "The CAST machine converts every code into a number, and then the rack sorts by value. The output column is still text.", "cols": ["code"], "answer": [["3"], ["9"], ["10"], ["25"], ["42"], ["100"]], "ordered": true}, {"diff": "hard", "title": "Big Codes Only", "sql": "SELECT code, typeof(code) AS t,\n       CAST(code AS INTEGER) + 1 AS next,\n       code || '1' AS glued\nFROM lockers\nWHERE CAST(code AS INTEGER) > 20\nORDER BY CAST(code AS INTEGER);", "brief": "Filter by numeric value, then compare maths (+) with text gluing (||) on the same column.", "cols": ["code", "t", "next", "glued"], "answer": [["25", "text", 26, "251"], ["42", "text", 43, "421"], ["100", "text", 101, "1001"]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

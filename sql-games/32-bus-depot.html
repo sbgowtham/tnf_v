@@ -12,9 +12,58 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/32-bus-depot.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/32-bus-depot.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Bus Depot: UNION ALL unpivot · UNION dedup", "description": "Learn SQL UNION ALL to unpivot columns into rows, aggregate the result, and how UNION removes duplicates.", "url": "https://www.tablenotfound.com/sql-games/32-bus-depot.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "UNION ALL unpivot · UNION dedup", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: UNION ALL unpivot · UNION dedup</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 32 · 3 levels, every result checked in SQLite</p>
+<p>The depot sheet has one row per route with <b>two</b> rider columns: morning and evening. To analyse shifts, split every bus into two rows with <code>UNION ALL</code>. That's called unpivoting.</p>
+<p>Learn SQL UNION ALL to unpivot columns into rows, aggregate the result, and how UNION removes duplicates. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>buses</code> · 3 rows</p>
+<div class="ltbl"><table><thead><tr><th>route</th><th>morning</th><th>evening</th></tr></thead><tbody><tr><td>21A</td><td>120</td><td>90</td></tr><tr><td>5C</td><td>80</td><td>140</td></tr><tr><td>47</td><td>60</td><td>60</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Split the Shifts</h3>
+<p>Every bus splits into a morning half and an evening half. Three buses in, six rows out.</p>
+<pre><code>SELECT route, &#x27;morning&#x27; AS shift, morning AS riders FROM buses
+UNION ALL
+SELECT route, &#x27;evening&#x27;, evening FROM buses;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>route</th><th>shift</th><th>riders</th></tr></thead><tbody><tr><td>21A</td><td>morning</td><td>120</td></tr><tr><td>5C</td><td>morning</td><td>80</td></tr><tr><td>47</td><td>morning</td><td>60</td></tr><tr><td>21A</td><td>evening</td><td>90</td></tr><tr><td>5C</td><td>evening</td><td>140</td></tr><tr><td>47</td><td>evening</td><td>60</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Riders per Shift</h3>
+<p>Unpivot first, then the halves pile into a morning bin and an evening bin and get summed.</p>
+<pre><code>SELECT shift, SUM(riders) AS riders
+FROM (
+  SELECT &#x27;morning&#x27; AS shift, morning AS riders FROM buses
+  UNION ALL
+  SELECT &#x27;evening&#x27;, evening FROM buses
+)
+GROUP BY shift;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>shift</th><th>riders</th></tr></thead><tbody><tr><td>evening</td><td>290</td></tr><tr><td>morning</td><td>260</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: UNION Eats a Bus</h3>
+<p>Plain UNION de-duplicates. Route 47 carried 60 riders both times, so its two 60s collapse into one. Six values in, five out.</p>
+<pre><code>SELECT morning AS riders FROM buses
+UNION
+SELECT evening FROM buses;</code></pre>
+<p class="rcap">Result: 5 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>riders</th></tr></thead><tbody><tr><td>60</td></tr><tr><td>80</td></tr><tr><td>90</td></tr><tr><td>120</td></tr><tr><td>140</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>UNION ALL to unpivot.</b> One SELECT per column, glued with UNION ALL, turns wide columns into tall rows.</li><li><b>Label the source.</b> <code>'morning' AS shift</code> stamps each half so you remember where it came from.</li><li><b>UNION dedups values.</b> Plain UNION removes duplicate rows. Route 47 has 60 in both shifts, so one 60 disappears.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/union-vs-union-all-silent-row-drop.html">UNION vs UNION ALL</a> (guide on the TableNotFound blog)</li>
+<li><a href="34-band-lineup.html">Game 34: Band Lineup</a>, GROUP_CONCAT · ORDER BY inside · DISTINCT</li>
+<li><a href="36-gym-membership.html">Game 36: Gym Membership</a>, date() modifiers · +N days · julianday</li>
+<li><a href="27-weather-station.html">Game 27: Weather Station</a>, HAVING · aggregate FILTER (WHERE …)</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Bus Depot", "intro": "The depot sheet has one row per route with <b>two<\/b> rider columns: morning and evening. To analyse shifts, split every bus into two rows with <code>UNION ALL<\/code>. That's called unpivoting.", "tips": [["UNION ALL to unpivot", "One SELECT per column, glued with UNION ALL, turns wide columns into tall rows."], ["Label the source", "<code>'morning' AS shift<\/code> stamps each half so you remember where it came from."], ["UNION dedups values", "Plain UNION removes duplicate rows. Route 47 has 60 in both shifts, so one 60 disappears."]], "tables": [{"name": "buses", "cols": ["route", "morning", "evening"], "rows": [["21A", 120, 90], ["5C", 80, 140], ["47", 60, 60]]}], "levels": [{"diff": "easy", "title": "Split the Shifts", "sql": "SELECT route, 'morning' AS shift, morning AS riders FROM buses\nUNION ALL\nSELECT route, 'evening', evening FROM buses;", "brief": "Every bus splits into a morning half and an evening half. Three buses in, six rows out.", "cols": ["route", "shift", "riders"], "answer": [["21A", "morning", 120], ["5C", "morning", 80], ["47", "morning", 60], ["21A", "evening", 90], ["5C", "evening", 140], ["47", "evening", 60]], "ordered": false}, {"diff": "medium", "title": "Riders per Shift", "sql": "SELECT shift, SUM(riders) AS riders\nFROM (\n  SELECT 'morning' AS shift, morning AS riders FROM buses\n  UNION ALL\n  SELECT 'evening', evening FROM buses\n)\nGROUP BY shift;", "brief": "Unpivot first, then the halves pile into a morning bin and an evening bin and get summed.", "cols": ["shift", "riders"], "answer": [["evening", 290], ["morning", 260]], "ordered": false}, {"diff": "hard", "title": "UNION Eats a Bus", "sql": "SELECT morning AS riders FROM buses\nUNION\nSELECT evening FROM buses;", "brief": "Plain UNION de-duplicates. Route 47 carried 60 riders both times, so its two 60s collapse into one. Six values in, five out.", "cols": ["riders"], "answer": [[60], [80], [90], [120], [140]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

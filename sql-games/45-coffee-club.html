@@ -12,9 +12,61 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/45-coffee-club.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/45-coffee-club.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Coffee Club: First visit MIN · cohorts · returning customers", "description": "Learn SQL cohort basics: first visit with MIN, grouping customers by first month, and finding returning customers.", "url": "https://www.tablenotfound.com/sql-games/45-coffee-club.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "First visit MIN · cohorts · returning customers", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: First visit MIN · cohorts · returning customers</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 45 · 3 levels, every result checked in SQLite</p>
+<p>Every coffee is a visit row. To understand loyalty you need each customer's <b>first</b> visit (MIN), which month they joined (their <b>cohort</b>), and whether they came back in a later month.</p>
+<p>Learn SQL cohort basics: first visit with MIN, grouping customers by first month, and finding returning customers. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>visits</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>customer</th><th>visit_date</th></tr></thead><tbody><tr><td>Amy</td><td>2026-01-05</td></tr><tr><td>Amy</td><td>2026-02-10</td></tr><tr><td>Ben</td><td>2026-01-20</td></tr><tr><td>Cal</td><td>2026-02-03</td></tr><tr><td>Cal</td><td>2026-02-25</td></tr><tr><td>Cal</td><td>2026-03-08</td></tr><tr><td>Dee</td><td>2026-03-15</td></tr><tr><td>Ben</td><td>2026-01-28</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: First Sip</h3>
+<p>Every visit drops into its customer's cup. Each cup reports the earliest date and the number of visits.</p>
+<pre><code>SELECT customer,
+       MIN(visit_date) AS first_visit,
+       COUNT(*) AS visits
+FROM visits
+GROUP BY customer;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>customer</th><th>first_visit</th><th>visits</th></tr></thead><tbody><tr><td>Amy</td><td>2026-01-05</td><td>2</td></tr><tr><td>Ben</td><td>2026-01-20</td><td>2</td></tr><tr><td>Cal</td><td>2026-02-03</td><td>3</td></tr><tr><td>Dee</td><td>2026-03-15</td><td>1</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Monthly Cohorts</h3>
+<p>First find each customer's first visit, then drop the <b>customers</b> into the month they joined.</p>
+<pre><code>WITH f AS (
+  SELECT customer, MIN(visit_date) AS first_visit
+  FROM visits GROUP BY customer
+)
+SELECT strftime(&#x27;%m&#x27;, first_visit) AS cohort,
+       COUNT(*) AS customers
+FROM f
+GROUP BY cohort;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>cohort</th><th>customers</th></tr></thead><tbody><tr><td>01</td><td>2</td></tr><tr><td>02</td><td>1</td></tr><tr><td>03</td><td>1</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: They Came Back</h3>
+<p>A regular visits in more than one month. Ben came twice, but both times in January: not a returner.</p>
+<pre><code>SELECT customer
+FROM visits
+GROUP BY customer
+HAVING COUNT(DISTINCT strftime(&#x27;%m&#x27;, visit_date)) &gt; 1;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>customer</th></tr></thead><tbody><tr><td>Amy</td></tr><tr><td>Cal</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>MIN works on dates.</b> ISO dates sort as text correctly, so MIN(visit_date) is the earliest visit.</li><li><b>Cohort = first month.</b> Compute the first visit per customer in a CTE, then group <b>customers</b> (not visits) by that month.</li><li><b>Returning.</b> <code>COUNT(DISTINCT month) &gt; 1</code> means they visited in more than one month. Two visits in the same month don't count.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="46-app-funnel.html">Game 46: App Funnel</a>, COUNT(DISTINCT) · funnel order · conversion %</li>
+<li><a href="43-report-card.html">Game 43: Report Card</a>, Pivot · MAX(CASE …) · GROUP BY</li>
+<li><a href="47-flavor-poll.html">Game 47: Flavor Poll</a>, Mode · LIMIT 1 tie trap · HAVING = MAX</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Coffee Club", "intro": "Every coffee is a visit row. To understand loyalty you need each customer's <b>first<\/b> visit (MIN), which month they joined (their <b>cohort<\/b>), and whether they came back in a later month.", "tips": [["MIN works on dates", "ISO dates sort as text correctly, so MIN(visit_date) is the earliest visit."], ["Cohort = first month", "Compute the first visit per customer in a CTE, then group <b>customers<\/b> (not visits) by that month."], ["Returning", "<code>COUNT(DISTINCT month) &gt; 1<\/code> means they visited in more than one month. Two visits in the same month don't count."]], "tables": [{"name": "visits", "cols": ["customer", "visit_date"], "rows": [["Amy", "2026-01-05"], ["Amy", "2026-02-10"], ["Ben", "2026-01-20"], ["Cal", "2026-02-03"], ["Cal", "2026-02-25"], ["Cal", "2026-03-08"], ["Dee", "2026-03-15"], ["Ben", "2026-01-28"]]}], "levels": [{"diff": "easy", "title": "First Sip", "sql": "SELECT customer,\n       MIN(visit_date) AS first_visit,\n       COUNT(*) AS visits\nFROM visits\nGROUP BY customer;", "brief": "Every visit drops into its customer's cup. Each cup reports the earliest date and the number of visits.", "cols": ["customer", "first_visit", "visits"], "answer": [["Amy", "2026-01-05", 2], ["Ben", "2026-01-20", 2], ["Cal", "2026-02-03", 3], ["Dee", "2026-03-15", 1]], "ordered": false}, {"diff": "medium", "title": "Monthly Cohorts", "sql": "WITH f AS (\n  SELECT customer, MIN(visit_date) AS first_visit\n  FROM visits GROUP BY customer\n)\nSELECT strftime('%m', first_visit) AS cohort,\n       COUNT(*) AS customers\nFROM f\nGROUP BY cohort;", "brief": "First find each customer's first visit, then drop the <b>customers<\/b> into the month they joined.", "cols": ["cohort", "customers"], "answer": [["01", 2], ["02", 1], ["03", 1]], "ordered": false}, {"diff": "hard", "title": "They Came Back", "sql": "SELECT customer\nFROM visits\nGROUP BY customer\nHAVING COUNT(DISTINCT strftime('%m', visit_date)) > 1;", "brief": "A regular visits in more than one month. Ben came twice, but both times in January: not a returner.", "cols": ["customer"], "answer": [["Amy"], ["Cal"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

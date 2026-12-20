@@ -12,9 +12,61 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/57-grade-calculator.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/57-grade-calculator.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Grade Calculator: Weighted average · SUM(x*w)/SUM(w) · HAVING", "description": "Learn weighted averages in SQL with SUM(x * w) / SUM(w), how they differ from AVG, and filtering with HAVING.", "url": "https://www.tablenotfound.com/sql-games/57-grade-calculator.html", "learningResourceType": "interactive game", "educationalLevel": "Beginner", "teaches": "Weighted average · SUM(x*w)/SUM(w) · HAVING", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Weighted average · SUM(x*w)/SUM(w) · HAVING</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 57 · 3 levels, every result checked in SQLite</p>
+<p>Not every task counts equally: the exam is worth 6× the quiz. <code>AVG</code> treats every row the same; a <b>weighted average</b> multiplies each mark by its weight first, then divides by the total weight.</p>
+<p>Learn weighted averages in SQL with SUM(x * w) / SUM(w), how they differ from AVG, and filtering with HAVING. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>grades</code> · 9 rows</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>task</th><th>marks</th><th>weight</th></tr></thead><tbody><tr><td>Anu</td><td>quiz</td><td>90</td><td>1</td></tr><tr><td>Anu</td><td>project</td><td>70</td><td>3</td></tr><tr><td>Anu</td><td>exam</td><td>80</td><td>6</td></tr><tr><td>Bala</td><td>quiz</td><td>60</td><td>1</td></tr><tr><td>Bala</td><td>project</td><td>95</td><td>3</td></tr><tr><td>Bala</td><td>exam</td><td>70</td><td>6</td></tr><tr><td>Chitra</td><td>quiz</td><td>85</td><td>1</td></tr><tr><td>Chitra</td><td>project</td><td>80</td><td>3</td></tr><tr><td>Chitra</td><td>exam</td><td>92</td><td>6</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Simple Average</h3>
+<p>Every mark counts the same: add them up and divide by three.</p>
+<pre><code>SELECT student, ROUND(AVG(marks), 1) AS simple_avg
+FROM grades
+GROUP BY student;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>simple_avg</th></tr></thead><tbody><tr><td>Anu</td><td>80.0</td></tr><tr><td>Bala</td><td>75.0</td></tr><tr><td>Chitra</td><td>85.7</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Weighted</h3>
+<p>Each mark is multiplied by its weight before it drops in. Exams dominate, quizzes barely move the needle.</p>
+<pre><code>SELECT student,
+       ROUND(SUM(marks * weight) * 1.0 / SUM(weight), 1) AS weighted
+FROM grades
+GROUP BY student;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>weighted</th></tr></thead><tbody><tr><td>Anu</td><td>78.0</td></tr><tr><td>Bala</td><td>76.5</td></tr><tr><td>Chitra</td><td>87.7</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Who Passed</h3>
+<p>Same weighted average, then HAVING keeps students at 77 or above.</p>
+<pre><code>SELECT student,
+       ROUND(SUM(marks * weight) * 1.0 / SUM(weight), 1) AS weighted
+FROM grades
+GROUP BY student
+HAVING SUM(marks * weight) * 1.0 / SUM(weight) &gt;= 77;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>student</th><th>weighted</th></tr></thead><tbody><tr><td>Anu</td><td>78.0</td></tr><tr><td>Chitra</td><td>87.7</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>AVG ignores weight.</b> Bala's 95 project pulls his simple average up, but it's only worth 3 of 10.</li><li><b>SUM(x*w) / SUM(w).</b> Multiply first, add up, divide by the total weight. Use 1.0 to avoid integer division.</li><li><b>HAVING on the result.</b> The weighted average is an aggregate, so it's filtered with HAVING, not WHERE.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/flipkart-suppliers-average-product-unit-price-greater-categ.html">flipkart SQL question (mid)</a>: Find suppliers whose average product unit price is greater than the average unit price of all suppliers in the same category. Return the sup…</li>
+<li><a href="/questions/meesho-reseller-calculate-net-revenue-total-value-deliver.html">Meesho SQL question (hard)</a>: For each reseller, calculate net revenue as the total value of delivered orders minus the total value of RTO (returned) orders. Only include…</li>
+<li><a href="/questions/myntra-products-total-sales-quantity-greater-average.html">myntra SQL question (mid)</a>: Find products whose total sales quantity is greater than the average total sales quantity of products from the same brand. Return the produc…</li>
+<li><a href="/blog/where-vs-having-execution-order.html">WHERE vs HAVING</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/nullif-sentinel-values-division-by-zero.html">NULLIF Explained</a> (guide on the TableNotFound blog)</li>
+<li><a href="55-window-display.html">Game 55: Window Display</a>, CREATE VIEW · live views · views in subqueries</li>
+<li><a href="59-email-domains.html">Game 59: Email Domains</a>, INSTR · SUBSTR · LOWER/TRIM · REPLACE</li>
+<li><a href="35-coin-sorter.html">Game 35: Coin Sorter</a>, CAST · typeof · text vs number sorting</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Grade Calculator", "intro": "Not every task counts equally: the exam is worth 6× the quiz. <code>AVG<\/code> treats every row the same; a <b>weighted average<\/b> multiplies each mark by its weight first, then divides by the total weight.", "tips": [["AVG ignores weight", "Bala's 95 project pulls his simple average up, but it's only worth 3 of 10."], ["SUM(x*w) / SUM(w)", "Multiply first, add up, divide by the total weight. Use 1.0 to avoid integer division."], ["HAVING on the result", "The weighted average is an aggregate, so it's filtered with HAVING, not WHERE."]], "tables": [{"name": "grades", "cols": ["student", "task", "marks", "weight"], "rows": [["Anu", "quiz", 90, 1], ["Anu", "project", 70, 3], ["Anu", "exam", 80, 6], ["Bala", "quiz", 60, 1], ["Bala", "project", 95, 3], ["Bala", "exam", 70, 6], ["Chitra", "quiz", 85, 1], ["Chitra", "project", 80, 3], ["Chitra", "exam", 92, 6]]}], "levels": [{"diff": "easy", "title": "Simple Average", "sql": "SELECT student, ROUND(AVG(marks), 1) AS simple_avg\nFROM grades\nGROUP BY student;", "brief": "Every mark counts the same: add them up and divide by three.", "cols": ["student", "simple_avg"], "answer": [["Anu", 80.0], ["Bala", 75.0], ["Chitra", 85.7]], "ordered": false}, {"diff": "medium", "title": "Weighted", "sql": "SELECT student,\n       ROUND(SUM(marks * weight) * 1.0 / SUM(weight), 1) AS weighted\nFROM grades\nGROUP BY student;", "brief": "Each mark is multiplied by its weight before it drops in. Exams dominate, quizzes barely move the needle.", "cols": ["student", "weighted"], "answer": [["Anu", 78.0], ["Bala", 76.5], ["Chitra", 87.7]], "ordered": false}, {"diff": "hard", "title": "Who Passed", "sql": "SELECT student,\n       ROUND(SUM(marks * weight) * 1.0 / SUM(weight), 1) AS weighted\nFROM grades\nGROUP BY student\nHAVING SUM(marks * weight) * 1.0 / SUM(weight) >= 77;", "brief": "Same weighted average, then HAVING keeps students at 77 or above.", "cols": ["student", "weighted"], "answer": [["Anu", 78.0], ["Chitra", 87.7]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

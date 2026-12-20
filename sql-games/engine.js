@@ -234,6 +234,8 @@ function shell(){
   const prev = games[idx-1], next = games[idx+1];
   document.documentElement.style.setProperty('--accent', META.accent);
   document.documentElement.style.setProperty('--accent2', DATA.accent2 || '#22e4ff');
+  const lessonEl = document.getElementById('lesson');
+  const lessonHTML = lessonEl ? lessonEl.outerHTML : '';
   document.body.innerHTML = `
 <header class="topbar">
   <a class="brand" href="./">SQL<span>·</span>ARCADE</a>
@@ -279,6 +281,7 @@ function shell(){
     <div class="bar"><button class="btn" id="pgRun" type="button">Run ▶</button><button class="btn ghost" id="pgReset" type="button">Reset</button><span class="msg" id="pgMsg">Tweak the level's query and run it against the same tables.</span></div>
     <div class="tbl"><table id="pgOut"></table></div>
   </div>
+  ${lessonHTML}
   <nav class="gnav">
     ${prev ? `<a href="${prev.slug}.html"><small>← GAME ${String(prev.n).padStart(2,'0')}</small>${esc(prev.title)}</a>` : '<a href="./"><small>← BACK</small>All games</a>'}
     ${next ? `<a href="${next.slug}.html" style="text-align:right"><small>GAME ${String(next.n).padStart(2,'0')} →</small>${esc(next.title)}</a>` : '<a href="./" style="text-align:right"><small>FINISHED? →</small>All games</a>'}

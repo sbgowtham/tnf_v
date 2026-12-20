@@ -12,9 +12,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/09-spy-agency.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/09-spy-agency.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Spy Agency: Scalar subquery · IN (subquery) · correlated", "description": "Learn SQL subqueries: scalar subqueries, IN (subquery) and correlated subqueries with secret agents.", "url": "https://www.tablenotfound.com/sql-games/09-spy-agency.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "Scalar subquery · IN (subquery) · correlated", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Scalar subquery · IN (subquery) · correlated</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 09 · 3 levels, every result checked in SQLite</p>
+<p>A subquery is a query inside a query. The <b>briefing room</b> runs it first and hands a result (a number or a list) to the outer query's laser gate. In the hard level the briefing runs again <b>for every single agent</b>: that's a correlated subquery.</p>
+<p>Learn SQL subqueries: scalar subqueries, IN (subquery) and correlated subqueries with secret agents. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>agents</code> · 6 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>codename</th><th>city</th><th>missions</th><th>salary</th></tr></thead><tbody><tr><td>1</td><td>Falcon</td><td>Delhi</td><td>12</td><td>90</td></tr><tr><td>2</td><td>Viper</td><td>Mumbai</td><td>7</td><td>70</td></tr><tr><td>3</td><td>Shadow</td><td>Delhi</td><td>15</td><td>120</td></tr><tr><td>4</td><td>Echo</td><td>Chennai</td><td>4</td><td>55</td></tr><tr><td>5</td><td>Raven</td><td>Mumbai</td><td>9</td><td>85</td></tr><tr><td>6</td><td>Ghost</td><td>Chennai</td><td>11</td><td>95</td></tr></tbody></table></div>
+<p class="tname"><code>assignments</code> · 5 rows</p>
+<div class="ltbl"><table><thead><tr><th>agent_id</th><th>op</th></tr></thead><tbody><tr><td>1</td><td>Op Monsoon</td></tr><tr><td>3</td><td>Op Monsoon</td></tr><tr><td>3</td><td>Op Tiger</td></tr><tr><td>5</td><td>Op Tiger</td></tr><tr><td>6</td><td>Op Lotus</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Above Average</h3>
+<p>Step 1: the briefing room averages everyone's missions. Step 2: that single number becomes the laser line. Only agents above it get through.</p>
+<pre><code>SELECT codename, missions
+FROM agents
+WHERE missions &gt; (SELECT AVG(missions)
+                  FROM agents);</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>codename</th><th>missions</th></tr></thead><tbody><tr><td>Falcon</td><td>12</td></tr><tr><td>Shadow</td><td>15</td></tr><tr><td>Ghost</td><td>11</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Operation Tiger</h3>
+<p>The subquery reads the assignments board and builds a <b>watchlist</b> of agent ids. The outer query lets in only agents whose id is on the list.</p>
+<pre><code>SELECT codename
+FROM agents
+WHERE id IN (SELECT agent_id
+             FROM assignments
+             WHERE op = &#x27;Op Tiger&#x27;);</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>codename</th></tr></thead><tbody><tr><td>Shadow</td></tr><tr><td>Raven</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Best in Their City</h3>
+<p>Agents beat the average <b>of their own city</b>. The inner query uses <code>a.city</code> from the outer row, so it re-runs for each agent. Watch the run counter.</p>
+<pre><code>SELECT codename, city, salary
+FROM agents a
+WHERE salary &gt; (SELECT AVG(salary)
+                FROM agents b
+                WHERE b.city = a.city);</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>codename</th><th>city</th><th>salary</th></tr></thead><tbody><tr><td>Shadow</td><td>Delhi</td><td>120</td></tr><tr><td>Raven</td><td>Mumbai</td><td>85</td></tr><tr><td>Ghost</td><td>Chennai</td><td>95</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Scalar subquery.</b> <code>(SELECT AVG(missions) FROM agents)</code> returns one value, so it can sit anywhere a number can.</li><li><b>IN (subquery).</b> The inner query returns a list of ids; the outer <code>WHERE id IN (…)</code> checks membership. Shadow's two assignments don't duplicate him.</li><li><b>Correlated = runs per row.</b> The inner query refers to <code>a.city</code> from the outer row, so it re-runs for every agent: 6 runs here.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/flipkart-suppliers-average-product-unit-price-greater-categ.html">flipkart SQL question (mid)</a>: Find suppliers whose average product unit price is greater than the average unit price of all suppliers in the same category. Return the sup…</li>
+<li><a href="/questions/myntra-products-total-sales-quantity-greater-average.html">myntra SQL question (mid)</a>: Find products whose total sales quantity is greater than the average total sales quantity of products from the same brand. Return the produc…</li>
+<li><a href="/questions/zomato-every-restaurant-never-had-cancelled-order-meaning.html">Zomato SQL question (mid)</a>: Find every restaurant that has never had a cancelled order — meaning it has zero orders with status = &#x27;cancelled&#x27;. This includes restaurants…</li>
+<li><a href="/blog/in-vs-exists-vs-join.html">IN vs EXISTS vs JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="07-cargo-river.html">Game 07: Cargo River</a>, SUM OVER · LAG · moving average frames</li>
+<li><a href="06-rocket-rankings.html">Game 06: Rocket Rankings</a>, ROW_NUMBER · RANK · DENSE_RANK · PARTITION BY</li>
+<li><a href="16-rescue-tower.html">Game 16: Rescue Tower</a>, WITH RECURSIVE · anchor + recursive step</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Spy Agency", "intro": "A subquery is a query inside a query. The <b>briefing room<\/b> runs it first and hands a result (a number or a list) to the outer query's laser gate. In the hard level the briefing runs again <b>for every single agent<\/b>: that's a correlated subquery.", "tips": [["Scalar subquery", "<code>(SELECT AVG(missions) FROM agents)<\/code> returns one value, so it can sit anywhere a number can."], ["IN (subquery)", "The inner query returns a list of ids; the outer <code>WHERE id IN (…)<\/code> checks membership. Shadow's two assignments don't duplicate him."], ["Correlated = runs per row", "The inner query refers to <code>a.city<\/code> from the outer row, so it re-runs for every agent: 6 runs here."]], "tables": [{"name": "agents", "cols": ["id", "codename", "city", "missions", "salary"], "rows": [[1, "Falcon", "Delhi", 12, 90], [2, "Viper", "Mumbai", 7, 70], [3, "Shadow", "Delhi", 15, 120], [4, "Echo", "Chennai", 4, 55], [5, "Raven", "Mumbai", 9, 85], [6, "Ghost", "Chennai", 11, 95]]}, {"name": "assignments", "cols": ["agent_id", "op"], "rows": [[1, "Op Monsoon"], [3, "Op Monsoon"], [3, "Op Tiger"], [5, "Op Tiger"], [6, "Op Lotus"]]}], "levels": [{"diff": "easy", "title": "Above Average", "sql": "SELECT codename, missions\nFROM agents\nWHERE missions > (SELECT AVG(missions)\n                  FROM agents);", "brief": "Step 1: the briefing room averages everyone's missions. Step 2: that single number becomes the laser line. Only agents above it get through.", "tables": ["agents"], "cols": ["codename", "missions"], "answer": [["Falcon", 12], ["Shadow", 15], ["Ghost", 11]], "ordered": false}, {"diff": "medium", "title": "Operation Tiger", "sql": "SELECT codename\nFROM agents\nWHERE id IN (SELECT agent_id\n             FROM assignments\n             WHERE op = 'Op Tiger');", "brief": "The subquery reads the assignments board and builds a <b>watchlist<\/b> of agent ids. The outer query lets in only agents whose id is on the list.", "cols": ["codename"], "answer": [["Shadow"], ["Raven"]], "ordered": false}, {"diff": "hard", "title": "Best in Their City", "sql": "SELECT codename, city, salary\nFROM agents a\nWHERE salary > (SELECT AVG(salary)\n                FROM agents b\n                WHERE b.city = a.city);", "brief": "Agents beat the average <b>of their own city<\/b>. The inner query uses <code>a.city<\/code> from the outer row, so it re-runs for each agent. Watch the run counter.", "tables": ["agents"], "cols": ["codename", "city", "salary"], "answer": [["Shadow", "Delhi", 120], ["Raven", "Mumbai", 85], ["Ghost", "Chennai", 95]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

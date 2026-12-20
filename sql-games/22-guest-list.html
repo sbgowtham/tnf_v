@@ -12,9 +12,61 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/22-guest-list.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/22-guest-list.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Guest List: IN · NOT IN NULL trap · NOT EXISTS", "description": "Learn SQL IN vs NOT IN with subqueries and the NULL trap, and why NOT EXISTS is safer.", "url": "https://www.tablenotfound.com/sql-games/22-guest-list.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "IN · NOT IN NULL trap · NOT EXISTS", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: IN · NOT IN NULL trap · NOT EXISTS</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 22 · 3 levels, every result checked in SQLite</p>
+<p>The door staff compare the <b>invited</b> list with the <b>arrived</b> list. One walk-in never gave a name, so arrived has a NULL. That single NULL breaks <code>NOT IN</code> completely.</p>
+<p>Learn SQL IN vs NOT IN with subqueries and the NULL trap, and why NOT EXISTS is safer. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>invited</code> · 5 rows</p>
+<div class="ltbl"><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Asha</td></tr><tr><td>Bilal</td></tr><tr><td>Chen</td></tr><tr><td>Dina</td></tr><tr><td>Emeka</td></tr></tbody></table></div>
+<p class="tname"><code>arrived</code> · 4 rows</p>
+<div class="ltbl"><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Asha</td></tr><tr><td>Chen</td></tr><tr><td class="null">NULL</td></tr><tr><td>Emeka</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Who Showed Up</h3>
+<p>Each invited guest is checked against the arrived list. Found on the list? In the result.</p>
+<pre><code>SELECT name
+FROM invited
+WHERE name IN (SELECT name FROM arrived);</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Asha</td></tr><tr><td>Chen</td></tr><tr><td>Emeka</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: The NULL Trap</h3>
+<p>Looks like "who didn't come". But the arrived list contains a NULL, and comparing with NULL is <b>unknown</b>. Predict carefully!</p>
+<pre><code>SELECT name
+FROM invited
+WHERE name NOT IN (SELECT name FROM arrived);</code></pre>
+<p class="rcap">Result: 0 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<p class="rcap">(no rows)</p>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: No-Shows, Done Right</h3>
+<p><code>NOT EXISTS</code> asks "is there a matching arrival row?". NULL matches nothing, so it can't poison the answer.</p>
+<pre><code>SELECT name
+FROM invited i
+WHERE NOT EXISTS (
+  SELECT 1 FROM arrived a
+  WHERE a.name = i.name
+);</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Bilal</td></tr><tr><td>Dina</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>IN is fine with NULL.</b> <code>x IN (…, NULL)</code> is true when x matches something, so arrivals are found normally.</li><li><b>NOT IN + NULL = nothing.</b> <code>'Bilal' NOT IN ('Asha', NULL)</code> means "Bilal ≠ Asha AND Bilal ≠ NULL". The second part is unknown, so no row passes.</li><li><b>Prefer NOT EXISTS.</b> NOT EXISTS checks for a matching row, and NULL simply never matches, so the no-shows come back correctly.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/zomato-every-restaurant-never-had-cancelled-order-meaning.html">Zomato SQL question (mid)</a>: Find every restaurant that has never had a cancelled order — meaning it has zero orders with status = &#x27;cancelled&#x27;. This includes restaurants…</li>
+<li><a href="/blog/in-vs-exists-vs-join.html">IN vs EXISTS vs JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/count-star-vs-count-column-null-trap.html">COUNT(*) vs COUNT(column)</a> (guide on the TableNotFound blog)</li>
+<li><a href="23-pet-shelter.html">Game 23: Pet Shelter</a>, EXISTS · NOT EXISTS · scalar subquery</li>
+<li><a href="24-school-merger.html">Game 24: School Merger</a>, LEFT · RIGHT · FULL OUTER JOIN</li>
+<li><a href="25-movie-night.html">Game 25: Movie Night</a>, 3-table JOINs · filter across tables</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Guest List", "intro": "The door staff compare the <b>invited<\/b> list with the <b>arrived<\/b> list. One walk-in never gave a name, so arrived has a NULL. That single NULL breaks <code>NOT IN<\/code> completely.", "tips": [["IN is fine with NULL", "<code>x IN (…, NULL)<\/code> is true when x matches something, so arrivals are found normally."], ["NOT IN + NULL = nothing", "<code>'Bilal' NOT IN ('Asha', NULL)<\/code> means \"Bilal ≠ Asha AND Bilal ≠ NULL\". The second part is unknown, so no row passes."], ["Prefer NOT EXISTS", "NOT EXISTS checks for a matching row, and NULL simply never matches, so the no-shows come back correctly."]], "tables": [{"name": "invited", "cols": ["name"], "rows": [["Asha"], ["Bilal"], ["Chen"], ["Dina"], ["Emeka"]]}, {"name": "arrived", "cols": ["name"], "rows": [["Asha"], ["Chen"], [null], ["Emeka"]]}], "levels": [{"diff": "easy", "title": "Who Showed Up", "sql": "SELECT name\nFROM invited\nWHERE name IN (SELECT name FROM arrived);", "brief": "Each invited guest is checked against the arrived list. Found on the list? In the result.", "cols": ["name"], "answer": [["Asha"], ["Chen"], ["Emeka"]], "ordered": false}, {"diff": "medium", "title": "The NULL Trap", "sql": "SELECT name\nFROM invited\nWHERE name NOT IN (SELECT name FROM arrived);", "brief": "Looks like \"who didn't come\". But the arrived list contains a NULL, and comparing with NULL is <b>unknown<\/b>. Predict carefully!", "cols": ["name"], "answer": [], "ordered": false}, {"diff": "hard", "title": "No-Shows, Done Right", "sql": "SELECT name\nFROM invited i\nWHERE NOT EXISTS (\n  SELECT 1 FROM arrived a\n  WHERE a.name = i.name\n);", "brief": "<code>NOT EXISTS<\/code> asks \"is there a matching arrival row?\". NULL matches nothing, so it can't poison the answer.", "cols": ["name"], "answer": [["Bilal"], ["Dina"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

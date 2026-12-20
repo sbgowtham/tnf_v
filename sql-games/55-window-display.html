@@ -12,9 +12,63 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/55-window-display.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/55-window-display.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Window Display: CREATE VIEW · live views · views in subqueries", "description": "Learn SQL views: CREATE VIEW as a saved query, views reflecting base-table changes, and querying a view like a table.", "url": "https://www.tablenotfound.com/sql-games/55-window-display.html", "learningResourceType": "interactive game", "educationalLevel": "Beginner", "teaches": "CREATE VIEW · live views · views in subqueries", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: CREATE VIEW · live views · views in subqueries</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 55 · 3 levels, every result checked in SQLite</p>
+<p>A <b>view</b> is a saved SELECT with a name. It stores no rows: every time you query it, it re-runs against the current table. Like a shop window that always shows whatever is in stock right now.</p>
+<p>Learn SQL views: CREATE VIEW as a saved query, views reflecting base-table changes, and querying a view like a table. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>items</code> · 5 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>name</th><th>price</th><th>stock</th></tr></thead><tbody><tr><td>1</td><td>Lamp</td><td>899</td><td>4</td></tr><tr><td>2</td><td>Mug</td><td>199</td><td>0</td></tr><tr><td>3</td><td>Poster</td><td>149</td><td>12</td></tr><tr><td>4</td><td>Clock</td><td>1299</td><td>2</td></tr><tr><td>5</td><td>Candle</td><td>99</td><td>30</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: In the Window</h3>
+<p>The view is a frame with a rule: stock above 0. Querying it shows the items that pass the rule right now.</p>
+<pre><code>CREATE VIEW in_stock AS
+  SELECT name, price FROM items WHERE stock &gt; 0;
+
+SELECT * FROM in_stock;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>Lamp</td><td>899</td></tr><tr><td>Poster</td><td>149</td></tr><tr><td>Clock</td><td>1299</td></tr><tr><td>Candle</td><td>99</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Restocked</h3>
+<p>Mugs arrive and the last clock sells. Nothing touches the view, yet it shows the new reality.</p>
+<pre><code>CREATE VIEW in_stock AS
+  SELECT name, price FROM items WHERE stock &gt; 0;
+
+UPDATE items SET stock = 5 WHERE name = &#x27;Mug&#x27;;
+UPDATE items SET stock = 0 WHERE name = &#x27;Clock&#x27;;
+
+SELECT * FROM in_stock;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>Lamp</td><td>899</td></tr><tr><td>Mug</td><td>199</td></tr><tr><td>Poster</td><td>149</td></tr><tr><td>Candle</td><td>99</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Low-Stock Alert</h3>
+<p>Query the view twice in one statement: as the main table and inside a subquery that counts it.</p>
+<pre><code>CREATE VIEW low AS
+  SELECT name, stock FROM items WHERE stock &lt; 5;
+
+SELECT name, stock,
+       (SELECT COUNT(*) FROM low) AS low_count
+FROM low
+ORDER BY stock;</code></pre>
+<p class="rcap">Result: 3 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>stock</th><th>low_count</th></tr></thead><tbody><tr><td>Mug</td><td>0</td><td>3</td></tr><tr><td>Clock</td><td>2</td><td>3</td></tr><tr><td>Lamp</td><td>4</td><td>3</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>No copy of the data.</b> A view is just the query. Change the table and the view changes too.</li><li><b>Use it like a table.</b> SELECT, WHERE, JOIN and even subqueries work on a view exactly as on a table.</li><li><b>Why bother.</b> Views name a common filter once ("in stock", "active users") so every query reuses the same definition.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/in-vs-exists-vs-join.html">IN vs EXISTS vs JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="57-grade-calculator.html">Game 57: Grade Calculator</a>, Weighted average · SUM(x*w)/SUM(w) · HAVING</li>
+<li><a href="59-email-domains.html">Game 59: Email Domains</a>, INSTR · SUBSTR · LOWER/TRIM · REPLACE</li>
+<li><a href="35-coin-sorter.html">Game 35: Coin Sorter</a>, CAST · typeof · text vs number sorting</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Window Display", "intro": "A <b>view<\/b> is a saved SELECT with a name. It stores no rows: every time you query it, it re-runs against the current table. Like a shop window that always shows whatever is in stock right now.", "tips": [["No copy of the data", "A view is just the query. Change the table and the view changes too."], ["Use it like a table", "SELECT, WHERE, JOIN and even subqueries work on a view exactly as on a table."], ["Why bother", "Views name a common filter once (\"in stock\", \"active users\") so every query reuses the same definition."]], "tables": [{"name": "items", "cols": ["id", "name", "price", "stock"], "rows": [[1, "Lamp", 899, 4], [2, "Mug", 199, 0], [3, "Poster", 149, 12], [4, "Clock", 1299, 2], [5, "Candle", 99, 30]]}], "levels": [{"diff": "easy", "title": "In the Window", "sql": "CREATE VIEW in_stock AS\n  SELECT name, price FROM items WHERE stock > 0;\n\nSELECT * FROM in_stock;", "brief": "The view is a frame with a rule: stock above 0. Querying it shows the items that pass the rule right now.", "cols": ["name", "price"], "answer": [["Lamp", 899], ["Poster", 149], ["Clock", 1299], ["Candle", 99]], "ordered": false}, {"diff": "medium", "title": "Restocked", "sql": "CREATE VIEW in_stock AS\n  SELECT name, price FROM items WHERE stock > 0;\n\nUPDATE items SET stock = 5 WHERE name = 'Mug';\nUPDATE items SET stock = 0 WHERE name = 'Clock';\n\nSELECT * FROM in_stock;", "brief": "Mugs arrive and the last clock sells. Nothing touches the view, yet it shows the new reality.", "cols": ["name", "price"], "answer": [["Lamp", 899], ["Mug", 199], ["Poster", 149], ["Candle", 99]], "ordered": false}, {"diff": "hard", "title": "Low-Stock Alert", "sql": "CREATE VIEW low AS\n  SELECT name, stock FROM items WHERE stock < 5;\n\nSELECT name, stock,\n       (SELECT COUNT(*) FROM low) AS low_count\nFROM low\nORDER BY stock;", "brief": "Query the view twice in one statement: as the main table and inside a subquery that counts it.", "cols": ["name", "stock", "low_count"], "answer": [["Mug", 0, 3], ["Clock", 2, 3], ["Lamp", 4, 3]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

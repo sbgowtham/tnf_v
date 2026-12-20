@@ -12,9 +12,67 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/30-streak-tracker.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/30-streak-tracker.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Streak Tracker: Gaps & islands · day − ROW_NUMBER()", "description": "Learn the SQL gaps-and-islands trick: day minus ROW_NUMBER to find consecutive streaks.", "url": "https://www.tablenotfound.com/sql-games/30-streak-tracker.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "Gaps & islands · day − ROW_NUMBER()", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Gaps &amp; islands · day − ROW_NUMBER()</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 30 · 3 levels, every result checked in SQLite</p>
+<p>A user logged in on days 1, 2, 3, 5, 6, 9, 10, 11 and 12. How long were the streaks? The trick: <code>day − ROW_NUMBER()</code> stays <b>constant</b> inside a run of consecutive days, so it becomes a group label.</p>
+<p>Learn the SQL gaps-and-islands trick: day minus ROW_NUMBER to find consecutive streaks. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>logins</code> · 9 rows</p>
+<div class="ltbl"><table><thead><tr><th>day</th></tr></thead><tbody><tr><td>1</td></tr><tr><td>2</td></tr><tr><td>3</td></tr><tr><td>5</td></tr><tr><td>6</td></tr><tr><td>9</td></tr><tr><td>10</td></tr><tr><td>11</td></tr><tr><td>12</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Island Labels</h3>
+<p>Days line up in order and get numbered 1, 2, 3… Subtract the number from the day: each run of consecutive days ends up with the same label.</p>
+<pre><code>SELECT day,
+       day - ROW_NUMBER() OVER (ORDER BY day) AS grp
+FROM logins;</code></pre>
+<p class="rcap">Result: 9 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>day</th><th>grp</th></tr></thead><tbody><tr><td>1</td><td>0</td></tr><tr><td>2</td><td>0</td></tr><tr><td>3</td><td>0</td></tr><tr><td>5</td><td>1</td></tr><tr><td>6</td><td>1</td></tr><tr><td>9</td><td>3</td></tr><tr><td>10</td><td>3</td></tr><tr><td>11</td><td>3</td></tr><tr><td>12</td><td>3</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Every Streak</h3>
+<p>Group by the island label: each island becomes one row with its first day, last day and length.</p>
+<pre><code>WITH g AS (
+  SELECT day, day - ROW_NUMBER() OVER (ORDER BY day) AS grp
+  FROM logins
+)
+SELECT MIN(day) AS start_day, MAX(day) AS end_day,
+       COUNT(*) AS streak
+FROM g
+GROUP BY grp;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>start_day</th><th>end_day</th><th>streak</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>3</td></tr><tr><td>5</td><td>6</td><td>2</td></tr><tr><td>9</td><td>12</td><td>4</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Longest Streak</h3>
+<p>Build every island, sort them by length and keep the champion.</p>
+<pre><code>WITH g AS (
+  SELECT day, day - ROW_NUMBER() OVER (ORDER BY day) AS grp
+  FROM logins
+)
+SELECT MIN(day) AS start_day, MAX(day) AS end_day,
+       COUNT(*) AS streak
+FROM g
+GROUP BY grp
+ORDER BY streak DESC
+LIMIT 1;</code></pre>
+<p class="rcap">Result: 1 row, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>start_day</th><th>end_day</th><th>streak</th></tr></thead><tbody><tr><td>9</td><td>12</td><td>4</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Why it works.</b> Inside a streak, day and row number both go up by 1, so their difference stays the same. A gap bumps it up.</li><li><b>The label means nothing.</b> grp = 0, 1, 3 is just an island id. Only "same or different" matters.</li><li><b>Works for dates too.</b> With dates use <code>julianday(day) − ROW_NUMBER()</code>, or <code>date(day, '-' || rn || ' days')</code>.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/row-number-vs-rank-vs-dense-rank.html">ROW_NUMBER vs RANK vs DENSE_RANK</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/gaps-and-islands-consecutive-streaks.html">Gaps and Islands</a> (guide on the TableNotFound blog)</li>
+<li><a href="29-pie-shop.html">Game 29: Pie Shop</a>, SUM OVER () · PARTITION BY · % of total</li>
+<li><a href="31-sensor-logs.html">Game 31: Sensor Logs</a>, Dedup · ROW_NUMBER per partition · HAVING COUNT &gt; 1</li>
+<li><a href="28-exam-hall.html">Game 28: Exam Hall</a>, PERCENT_RANK · CUME_DIST · top X%</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Streak Tracker", "intro": "A user logged in on days 1, 2, 3, 5, 6, 9, 10, 11 and 12. How long were the streaks? The trick: <code>day − ROW_NUMBER()<\/code> stays <b>constant<\/b> inside a run of consecutive days, so it becomes a group label.", "tips": [["Why it works", "Inside a streak, day and row number both go up by 1, so their difference stays the same. A gap bumps it up."], ["The label means nothing", "grp = 0, 1, 3 is just an island id. Only \"same or different\" matters."], ["Works for dates too", "With dates use <code>julianday(day) − ROW_NUMBER()<\/code>, or <code>date(day, '-' || rn || ' days')<\/code>."]], "tables": [{"name": "logins", "cols": ["day"], "rows": [[1], [2], [3], [5], [6], [9], [10], [11], [12]]}], "levels": [{"diff": "easy", "title": "Island Labels", "sql": "SELECT day,\n       day - ROW_NUMBER() OVER (ORDER BY day) AS grp\nFROM logins;", "brief": "Days line up in order and get numbered 1, 2, 3… Subtract the number from the day: each run of consecutive days ends up with the same label.", "cols": ["day", "grp"], "answer": [[1, 0], [2, 0], [3, 0], [5, 1], [6, 1], [9, 3], [10, 3], [11, 3], [12, 3]], "ordered": false}, {"diff": "medium", "title": "Every Streak", "sql": "WITH g AS (\n  SELECT day, day - ROW_NUMBER() OVER (ORDER BY day) AS grp\n  FROM logins\n)\nSELECT MIN(day) AS start_day, MAX(day) AS end_day,\n       COUNT(*) AS streak\nFROM g\nGROUP BY grp;", "brief": "Group by the island label: each island becomes one row with its first day, last day and length.", "cols": ["start_day", "end_day", "streak"], "answer": [[1, 3, 3], [5, 6, 2], [9, 12, 4]], "ordered": false}, {"diff": "hard", "title": "Longest Streak", "sql": "WITH g AS (\n  SELECT day, day - ROW_NUMBER() OVER (ORDER BY day) AS grp\n  FROM logins\n)\nSELECT MIN(day) AS start_day, MAX(day) AS end_day,\n       COUNT(*) AS streak\nFROM g\nGROUP BY grp\nORDER BY streak DESC\nLIMIT 1;", "brief": "Build every island, sort them by length and keep the champion.", "cols": ["start_day", "end_day", "streak"], "answer": [[9, 12, 4]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

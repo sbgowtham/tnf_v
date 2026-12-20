@@ -12,9 +12,72 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/48-arcade-sessions.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/48-arcade-sessions.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Arcade Sessions: Sessionization · LAG gap · running SUM of flags", "description": "Learn SQL sessionization: LAG to measure gaps, a CASE flag for new sessions, and a running SUM to number them.", "url": "https://www.tablenotfound.com/sql-games/48-arcade-sessions.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "Sessionization · LAG gap · running SUM of flags", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Sessionization · LAG gap · running SUM of flags</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 48 · 3 levels, every result checked in SQLite</p>
+<p>A player taps "play" at different minutes. A break of more than 30 minutes starts a new <b>session</b>. The classic recipe: measure the gap with <code>LAG</code>, flag big gaps with CASE, then a running SUM of the flags numbers the sessions.</p>
+<p>Learn SQL sessionization: LAG to measure gaps, a CASE flag for new sessions, and a running SUM to number them. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>plays</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>minute</th></tr></thead><tbody><tr><td>0</td></tr><tr><td>5</td></tr><tr><td>12</td></tr><tr><td>50</td></tr><tr><td>55</td></tr><tr><td>120</td></tr><tr><td>125</td></tr><tr><td>131</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Measure the Gaps</h3>
+<p>Each play looks back at the previous one and measures the break. Big gaps stand out.</p>
+<pre><code>SELECT minute,
+       minute - LAG(minute) OVER (ORDER BY minute) AS gap
+FROM plays;</code></pre>
+<p class="rcap">Result: 8 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>minute</th><th>gap</th></tr></thead><tbody><tr><td>0</td><td class="null">NULL</td></tr><tr><td>5</td><td>5</td></tr><tr><td>12</td><td>7</td></tr><tr><td>50</td><td>38</td></tr><tr><td>55</td><td>5</td></tr><tr><td>120</td><td>65</td></tr><tr><td>125</td><td>5</td></tr><tr><td>131</td><td>6</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Number the Sessions</h3>
+<p>Flag every play that starts a new session (gap over 30 or no previous play), then a running SUM turns the flags into session numbers.</p>
+<pre><code>WITH g AS (
+  SELECT minute, minute - LAG(minute) OVER (ORDER BY minute) AS gap
+  FROM plays
+), f AS (
+  SELECT minute,
+         CASE WHEN gap IS NULL OR gap &gt; 30 THEN 1 ELSE 0 END AS new_session
+  FROM g
+)
+SELECT minute, SUM(new_session) OVER (ORDER BY minute) AS session
+FROM f;</code></pre>
+<p class="rcap">Result: 8 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>minute</th><th>session</th></tr></thead><tbody><tr><td>0</td><td>1</td></tr><tr><td>5</td><td>1</td></tr><tr><td>12</td><td>1</td></tr><tr><td>50</td><td>2</td></tr><tr><td>55</td><td>2</td></tr><tr><td>120</td><td>3</td></tr><tr><td>125</td><td>3</td></tr><tr><td>131</td><td>3</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Session Summary</h3>
+<p>Number the sessions, then collapse each into one row: when it started, when it ended, and how many plays it had.</p>
+<pre><code>WITH g AS (
+  SELECT minute, minute - LAG(minute) OVER (ORDER BY minute) AS gap
+  FROM plays
+), f AS (
+  SELECT minute,
+         SUM(CASE WHEN gap IS NULL OR gap &gt; 30 THEN 1 ELSE 0 END)
+           OVER (ORDER BY minute) AS session
+  FROM g
+)
+SELECT session, MIN(minute) AS start_min,
+       MAX(minute) AS end_min, COUNT(*) AS plays
+FROM f
+GROUP BY session;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>session</th><th>start_min</th><th>end_min</th><th>plays</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>12</td><td>3</td></tr><tr><td>2</td><td>50</td><td>55</td><td>2</td></tr><tr><td>3</td><td>120</td><td>131</td><td>3</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Gap = LAG difference.</b> The first play has no previous one, so its gap is NULL. Treat NULL as "new session".</li><li><b>Flag, then running SUM.</b> Flags look like 1,0,0,1,0,1,0,0. Their running total is 1,1,1,2,2,3,3,3: session numbers!</li><li><b>Real-world use.</b> Web analytics, app usage, support tickets: anywhere activity comes in bursts.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/gaps-and-islands-consecutive-streaks.html">Gaps and Islands</a> (guide on the TableNotFound blog)</li>
+<li><a href="49-room-booking.html">Game 49: Room Booking</a>, Overlapping intervals · self join · NOT EXISTS</li>
+<li><a href="50-folder-tree.html">Game 50: Folder Tree</a>, Recursive paths · depth · subtree SUM</li>
+<li><a href="51-bakery-calendar.html">Game 51: Bakery Calendar</a>, Date spine · recursive dates · LEFT JOIN zeros</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Arcade Sessions", "intro": "A player taps \"play\" at different minutes. A break of more than 30 minutes starts a new <b>session<\/b>. The classic recipe: measure the gap with <code>LAG<\/code>, flag big gaps with CASE, then a running SUM of the flags numbers the sessions.", "tips": [["Gap = LAG difference", "The first play has no previous one, so its gap is NULL. Treat NULL as \"new session\"."], ["Flag, then running SUM", "Flags look like 1,0,0,1,0,1,0,0. Their running total is 1,1,1,2,2,3,3,3: session numbers!"], ["Real-world use", "Web analytics, app usage, support tickets: anywhere activity comes in bursts."]], "tables": [{"name": "plays", "cols": ["minute"], "rows": [[0], [5], [12], [50], [55], [120], [125], [131]]}], "levels": [{"diff": "easy", "title": "Measure the Gaps", "sql": "SELECT minute,\n       minute - LAG(minute) OVER (ORDER BY minute) AS gap\nFROM plays;", "brief": "Each play looks back at the previous one and measures the break. Big gaps stand out.", "cols": ["minute", "gap"], "answer": [[0, null], [5, 5], [12, 7], [50, 38], [55, 5], [120, 65], [125, 5], [131, 6]], "ordered": false}, {"diff": "medium", "title": "Number the Sessions", "sql": "WITH g AS (\n  SELECT minute, minute - LAG(minute) OVER (ORDER BY minute) AS gap\n  FROM plays\n), f AS (\n  SELECT minute,\n         CASE WHEN gap IS NULL OR gap > 30 THEN 1 ELSE 0 END AS new_session\n  FROM g\n)\nSELECT minute, SUM(new_session) OVER (ORDER BY minute) AS session\nFROM f;", "brief": "Flag every play that starts a new session (gap over 30 or no previous play), then a running SUM turns the flags into session numbers.", "cols": ["minute", "session"], "answer": [[0, 1], [5, 1], [12, 1], [50, 2], [55, 2], [120, 3], [125, 3], [131, 3]], "ordered": false}, {"diff": "hard", "title": "Session Summary", "sql": "WITH g AS (\n  SELECT minute, minute - LAG(minute) OVER (ORDER BY minute) AS gap\n  FROM plays\n), f AS (\n  SELECT minute,\n         SUM(CASE WHEN gap IS NULL OR gap > 30 THEN 1 ELSE 0 END)\n           OVER (ORDER BY minute) AS session\n  FROM g\n)\nSELECT session, MIN(minute) AS start_min,\n       MAX(minute) AS end_min, COUNT(*) AS plays\nFROM f\nGROUP BY session;", "brief": "Number the sessions, then collapse each into one row: when it started, when it ended, and how many plays it had.", "cols": ["session", "start_min", "end_min", "plays"], "answer": [[1, 0, 12, 3], [2, 50, 55, 2], [3, 120, 131, 3]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

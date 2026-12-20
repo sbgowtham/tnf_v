@@ -12,9 +12,58 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/02-baggage-claim.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/02-baggage-claim.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Baggage Claim: ORDER BY · multi-key · LIMIT · OFFSET", "description": "Learn SQL ORDER BY, multi-column sorting, LIMIT and OFFSET with suitcases on an airport carousel.", "url": "https://www.tablenotfound.com/sql-games/02-baggage-claim.html", "learningResourceType": "interactive game", "educationalLevel": "Beginner", "teaches": "ORDER BY · multi-key · LIMIT · OFFSET", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: ORDER BY · multi-key · LIMIT · OFFSET</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 02 · 3 levels, every result checked in SQLite</p>
+<p>Rows come back in no promised order, like bags tumbling onto a carousel. <code>ORDER BY</code> is the sorting rack: it waits until <b>every</b> bag has been weighed, then lines them up. <code>LIMIT</code> and <code>OFFSET</code> decide which slice of the line leaves.</p>
+<p>Learn SQL ORDER BY, multi-column sorting, LIMIT and OFFSET with suitcases on an airport carousel. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>bags</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>tag</th><th>flight</th><th>owner</th><th>weight_kg</th></tr></thead><tbody><tr><td>B1</td><td>AI-101</td><td>Asha</td><td>23</td></tr><tr><td>B2</td><td>6E-202</td><td>Ravi</td><td>15</td></tr><tr><td>B3</td><td>AI-101</td><td>Meena</td><td>30</td></tr><tr><td>B4</td><td>UK-303</td><td>Kiran</td><td>18</td></tr><tr><td>B5</td><td>6E-202</td><td>Arjun</td><td>27</td></tr><tr><td>B6</td><td>UK-303</td><td>Divya</td><td>12</td></tr><tr><td>B7</td><td>AI-101</td><td>Sanjay</td><td>19</td></tr><tr><td>B8</td><td>6E-202</td><td>Priya</td><td>21</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Lightest First</h3>
+<p>The porter wants to load the lightest bags first. <code>ORDER BY weight_kg</code> sorts ascending by default (<code>ASC</code>).</p>
+<pre><code>SELECT tag, owner, weight_kg
+FROM bags
+ORDER BY weight_kg;</code></pre>
+<p class="rcap">Result: 8 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>tag</th><th>owner</th><th>weight_kg</th></tr></thead><tbody><tr><td>B6</td><td>Divya</td><td>12</td></tr><tr><td>B2</td><td>Ravi</td><td>15</td></tr><tr><td>B4</td><td>Kiran</td><td>18</td></tr><tr><td>B7</td><td>Sanjay</td><td>19</td></tr><tr><td>B8</td><td>Priya</td><td>21</td></tr><tr><td>B1</td><td>Asha</td><td>23</td></tr><tr><td>B5</td><td>Arjun</td><td>27</td></tr><tr><td>B3</td><td>Meena</td><td>30</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: By Flight, Heaviest Up Top</h3>
+<p>Two sort keys. The rack splits into one lane per flight (first key), then each lane is sorted heaviest-first (second key, <code>DESC</code>).</p>
+<pre><code>SELECT flight, owner, weight_kg
+FROM bags
+ORDER BY flight, weight_kg DESC;</code></pre>
+<p class="rcap">Result: 8 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>flight</th><th>owner</th><th>weight_kg</th></tr></thead><tbody><tr><td>6E-202</td><td>Arjun</td><td>27</td></tr><tr><td>6E-202</td><td>Priya</td><td>21</td></tr><tr><td>6E-202</td><td>Ravi</td><td>15</td></tr><tr><td>AI-101</td><td>Meena</td><td>30</td></tr><tr><td>AI-101</td><td>Asha</td><td>23</td></tr><tr><td>AI-101</td><td>Sanjay</td><td>19</td></tr><tr><td>UK-303</td><td>Kiran</td><td>18</td></tr><tr><td>UK-303</td><td>Divya</td><td>12</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Page Two of the Heavyweights</h3>
+<p>Pagination! Sort heaviest first, <b>skip</b> the first 2 (<code>OFFSET 2</code>), then take the next 3 (<code>LIMIT 3</code>). That's how page 2 of a list is built.</p>
+<pre><code>SELECT owner, weight_kg
+FROM bags
+ORDER BY weight_kg DESC
+LIMIT 3 OFFSET 2;</code></pre>
+<p class="rcap">Result: 3 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>owner</th><th>weight_kg</th></tr></thead><tbody><tr><td>Asha</td><td>23</td></tr><tr><td>Priya</td><td>21</td></tr><tr><td>Sanjay</td><td>19</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>No ORDER BY, no promise.</b> Without <code>ORDER BY</code> the database may return rows in any order. If order matters, say so.</li><li><b>Sort keys stack.</b> <code>ORDER BY flight, weight_kg DESC</code> sorts by flight first; weight only breaks ties <b>within</b> a flight.</li><li><b>Text sorts character by character.</b> <code>'6E-202'</code> comes before <code>'AI-101'</code> because digits sort before letters.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/airbnb-every-pair-reservations-listing-stay-dates-genuine.html">Airbnb SQL question (mid)</a>: Find every pair of reservations for the same listing whose stay dates genuinely overlap — not reservations that simply share a listing, and …</li>
+<li><a href="/questions/amazon-customer-calculate-total-number-orders-order-amoun.html">Amazon SQL question (easy)</a>: For each customer, calculate the total number of orders and total order amount per month. Treat any NULL order_amount as 0. Return customer_…</li>
+<li><a href="/questions/bookmyshow-every-movietitle-thisweekscreenings-brand-new.html">BookMyShow SQL question (mid)</a>: Find every movie_title in this_week_screenings that is a brand new release — meaning it never appeared anywhere in last_week_screenings, acr…</li>
+<li><a href="/blog/numbers-stored-as-text-sorting-trap.html">Numbers Stored as TEXT</a> (guide on the TableNotFound blog)</li>
+<li><a href="01-pizza-patrol.html">Game 01: Pizza Patrol</a>, WHERE · AND · OR · IN · BETWEEN</li>
+<li><a href="03-candy-factory.html">Game 03: Candy Factory</a>, GROUP BY · COUNT · SUM · AVG · HAVING</li>
+<li><a href="11-badge-scanner.html">Game 11: Badge Scanner</a>, LIKE · % and _ wildcards · NOT LIKE</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Baggage Claim", "intro": "Rows come back in no promised order, like bags tumbling onto a carousel. <code>ORDER BY<\/code> is the sorting rack: it waits until <b>every<\/b> bag has been weighed, then lines them up. <code>LIMIT<\/code> and <code>OFFSET<\/code> decide which slice of the line leaves.", "tips": [["No ORDER BY, no promise", "Without <code>ORDER BY<\/code> the database may return rows in any order. If order matters, say so."], ["Sort keys stack", "<code>ORDER BY flight, weight_kg DESC<\/code> sorts by flight first; weight only breaks ties <b>within<\/b> a flight."], ["Text sorts character by character", "<code>'6E-202'<\/code> comes before <code>'AI-101'<\/code> because digits sort before letters."]], "tables": [{"name": "bags", "cols": ["tag", "flight", "owner", "weight_kg"], "rows": [["B1", "AI-101", "Asha", 23], ["B2", "6E-202", "Ravi", 15], ["B3", "AI-101", "Meena", 30], ["B4", "UK-303", "Kiran", 18], ["B5", "6E-202", "Arjun", 27], ["B6", "UK-303", "Divya", 12], ["B7", "AI-101", "Sanjay", 19], ["B8", "6E-202", "Priya", 21]]}], "levels": [{"diff": "easy", "title": "Lightest First", "sql": "SELECT tag, owner, weight_kg\nFROM bags\nORDER BY weight_kg;", "brief": "The porter wants to load the lightest bags first. <code>ORDER BY weight_kg<\/code> sorts ascending by default (<code>ASC<\/code>).", "cols": ["tag", "owner", "weight_kg"], "answer": [["B6", "Divya", 12], ["B2", "Ravi", 15], ["B4", "Kiran", 18], ["B7", "Sanjay", 19], ["B8", "Priya", 21], ["B1", "Asha", 23], ["B5", "Arjun", 27], ["B3", "Meena", 30]], "ordered": true}, {"diff": "medium", "title": "By Flight, Heaviest Up Top", "sql": "SELECT flight, owner, weight_kg\nFROM bags\nORDER BY flight, weight_kg DESC;", "brief": "Two sort keys. The rack splits into one lane per flight (first key), then each lane is sorted heaviest-first (second key, <code>DESC<\/code>).", "cols": ["flight", "owner", "weight_kg"], "answer": [["6E-202", "Arjun", 27], ["6E-202", "Priya", 21], ["6E-202", "Ravi", 15], ["AI-101", "Meena", 30], ["AI-101", "Asha", 23], ["AI-101", "Sanjay", 19], ["UK-303", "Kiran", 18], ["UK-303", "Divya", 12]], "ordered": true}, {"diff": "hard", "title": "Page Two of the Heavyweights", "sql": "SELECT owner, weight_kg\nFROM bags\nORDER BY weight_kg DESC\nLIMIT 3 OFFSET 2;", "brief": "Pagination! Sort heaviest first, <b>skip<\/b> the first 2 (<code>OFFSET 2<\/code>), then take the next 3 (<code>LIMIT 3<\/code>). That's how page 2 of a list is built.", "cols": ["owner", "weight_kg"], "answer": [["Asha", 23], ["Priya", 21], ["Sanjay", 19]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

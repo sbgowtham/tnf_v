@@ -12,9 +12,61 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/03-candy-factory.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/03-candy-factory.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Candy Factory: GROUP BY · COUNT · SUM · AVG · HAVING", "description": "Learn SQL GROUP BY, COUNT, SUM, AVG and HAVING as a robot sorts candies into colour jars.", "url": "https://www.tablenotfound.com/sql-games/03-candy-factory.html", "learningResourceType": "interactive game", "educationalLevel": "Beginner", "teaches": "GROUP BY · COUNT · SUM · AVG · HAVING", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: GROUP BY · COUNT · SUM · AVG · HAVING</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 03 · 3 levels, every result checked in SQLite</p>
+<p><code>GROUP BY color</code> gives every distinct colour its own jar. Ten candies go in, but each jar comes out as <b>one row</b> with aggregates like <code>COUNT</code>, <code>SUM</code> and <code>AVG</code>. <code>HAVING</code> then inspects the finished jars.</p>
+<p>Learn SQL GROUP BY, COUNT, SUM, AVG and HAVING as a robot sorts candies into colour jars. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>candies</code> · 10 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>color</th><th>shape</th><th>weight_g</th></tr></thead><tbody><tr><td>1</td><td>red</td><td>star</td><td>5</td></tr><tr><td>2</td><td>blue</td><td>round</td><td>4</td></tr><tr><td>3</td><td>red</td><td>round</td><td>6</td></tr><tr><td>4</td><td>green</td><td>heart</td><td>7</td></tr><tr><td>5</td><td>red</td><td>star</td><td>5</td></tr><tr><td>6</td><td>yellow</td><td>round</td><td>3</td></tr><tr><td>7</td><td>blue</td><td>heart</td><td>8</td></tr><tr><td>8</td><td>green</td><td>star</td><td>4</td></tr><tr><td>9</td><td>red</td><td>heart</td><td>6</td></tr><tr><td>10</td><td>blue</td><td>star</td><td>5</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Count the Jars</h3>
+<p>Each candy drops into the jar for its colour. When every candy is sorted, each jar reports how many it holds. 10 rows in, one row per colour out.</p>
+<pre><code>SELECT color, COUNT(*) AS candies
+FROM candies
+GROUP BY color;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>color</th><th>candies</th></tr></thead><tbody><tr><td>blue</td><td>3</td></tr><tr><td>green</td><td>2</td></tr><tr><td>red</td><td>4</td></tr><tr><td>yellow</td><td>1</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Weigh Every Jar</h3>
+<p>Same jars, different aggregates. Every jar sits on a scale: <code>SUM</code> adds the grams, <code>AVG</code> divides by the count.</p>
+<pre><code>SELECT color,
+       SUM(weight_g) AS total_g,
+       ROUND(AVG(weight_g), 1) AS avg_g
+FROM candies
+GROUP BY color;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>color</th><th>total_g</th><th>avg_g</th></tr></thead><tbody><tr><td>blue</td><td>17</td><td>5.7</td></tr><tr><td>green</td><td>11</td><td>5.5</td></tr><tr><td>red</td><td>22</td><td>5.5</td></tr><tr><td>yellow</td><td>3</td><td>3.0</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Quality Inspector</h3>
+<p>The inspector only ships jars with at least 3 candies. <code>HAVING</code> runs <b>after</b> grouping, so it can test <code>COUNT(*)</code>. <code>WHERE</code> can't.</p>
+<pre><code>SELECT color, COUNT(*) AS candies
+FROM candies
+GROUP BY color
+HAVING COUNT(*) &gt;= 3;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>color</th><th>candies</th></tr></thead><tbody><tr><td>blue</td><td>3</td></tr><tr><td>red</td><td>4</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Many rows in, one row per group.</b> After <code>GROUP BY</code> you can only SELECT the grouped column(s) and aggregates. Individual candies are gone.</li><li><b>WHERE vs HAVING.</b> <code>WHERE</code> filters candies <b>before</b> they enter jars. <code>HAVING</code> filters whole jars <b>after</b> counting.</li><li><b>AVG = SUM / COUNT.</b> Blue: 4 + 8 + 5 = 17 grams over 3 candies = 5.67. <code>ROUND(x, 1)</code> keeps it tidy.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/flipkart-suppliers-average-product-unit-price-greater-categ.html">flipkart SQL question (mid)</a>: Find suppliers whose average product unit price is greater than the average unit price of all suppliers in the same category. Return the sup…</li>
+<li><a href="/questions/myntra-products-total-sales-quantity-greater-average.html">myntra SQL question (mid)</a>: Find products whose total sales quantity is greater than the average total sales quantity of products from the same brand. Return the produc…</li>
+<li><a href="/questions/amazon-customer-calculate-total-number-orders-order-amoun.html">Amazon SQL question (easy)</a>: For each customer, calculate the total number of orders and total order amount per month. Treat any NULL order_amount as 0. Return customer_…</li>
+<li><a href="/blog/count-star-vs-count-column-null-trap.html">COUNT(*) vs COUNT(column)</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/where-vs-having-execution-order.html">WHERE vs HAVING</a> (guide on the TableNotFound blog)</li>
+<li><a href="02-baggage-claim.html">Game 02: Baggage Claim</a>, ORDER BY · multi-key · LIMIT · OFFSET</li>
+<li><a href="01-pizza-patrol.html">Game 01: Pizza Patrol</a>, WHERE · AND · OR · IN · BETWEEN</li>
+<li><a href="11-badge-scanner.html">Game 11: Badge Scanner</a>, LIKE · % and _ wildcards · NOT LIKE</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Candy Factory", "intro": "<code>GROUP BY color<\/code> gives every distinct colour its own jar. Ten candies go in, but each jar comes out as <b>one row<\/b> with aggregates like <code>COUNT<\/code>, <code>SUM<\/code> and <code>AVG<\/code>. <code>HAVING<\/code> then inspects the finished jars.", "tips": [["Many rows in, one row per group", "After <code>GROUP BY<\/code> you can only SELECT the grouped column(s) and aggregates. Individual candies are gone."], ["WHERE vs HAVING", "<code>WHERE<\/code> filters candies <b>before<\/b> they enter jars. <code>HAVING<\/code> filters whole jars <b>after<\/b> counting."], ["AVG = SUM / COUNT", "Blue: 4 + 8 + 5 = 17 grams over 3 candies = 5.67. <code>ROUND(x, 1)<\/code> keeps it tidy."]], "tables": [{"name": "candies", "cols": ["id", "color", "shape", "weight_g"], "rows": [[1, "red", "star", 5], [2, "blue", "round", 4], [3, "red", "round", 6], [4, "green", "heart", 7], [5, "red", "star", 5], [6, "yellow", "round", 3], [7, "blue", "heart", 8], [8, "green", "star", 4], [9, "red", "heart", 6], [10, "blue", "star", 5]]}], "levels": [{"diff": "easy", "title": "Count the Jars", "sql": "SELECT color, COUNT(*) AS candies\nFROM candies\nGROUP BY color;", "brief": "Each candy drops into the jar for its colour. When every candy is sorted, each jar reports how many it holds. 10 rows in, one row per colour out.", "cols": ["color", "candies"], "answer": [["blue", 3], ["green", 2], ["red", 4], ["yellow", 1]], "ordered": false}, {"diff": "medium", "title": "Weigh Every Jar", "sql": "SELECT color,\n       SUM(weight_g) AS total_g,\n       ROUND(AVG(weight_g), 1) AS avg_g\nFROM candies\nGROUP BY color;", "brief": "Same jars, different aggregates. Every jar sits on a scale: <code>SUM<\/code> adds the grams, <code>AVG<\/code> divides by the count.", "cols": ["color", "total_g", "avg_g"], "answer": [["blue", 17, 5.7], ["green", 11, 5.5], ["red", 22, 5.5], ["yellow", 3, 3.0]], "ordered": false}, {"diff": "hard", "title": "Quality Inspector", "sql": "SELECT color, COUNT(*) AS candies\nFROM candies\nGROUP BY color\nHAVING COUNT(*) >= 3;", "brief": "The inspector only ships jars with at least 3 candies. <code>HAVING<\/code> runs <b>after<\/b> grouping, so it can test <code>COUNT(*)<\/code>. <code>WHERE<\/code> can't.", "cols": ["color", "candies"], "answer": [["blue", 3], ["red", 4]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

@@ -12,9 +12,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/53-price-tags.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/53-price-tags.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Price Tags: UPDATE with CASE · correlated UPDATE · NULL trap", "description": "Learn SQL UPDATE with CASE, UPDATE with a correlated subquery, and the NULL trap of an UPDATE without WHERE.", "url": "https://www.tablenotfound.com/sql-games/53-price-tags.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "UPDATE with CASE · correlated UPDATE · NULL trap", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: UPDATE with CASE · correlated UPDATE · NULL trap</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 53 · 3 levels, every result checked in SQLite</p>
+<p>Updating prices is where SQL bites hardest. CASE lets one UPDATE apply different rules per row. A correlated subquery pulls each row's discount from another table, but forget the WHERE and rows <b>without</b> a discount get NULL.</p>
+<p>Learn SQL UPDATE with CASE, UPDATE with a correlated subquery, and the NULL trap of an UPDATE without WHERE. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>products</code> · 6 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>name</th><th>category</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>Rice 5kg</td><td>grocery</td><td>420</td></tr><tr><td>2</td><td>Soap</td><td>grocery</td><td>45</td></tr><tr><td>3</td><td>Earbuds</td><td>electronics</td><td>1299</td></tr><tr><td>4</td><td>Kettle</td><td>electronics</td><td>899</td></tr><tr><td>5</td><td>Notebook</td><td>stationery</td><td>60</td></tr><tr><td>6</td><td>Pen</td><td>stationery</td><td>20</td></tr></tbody></table></div>
+<p class="tname"><code>discounts</code> · 2 rows</p>
+<div class="ltbl"><table><thead><tr><th>category</th><th>pct</th></tr></thead><tbody><tr><td>electronics</td><td>10</td></tr><tr><td>stationery</td><td>25</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Cheap Items +5</h3>
+<p>One UPDATE visits every row. CASE decides per row: cheap items get ₹5 more, the rest keep their price.</p>
+<pre><code>UPDATE products
+SET price = CASE WHEN price &lt; 100 THEN price + 5
+                 ELSE price END;
+
+SELECT name, price FROM products;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>Rice 5kg</td><td>420</td></tr><tr><td>Soap</td><td>50</td></tr><tr><td>Earbuds</td><td>1299</td></tr><tr><td>Kettle</td><td>899</td></tr><tr><td>Notebook</td><td>65</td></tr><tr><td>Pen</td><td>25</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Apply Discounts</h3>
+<p>Each product looks up its category's discount. The WHERE skips categories with no discount.</p>
+<pre><code>UPDATE products
+SET price = price * (100 - (SELECT pct FROM discounts d
+                           WHERE d.category = products.category)) / 100
+WHERE category IN (SELECT category FROM discounts);
+
+SELECT name, price FROM products;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>Rice 5kg</td><td>420</td></tr><tr><td>Soap</td><td>45</td></tr><tr><td>Earbuds</td><td>1169</td></tr><tr><td>Kettle</td><td>809</td></tr><tr><td>Notebook</td><td>45</td></tr><tr><td>Pen</td><td>15</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: The Missing WHERE</h3>
+<p>Same UPDATE, no WHERE. Groceries find no discount row, so the subquery returns NULL. Predict their prices!</p>
+<pre><code>UPDATE products
+SET price = price * (100 - (SELECT pct FROM discounts d
+                           WHERE d.category = products.category)) / 100;
+
+SELECT name, price FROM products;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>Rice 5kg</td><td class="null">NULL</td></tr><tr><td>Soap</td><td class="null">NULL</td></tr><tr><td>Earbuds</td><td>1169</td></tr><tr><td>Kettle</td><td>809</td></tr><tr><td>Notebook</td><td>45</td></tr><tr><td>Pen</td><td>15</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>CASE in SET.</b> <code>SET price = CASE WHEN … THEN … ELSE price END</code>. Always keep an ELSE price, or other rows become NULL.</li><li><b>Integer maths again.</b> 1299 × 90 / 100 = 1169 in integer arithmetic. Use 100.0 if you want the paise.</li><li><b>No match = NULL.</b> A scalar subquery that finds no row returns NULL, and price × NULL is NULL.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/count-star-vs-count-column-null-trap.html">COUNT(*) vs COUNT(column)</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/between-timestamps-missing-last-day.html">BETWEEN with Timestamps</a> (guide on the TableNotFound blog)</li>
+<li><a href="52-playlist-match.html">Game 52: Playlist Match</a>, INTERSECT · EXCEPT · symmetric difference</li>
+<li><a href="54-cleanup-crew.html">Game 54: Cleanup Crew</a>, DELETE duplicates · keep MIN/MAX · orphans</li>
+<li><a href="56-bank-vault.html">Game 56: Bank Vault</a>, BEGIN · COMMIT · ROLLBACK · SAVEPOINT</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Price Tags", "intro": "Updating prices is where SQL bites hardest. CASE lets one UPDATE apply different rules per row. A correlated subquery pulls each row's discount from another table, but forget the WHERE and rows <b>without<\/b> a discount get NULL.", "tips": [["CASE in SET", "<code>SET price = CASE WHEN … THEN … ELSE price END<\/code>. Always keep an ELSE price, or other rows become NULL."], ["Integer maths again", "1299 × 90 / 100 = 1169 in integer arithmetic. Use 100.0 if you want the paise."], ["No match = NULL", "A scalar subquery that finds no row returns NULL, and price × NULL is NULL."]], "tables": [{"name": "products", "cols": ["id", "name", "category", "price"], "rows": [[1, "Rice 5kg", "grocery", 420], [2, "Soap", "grocery", 45], [3, "Earbuds", "electronics", 1299], [4, "Kettle", "electronics", 899], [5, "Notebook", "stationery", 60], [6, "Pen", "stationery", 20]]}, {"name": "discounts", "cols": ["category", "pct"], "rows": [["electronics", 10], ["stationery", 25]]}], "levels": [{"diff": "easy", "title": "Cheap Items +5", "sql": "UPDATE products\nSET price = CASE WHEN price < 100 THEN price + 5\n                 ELSE price END;\n\nSELECT name, price FROM products;", "brief": "One UPDATE visits every row. CASE decides per row: cheap items get ₹5 more, the rest keep their price.", "cols": ["name", "price"], "answer": [["Rice 5kg", 420], ["Soap", 50], ["Earbuds", 1299], ["Kettle", 899], ["Notebook", 65], ["Pen", 25]], "ordered": false}, {"diff": "medium", "title": "Apply Discounts", "sql": "UPDATE products\nSET price = price * (100 - (SELECT pct FROM discounts d\n                           WHERE d.category = products.category)) / 100\nWHERE category IN (SELECT category FROM discounts);\n\nSELECT name, price FROM products;", "brief": "Each product looks up its category's discount. The WHERE skips categories with no discount.", "cols": ["name", "price"], "answer": [["Rice 5kg", 420], ["Soap", 45], ["Earbuds", 1169], ["Kettle", 809], ["Notebook", 45], ["Pen", 15]], "ordered": false}, {"diff": "hard", "title": "The Missing WHERE", "sql": "UPDATE products\nSET price = price * (100 - (SELECT pct FROM discounts d\n                           WHERE d.category = products.category)) / 100;\n\nSELECT name, price FROM products;", "brief": "Same UPDATE, no WHERE. Groceries find no discount row, so the subquery returns NULL. Predict their prices!", "cols": ["name", "price"], "answer": [["Rice 5kg", null], ["Soap", null], ["Earbuds", 1169], ["Kettle", 809], ["Notebook", 45], ["Pen", 15]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

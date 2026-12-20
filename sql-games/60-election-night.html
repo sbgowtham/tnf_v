@@ -12,9 +12,65 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/60-election-night.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/60-election-night.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Election Night: printf % share · winners per group · LEAD margin", "description": "Learn SQL vote share with printf formatting, winners per group with RANK, and winning margins with LEAD.", "url": "https://www.tablenotfound.com/sql-games/60-election-night.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "printf % share · winners per group · LEAD margin", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: printf % share · winners per group · LEAD margin</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 60 · 3 levels, every result checked in SQLite</p>
+<p>Votes come in per seat and party. Turn them into a results board: national <b>vote share</b> formatted with <code>printf</code>, the <b>winner</b> of each seat, and how big each winning <b>margin</b> was.</p>
+<p>Learn SQL vote share with printf formatting, winners per group with RANK, and winning margins with LEAD. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>results</code> · 9 rows</p>
+<div class="ltbl"><table><thead><tr><th>seat</th><th>party</th><th>votes</th></tr></thead><tbody><tr><td>North</td><td>Lotus</td><td>4200</td></tr><tr><td>North</td><td>Rose</td><td>3900</td></tr><tr><td>North</td><td>Sun</td><td>900</td></tr><tr><td>South</td><td>Lotus</td><td>2500</td></tr><tr><td>South</td><td>Rose</td><td>3100</td></tr><tr><td>South</td><td>Sun</td><td>2800</td></tr><tr><td>East</td><td>Lotus</td><td>1800</td></tr><tr><td>East</td><td>Rose</td><td>1700</td></tr><tr><td>East</td><td>Sun</td><td>3600</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Vote Share</h3>
+<p>Ballots drop into party boxes. Each box is divided by the national total and printed as a tidy percentage.</p>
+<pre><code>SELECT party, SUM(votes) AS votes,
+       printf(&#x27;%.1f%%&#x27;, 100.0 * SUM(votes) /
+              (SELECT SUM(votes) FROM results)) AS share
+FROM results
+GROUP BY party;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>party</th><th>votes</th><th>share</th></tr></thead><tbody><tr><td>Lotus</td><td>8500</td><td>34.7%</td></tr><tr><td>Rose</td><td>8700</td><td>35.5%</td></tr><tr><td>Sun</td><td>7300</td><td>29.8%</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Seat Winners</h3>
+<p>Each seat ranks its parties. Rank 1 takes the seat.</p>
+<pre><code>WITH r AS (
+  SELECT seat, party, votes,
+         RANK() OVER (PARTITION BY seat ORDER BY votes DESC) AS rk
+  FROM results
+)
+SELECT seat, party, votes FROM r WHERE rk = 1;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>seat</th><th>party</th><th>votes</th></tr></thead><tbody><tr><td>East</td><td>Sun</td><td>3600</td></tr><tr><td>North</td><td>Lotus</td><td>4200</td></tr><tr><td>South</td><td>Rose</td><td>3100</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Winning Margins</h3>
+<p>Each winner compares with the runner-up right below them. The narrowest wins come first.</p>
+<pre><code>WITH r AS (
+  SELECT seat, party,
+         votes - LEAD(votes) OVER (PARTITION BY seat ORDER BY votes DESC) AS margin,
+         ROW_NUMBER() OVER (PARTITION BY seat ORDER BY votes DESC) AS rn
+  FROM results
+)
+SELECT seat, party, margin FROM r
+WHERE rn = 1
+ORDER BY margin, seat;</code></pre>
+<p class="rcap">Result: 3 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>seat</th><th>party</th><th>margin</th></tr></thead><tbody><tr><td>North</td><td>Lotus</td><td>300</td></tr><tr><td>South</td><td>Rose</td><td>300</td></tr><tr><td>East</td><td>Sun</td><td>1800</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>printf(&#x27;%.1f%%&#x27;, x).</b> Formats a number with one decimal and a literal % sign. The result is text, ready for display.</li><li><b>Winner per group.</b> RANK() OVER (PARTITION BY seat ORDER BY votes DESC) = 1 keeps each seat's winner (and any tie).</li><li><b>Margin with LEAD.</b> Sorted by votes DESC, LEAD(votes) is the runner-up, so votes − LEAD(votes) is the winning margin.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> (guide on the TableNotFound blog)</li>
+<li><a href="58-order-receipts.html">Game 58: Order Receipts</a>, JSON · json_extract · -&gt;&gt; · json_each</li>
+<li><a href="51-bakery-calendar.html">Game 51: Bakery Calendar</a>, Date spine · recursive dates · LEFT JOIN zeros</li>
+<li><a href="50-folder-tree.html">Game 50: Folder Tree</a>, Recursive paths · depth · subtree SUM</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Election Night", "intro": "Votes come in per seat and party. Turn them into a results board: national <b>vote share<\/b> formatted with <code>printf<\/code>, the <b>winner<\/b> of each seat, and how big each winning <b>margin<\/b> was.", "tips": [["printf('%.1f%%', x)", "Formats a number with one decimal and a literal % sign. The result is text, ready for display."], ["Winner per group", "RANK() OVER (PARTITION BY seat ORDER BY votes DESC) = 1 keeps each seat's winner (and any tie)."], ["Margin with LEAD", "Sorted by votes DESC, LEAD(votes) is the runner-up, so votes − LEAD(votes) is the winning margin."]], "tables": [{"name": "results", "cols": ["seat", "party", "votes"], "rows": [["North", "Lotus", 4200], ["North", "Rose", 3900], ["North", "Sun", 900], ["South", "Lotus", 2500], ["South", "Rose", 3100], ["South", "Sun", 2800], ["East", "Lotus", 1800], ["East", "Rose", 1700], ["East", "Sun", 3600]]}], "levels": [{"diff": "easy", "title": "Vote Share", "sql": "SELECT party, SUM(votes) AS votes,\n       printf('%.1f%%', 100.0 * SUM(votes) /\n              (SELECT SUM(votes) FROM results)) AS share\nFROM results\nGROUP BY party;", "brief": "Ballots drop into party boxes. Each box is divided by the national total and printed as a tidy percentage.", "cols": ["party", "votes", "share"], "answer": [["Lotus", 8500, "34.7%"], ["Rose", 8700, "35.5%"], ["Sun", 7300, "29.8%"]], "ordered": false}, {"diff": "medium", "title": "Seat Winners", "sql": "WITH r AS (\n  SELECT seat, party, votes,\n         RANK() OVER (PARTITION BY seat ORDER BY votes DESC) AS rk\n  FROM results\n)\nSELECT seat, party, votes FROM r WHERE rk = 1;", "brief": "Each seat ranks its parties. Rank 1 takes the seat.", "cols": ["seat", "party", "votes"], "answer": [["East", "Sun", 3600], ["North", "Lotus", 4200], ["South", "Rose", 3100]], "ordered": false}, {"diff": "hard", "title": "Winning Margins", "sql": "WITH r AS (\n  SELECT seat, party,\n         votes - LEAD(votes) OVER (PARTITION BY seat ORDER BY votes DESC) AS margin,\n         ROW_NUMBER() OVER (PARTITION BY seat ORDER BY votes DESC) AS rn\n  FROM results\n)\nSELECT seat, party, margin FROM r\nWHERE rn = 1\nORDER BY margin, seat;", "brief": "Each winner compares with the runner-up right below them. The narrowest wins come first.", "cols": ["seat", "party", "margin"], "answer": [["North", "Lotus", 300], ["South", "Rose", 300], ["East", "Sun", 1800]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

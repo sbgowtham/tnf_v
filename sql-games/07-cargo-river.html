@@ -12,9 +12,60 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/07-cargo-river.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/07-cargo-river.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Cargo River: SUM OVER · LAG · moving average frames", "description": "Learn SQL running totals with SUM OVER, LAG for day-over-day change, and moving averages with window frames.", "url": "https://www.tablenotfound.com/sql-games/07-cargo-river.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "SUM OVER · LAG · moving average frames", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: SUM OVER · LAG · moving average frames</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 07 · 3 levels, every result checked in SQLite</p>
+<p>One barge sails in per day. Window functions let each row <b>look at other rows</b> without grouping them away: a running total remembers everything so far, <code>LAG</code> peeks at the previous barge, and a <code>ROWS BETWEEN</code> frame slides along the river.</p>
+<p>Learn SQL running totals with SUM OVER, LAG for day-over-day change, and moving averages with window frames. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>shipments</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>day</th><th>crates</th></tr></thead><tbody><tr><td>1</td><td>12</td></tr><tr><td>2</td><td>8</td></tr><tr><td>3</td><td>15</td></tr><tr><td>4</td><td>10</td></tr><tr><td>5</td><td>20</td></tr><tr><td>6</td><td>5</td></tr><tr><td>7</td><td>14</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Fill the Warehouse</h3>
+<p>Each barge unloads into the warehouse. The warehouse meter is the running total: every row sees the sum of all barges up to and including itself.</p>
+<pre><code>SELECT day, crates,
+       SUM(crates) OVER (ORDER BY day) AS running_total
+FROM shipments;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>day</th><th>crates</th><th>running_total</th></tr></thead><tbody><tr><td>1</td><td>12</td><td>12</td></tr><tr><td>2</td><td>8</td><td>20</td></tr><tr><td>3</td><td>15</td><td>35</td></tr><tr><td>4</td><td>10</td><td>45</td></tr><tr><td>5</td><td>20</td><td>65</td></tr><tr><td>6</td><td>5</td><td>70</td></tr><tr><td>7</td><td>14</td><td>84</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Up or Down?</h3>
+<p>The harbour master compares each barge with yesterday's. <code>LAG</code> brings back the previous row's value. Day 1 has nobody to compare with: NULL.</p>
+<pre><code>SELECT day, crates,
+       crates - LAG(crates) OVER (ORDER BY day) AS change
+FROM shipments;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>day</th><th>crates</th><th>change</th></tr></thead><tbody><tr><td>1</td><td>12</td><td class="null">NULL</td></tr><tr><td>2</td><td>8</td><td>-4</td></tr><tr><td>3</td><td>15</td><td>7</td></tr><tr><td>4</td><td>10</td><td>-5</td></tr><tr><td>5</td><td>20</td><td>10</td></tr><tr><td>6</td><td>5</td><td>-15</td></tr><tr><td>7</td><td>14</td><td>9</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: 3-Day Moving Average</h3>
+<p>A window frame three berths wide slides down the river. Each row averages the barges currently inside the frame: itself plus up to two before it.</p>
+<pre><code>SELECT day, crates,
+       ROUND(AVG(crates) OVER (
+         ORDER BY day
+         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3day
+FROM shipments;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>day</th><th>crates</th><th>avg_3day</th></tr></thead><tbody><tr><td>1</td><td>12</td><td>12.0</td></tr><tr><td>2</td><td>8</td><td>10.0</td></tr><tr><td>3</td><td>15</td><td>11.7</td></tr><tr><td>4</td><td>10</td><td>11.0</td></tr><tr><td>5</td><td>20</td><td>15.0</td></tr><tr><td>6</td><td>5</td><td>11.7</td></tr><tr><td>7</td><td>14</td><td>13.0</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Running total.</b> <code>SUM(crates) OVER (ORDER BY day)</code> uses a frame from the first row up to the current row.</li><li><b>LAG returns NULL on day 1.</b> There is no previous barge, so <code>crates - LAG(crates)</code> is NULL for the first row. Use <code>COALESCE</code> if you want 0.</li><li><b>Frames on the first rows.</b> <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> averages only 1 row on day 1 and 2 rows on day 2.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/rapido-every-row-compute-earnings3day-sum-settled-earning.html">Rapido SQL question (hard)</a>: For every row, compute earnings_3day = the sum of settled earnings over that day and the two calendar days before it, using SUM(earnings) OV…</li>
+<li><a href="/questions/spotify-user-month-listeningstats-use-lag-find-users-previ.html">Spotify SQL question (mid)</a>: For each user and month in listening_stats, use LAG() to find that same user&#x27;s previous month minutes_streamed (ordered by month). Treat a N…</li>
+<li><a href="/questions/techcorp-employee-display-name-department-latest-performanc.html">techcorp SQL question (mid)</a>: For each employee, display their name, department, latest performance rating, the previous performance rating (to track improvement), their …</li>
+<li><a href="/blog/nullif-sentinel-values-division-by-zero.html">NULLIF Explained</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> (guide on the TableNotFound blog)</li>
+<li><a href="06-rocket-rankings.html">Game 06: Rocket Rankings</a>, ROW_NUMBER · RANK · DENSE_RANK · PARTITION BY</li>
+<li><a href="09-spy-agency.html">Game 09: Spy Agency</a>, Scalar subquery · IN (subquery) · correlated</li>
+<li><a href="16-rescue-tower.html">Game 16: Rescue Tower</a>, WITH RECURSIVE · anchor + recursive step</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Cargo River", "intro": "One barge sails in per day. Window functions let each row <b>look at other rows<\/b> without grouping them away: a running total remembers everything so far, <code>LAG<\/code> peeks at the previous barge, and a <code>ROWS BETWEEN<\/code> frame slides along the river.", "tips": [["Running total", "<code>SUM(crates) OVER (ORDER BY day)<\/code> uses a frame from the first row up to the current row."], ["LAG returns NULL on day 1", "There is no previous barge, so <code>crates - LAG(crates)<\/code> is NULL for the first row. Use <code>COALESCE<\/code> if you want 0."], ["Frames on the first rows", "<code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW<\/code> averages only 1 row on day 1 and 2 rows on day 2."]], "tables": [{"name": "shipments", "cols": ["day", "crates"], "rows": [[1, 12], [2, 8], [3, 15], [4, 10], [5, 20], [6, 5], [7, 14]]}], "levels": [{"diff": "easy", "title": "Fill the Warehouse", "sql": "SELECT day, crates,\n       SUM(crates) OVER (ORDER BY day) AS running_total\nFROM shipments;", "brief": "Each barge unloads into the warehouse. The warehouse meter is the running total: every row sees the sum of all barges up to and including itself.", "cols": ["day", "crates", "running_total"], "answer": [[1, 12, 12], [2, 8, 20], [3, 15, 35], [4, 10, 45], [5, 20, 65], [6, 5, 70], [7, 14, 84]], "ordered": false}, {"diff": "medium", "title": "Up or Down?", "sql": "SELECT day, crates,\n       crates - LAG(crates) OVER (ORDER BY day) AS change\nFROM shipments;", "brief": "The harbour master compares each barge with yesterday's. <code>LAG<\/code> brings back the previous row's value. Day 1 has nobody to compare with: NULL.", "cols": ["day", "crates", "change"], "answer": [[1, 12, null], [2, 8, -4], [3, 15, 7], [4, 10, -5], [5, 20, 10], [6, 5, -15], [7, 14, 9]], "ordered": false}, {"diff": "hard", "title": "3-Day Moving Average", "sql": "SELECT day, crates,\n       ROUND(AVG(crates) OVER (\n         ORDER BY day\n         ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3day\nFROM shipments;", "brief": "A window frame three berths wide slides down the river. Each row averages the barges currently inside the frame: itself plus up to two before it.", "cols": ["day", "crates", "avg_3day"], "answer": [[1, 12, 12.0], [2, 8, 10.0], [3, 15, 11.7], [4, 10, 11.0], [5, 20, 15.0], [6, 5, 11.7], [7, 14, 13.0]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

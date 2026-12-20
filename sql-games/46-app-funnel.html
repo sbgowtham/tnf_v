@@ -12,9 +12,67 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/46-app-funnel.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/46-app-funnel.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "App Funnel: COUNT(DISTINCT) · funnel order · conversion %", "description": "Learn SQL funnel analysis: COUNT(DISTINCT) per step, custom sort order with CASE, and conversion percentages.", "url": "https://www.tablenotfound.com/sql-games/46-app-funnel.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "COUNT(DISTINCT) · funnel order · conversion %", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: COUNT(DISTINCT) · funnel order · conversion %</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 46 · 3 levels, every result checked in SQLite</p>
+<p>Users move through an app: visit → signup → purchase. Events can repeat, so the right question is "how many <b>distinct</b> users reached each step?", then what percentage of visitors made it.</p>
+<p>Learn SQL funnel analysis: COUNT(DISTINCT) per step, custom sort order with CASE, and conversion percentages. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>events</code> · 11 rows</p>
+<div class="ltbl"><table><thead><tr><th>user_id</th><th>step</th></tr></thead><tbody><tr><td>u1</td><td>visit</td></tr><tr><td>u1</td><td>signup</td></tr><tr><td>u1</td><td>purchase</td></tr><tr><td>u2</td><td>visit</td></tr><tr><td>u2</td><td>signup</td></tr><tr><td>u3</td><td>visit</td></tr><tr><td>u4</td><td>visit</td></tr><tr><td>u4</td><td>visit</td></tr><tr><td>u4</td><td>signup</td></tr><tr><td>u4</td><td>purchase</td></tr><tr><td>u5</td><td>visit</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Events vs Users</h3>
+<p>Events drop into step bins. Each bin counts every event, and separately counts each user only once.</p>
+<pre><code>SELECT step,
+       COUNT(*) AS events,
+       COUNT(DISTINCT user_id) AS users
+FROM events
+GROUP BY step;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>step</th><th>events</th><th>users</th></tr></thead><tbody><tr><td>purchase</td><td>2</td><td>2</td></tr><tr><td>signup</td><td>3</td><td>3</td></tr><tr><td>visit</td><td>6</td><td>5</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Funnel Order</h3>
+<p>Same counts, but a CASE expression sorts the steps in funnel order instead of A to Z.</p>
+<pre><code>SELECT step, COUNT(DISTINCT user_id) AS users
+FROM events
+GROUP BY step
+ORDER BY CASE step WHEN &#x27;visit&#x27;  THEN 1
+                   WHEN &#x27;signup&#x27; THEN 2
+                   ELSE 3 END;</code></pre>
+<p class="rcap">Result: 3 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>step</th><th>users</th></tr></thead><tbody><tr><td>visit</td><td>5</td></tr><tr><td>signup</td><td>3</td></tr><tr><td>purchase</td><td>2</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Conversion %</h3>
+<p>Divide every step by the 5 visitors to get its conversion rate, then sort widest to narrowest.</p>
+<pre><code>SELECT step,
+       COUNT(DISTINCT user_id) AS users,
+       ROUND(100.0 * COUNT(DISTINCT user_id) /
+         (SELECT COUNT(DISTINCT user_id) FROM events
+          WHERE step = &#x27;visit&#x27;), 1) AS pct
+FROM events
+GROUP BY step
+ORDER BY users DESC;</code></pre>
+<p class="rcap">Result: 3 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>step</th><th>users</th><th>pct</th></tr></thead><tbody><tr><td>visit</td><td>5</td><td>100.0</td></tr><tr><td>signup</td><td>3</td><td>60.0</td></tr><tr><td>purchase</td><td>2</td><td>40.0</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Events ≠ users.</b> u4 visited twice. COUNT(*) says 6 visits; COUNT(DISTINCT user_id) says 5 visitors.</li><li><b>Custom order.</b> Alphabetical order puts purchase first. <code>ORDER BY CASE step WHEN 'visit' THEN 1 …</code> restores the funnel order.</li><li><b>Percent of the top.</b> Divide each step by the visit count (a scalar subquery) and multiply by 100.0.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/duolingo-user-learningactivity-calculate-totalxp-sum-xpearn.html">Duolingo SQL question (mid)</a>: For each user in learning_activity, calculate total_xp as the sum of xp_earned (treating a NULL xp_earned, from a streak-freeze day, as 0). …</li>
+<li><a href="/questions/netflix-tv-show-calculate-completion-percentage-users.html">netflix SQL question (mid)</a>: For each TV show, calculate the completion percentage based on users who started Episode 1 versus users who watched the final episode. Round…</li>
+<li><a href="/questions/policybazaar-customername-policybazaarpurchases-count-number.html">PolicyBazaar SQL question (hard)</a>: For each customer_name in policybazaar_purchases, count the number of DISTINCT policy_category values they&#x27;ve purchased and sum their premiu…</li>
+<li><a href="/blog/count-star-vs-count-column-null-trap.html">COUNT(*) vs COUNT(column)</a> (guide on the TableNotFound blog)</li>
+<li><a href="45-coffee-club.html">Game 45: Coffee Club</a>, First visit MIN · cohorts · returning customers</li>
+<li><a href="47-flavor-poll.html">Game 47: Flavor Poll</a>, Mode · LIMIT 1 tie trap · HAVING = MAX</li>
+<li><a href="43-report-card.html">Game 43: Report Card</a>, Pivot · MAX(CASE …) · GROUP BY</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "App Funnel", "intro": "Users move through an app: visit → signup → purchase. Events can repeat, so the right question is \"how many <b>distinct<\/b> users reached each step?\", then what percentage of visitors made it.", "tips": [["Events ≠ users", "u4 visited twice. COUNT(*) says 6 visits; COUNT(DISTINCT user_id) says 5 visitors."], ["Custom order", "Alphabetical order puts purchase first. <code>ORDER BY CASE step WHEN 'visit' THEN 1 …<\/code> restores the funnel order."], ["Percent of the top", "Divide each step by the visit count (a scalar subquery) and multiply by 100.0."]], "tables": [{"name": "events", "cols": ["user_id", "step"], "rows": [["u1", "visit"], ["u1", "signup"], ["u1", "purchase"], ["u2", "visit"], ["u2", "signup"], ["u3", "visit"], ["u4", "visit"], ["u4", "visit"], ["u4", "signup"], ["u4", "purchase"], ["u5", "visit"]]}], "levels": [{"diff": "easy", "title": "Events vs Users", "sql": "SELECT step,\n       COUNT(*) AS events,\n       COUNT(DISTINCT user_id) AS users\nFROM events\nGROUP BY step;", "brief": "Events drop into step bins. Each bin counts every event, and separately counts each user only once.", "cols": ["step", "events", "users"], "answer": [["purchase", 2, 2], ["signup", 3, 3], ["visit", 6, 5]], "ordered": false}, {"diff": "medium", "title": "Funnel Order", "sql": "SELECT step, COUNT(DISTINCT user_id) AS users\nFROM events\nGROUP BY step\nORDER BY CASE step WHEN 'visit'  THEN 1\n                   WHEN 'signup' THEN 2\n                   ELSE 3 END;", "brief": "Same counts, but a CASE expression sorts the steps in funnel order instead of A to Z.", "cols": ["step", "users"], "answer": [["visit", 5], ["signup", 3], ["purchase", 2]], "ordered": true}, {"diff": "hard", "title": "Conversion %", "sql": "SELECT step,\n       COUNT(DISTINCT user_id) AS users,\n       ROUND(100.0 * COUNT(DISTINCT user_id) /\n         (SELECT COUNT(DISTINCT user_id) FROM events\n          WHERE step = 'visit'), 1) AS pct\nFROM events\nGROUP BY step\nORDER BY users DESC;", "brief": "Divide every step by the 5 visitors to get its conversion rate, then sort widest to narrowest.", "cols": ["step", "users", "pct"], "answer": [["visit", 5, 100.0], ["signup", 3, 60.0], ["purchase", 2, 40.0]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

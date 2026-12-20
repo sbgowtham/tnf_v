@@ -12,9 +12,60 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/01-pizza-patrol.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/01-pizza-patrol.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Pizza Patrol: WHERE · AND · OR · IN · BETWEEN", "description": "Learn SQL WHERE, AND, OR, IN and BETWEEN by watching pizzas pass scanner gates on a conveyor belt.", "url": "https://www.tablenotfound.com/sql-games/01-pizza-patrol.html", "learningResourceType": "interactive game", "educationalLevel": "Beginner", "teaches": "WHERE · AND · OR · IN · BETWEEN", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: WHERE · AND · OR · IN · BETWEEN</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 01 · 3 levels, every result checked in SQLite</p>
+<p>Every row in <b>pizzas</b> rolls out of the oven onto a conveyor. Each condition in your <code>WHERE</code> clause is a scanner gate: a pizza that fails any gate drops into the reject bin, and only the survivors reach the delivery box.</p>
+<p>Learn SQL WHERE, AND, OR, IN and BETWEEN by watching pizzas pass scanner gates on a conveyor belt. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>pizzas</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>name</th><th>size</th><th>price</th><th>veg</th><th>rating</th></tr></thead><tbody><tr><td>1</td><td>Margherita</td><td>M</td><td>249</td><td>1</td><td>4.6</td></tr><tr><td>2</td><td>Pepper Feast</td><td>L</td><td>399</td><td>0</td><td>4.2</td></tr><tr><td>3</td><td>Farm Fresh</td><td>S</td><td>199</td><td>1</td><td class="null">NULL</td></tr><tr><td>4</td><td>Chicken Tikka</td><td>L</td><td>449</td><td>0</td><td>4.7</td></tr><tr><td>5</td><td>Paneer Blaze</td><td>M</td><td>329</td><td>1</td><td>4.1</td></tr><tr><td>6</td><td>BBQ Blast</td><td>M</td><td>379</td><td>0</td><td>3.6</td></tr><tr><td>7</td><td>Veggie Volcano</td><td>L</td><td>419</td><td>1</td><td>4.8</td></tr><tr><td>8</td><td>Cheese Burst</td><td>S</td><td>229</td><td>1</td><td>3.9</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Budget Run</h3>
+<p>A student wants a cheap dinner. One gate: <code>price &lt; 300</code>. Pizzas that pass go in the box; the rest drop into the reject bin.</p>
+<pre><code>SELECT name, price
+FROM pizzas
+WHERE price &lt; 300;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>Margherita</td><td>249</td></tr><tr><td>Farm Fresh</td><td>199</td></tr><tr><td>Cheese Burst</td><td>229</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Veg Party Order</h3>
+<p>A veg party needs medium or large pies. <code>AND</code> means <b>two gates in a row</b>: a pizza must pass both. <code>IN (...)</code> checks against a list.</p>
+<pre><code>SELECT name, size, price
+FROM pizzas
+WHERE veg = 1
+  AND size IN (&#x27;M&#x27;, &#x27;L&#x27;);</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>size</th><th>price</th></tr></thead><tbody><tr><td>Margherita</td><td>M</td><td>249</td></tr><tr><td>Paneer Blaze</td><td>M</td><td>329</td></tr><tr><td>Veggie Volcano</td><td>L</td><td>419</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Critic&#x27;s Choice</h3>
+<p>Mid-range pies (<code>BETWEEN</code> is inclusive) that are either veg <b>or</b> rated above 4.5. The <code>OR</code> gate has two lamps: either one lighting up is enough.</p>
+<pre><code>SELECT name, price, rating
+FROM pizzas
+WHERE price BETWEEN 300 AND 450
+  AND (veg = 1 OR rating &gt; 4.5);</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>price</th><th>rating</th></tr></thead><tbody><tr><td>Chicken Tikka</td><td>449</td><td>4.7</td></tr><tr><td>Paneer Blaze</td><td>329</td><td>4.1</td></tr><tr><td>Veggie Volcano</td><td>419</td><td>4.8</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Filter, don&#x27;t delete.</b> <code>WHERE</code> never changes the table. It decides, row by row, which rows reach the result.</li><li><b>AND beats OR.</b> <code>AND</code> binds tighter than <code>OR</code>. Drop the parentheses in the hard level and run it in the playground: Margherita sneaks in.</li><li><b>NULL fails every test.</b> Farm Fresh has <code>rating = NULL</code>. <code>NULL &gt; 4.5</code> is not false, it's unknown, and unknown never passes a gate.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/cars24-carmodel-price-number-aliased-every-listing-cars24.html">Cars24 SQL question (mid)</a>: Return car_model and the price as a number (aliased price) for every listing in cars24_listings priced above 500000. Use CAST to convert pri…</li>
+<li><a href="/questions/cred-user-find-every-reward-category-they-not-successfu.html">CRED SQL question (mid)</a>: For each user, find every reward category they have NOT successfully redeemed any points in this month — meaning either they have no redempt…</li>
+<li><a href="/questions/delhivery-awb-hub-pincode-every-shipment-pin-code-not-valid.html">Delhivery SQL question (mid)</a>: Return awb, hub and pincode for every shipment whose PIN code is NOT a valid Indian PIN code — valid means it matches GLOB &#x27;[1-9][0-9][0-9][…</li>
+<li><a href="/blog/in-vs-exists-vs-join.html">IN vs EXISTS vs JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/between-timestamps-missing-last-day.html">BETWEEN with Timestamps</a> (guide on the TableNotFound blog)</li>
+<li><a href="02-baggage-claim.html">Game 02: Baggage Claim</a>, ORDER BY · multi-key · LIMIT · OFFSET</li>
+<li><a href="03-candy-factory.html">Game 03: Candy Factory</a>, GROUP BY · COUNT · SUM · AVG · HAVING</li>
+<li><a href="11-badge-scanner.html">Game 11: Badge Scanner</a>, LIKE · % and _ wildcards · NOT LIKE</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Pizza Patrol", "intro": "Every row in <b>pizzas<\/b> rolls out of the oven onto a conveyor. Each condition in your <code>WHERE<\/code> clause is a scanner gate: a pizza that fails any gate drops into the reject bin, and only the survivors reach the delivery box.", "tips": [["Filter, don't delete", "<code>WHERE<\/code> never changes the table. It decides, row by row, which rows reach the result."], ["AND beats OR", "<code>AND<\/code> binds tighter than <code>OR<\/code>. Drop the parentheses in the hard level and run it in the playground: Margherita sneaks in."], ["NULL fails every test", "Farm Fresh has <code>rating = NULL<\/code>. <code>NULL &gt; 4.5<\/code> is not false, it's unknown, and unknown never passes a gate."]], "tables": [{"name": "pizzas", "cols": ["id", "name", "size", "price", "veg", "rating"], "rows": [[1, "Margherita", "M", 249, 1, 4.6], [2, "Pepper Feast", "L", 399, 0, 4.2], [3, "Farm Fresh", "S", 199, 1, null], [4, "Chicken Tikka", "L", 449, 0, 4.7], [5, "Paneer Blaze", "M", 329, 1, 4.1], [6, "BBQ Blast", "M", 379, 0, 3.6], [7, "Veggie Volcano", "L", 419, 1, 4.8], [8, "Cheese Burst", "S", 229, 1, 3.9]]}], "levels": [{"diff": "easy", "title": "Budget Run", "sql": "SELECT name, price\nFROM pizzas\nWHERE price < 300;", "brief": "A student wants a cheap dinner. One gate: <code>price &lt; 300<\/code>. Pizzas that pass go in the box; the rest drop into the reject bin.", "cols": ["name", "price"], "answer": [["Margherita", 249], ["Farm Fresh", 199], ["Cheese Burst", 229]], "ordered": false}, {"diff": "medium", "title": "Veg Party Order", "sql": "SELECT name, size, price\nFROM pizzas\nWHERE veg = 1\n  AND size IN ('M', 'L');", "brief": "A veg party needs medium or large pies. <code>AND<\/code> means <b>two gates in a row<\/b>: a pizza must pass both. <code>IN (...)<\/code> checks against a list.", "cols": ["name", "size", "price"], "answer": [["Margherita", "M", 249], ["Paneer Blaze", "M", 329], ["Veggie Volcano", "L", 419]], "ordered": false}, {"diff": "hard", "title": "Critic's Choice", "sql": "SELECT name, price, rating\nFROM pizzas\nWHERE price BETWEEN 300 AND 450\n  AND (veg = 1 OR rating > 4.5);", "brief": "Mid-range pies (<code>BETWEEN<\/code> is inclusive) that are either veg <b>or<\/b> rated above 4.5. The <code>OR<\/code> gate has two lamps: either one lighting up is enough.", "cols": ["name", "price", "rating"], "answer": [["Chicken Tikka", 449, 4.7], ["Paneer Blaze", 329, 4.1], ["Veggie Volcano", 419, 4.8]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

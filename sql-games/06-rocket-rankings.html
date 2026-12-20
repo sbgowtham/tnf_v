@@ -12,9 +12,65 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/06-rocket-rankings.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/06-rocket-rankings.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Rocket Rankings: ROW_NUMBER · RANK · DENSE_RANK · PARTITION BY", "description": "Learn SQL window ranking functions ROW_NUMBER, RANK, DENSE_RANK and PARTITION BY with rockets.", "url": "https://www.tablenotfound.com/sql-games/06-rocket-rankings.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "ROW_NUMBER · RANK · DENSE_RANK · PARTITION BY", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: ROW_NUMBER · RANK · DENSE_RANK · PARTITION BY</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 06 · 3 levels, every result checked in SQLite</p>
+<p>Window functions number rows <b>without collapsing them</b>. Every rocket launches to the height of its score, then the ranking crew paints a number on it. The difference between <code>ROW_NUMBER</code>, <code>RANK</code> and <code>DENSE_RANK</code> is all about the tie at 95 and the tie at 88.</p>
+<p>Learn SQL window ranking functions ROW_NUMBER, RANK, DENSE_RANK and PARTITION BY with rockets. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>pilots</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>team</th><th>score</th></tr></thead><tbody><tr><td>Asha</td><td>Nova</td><td>95</td></tr><tr><td>Ben</td><td>Orbit</td><td>88</td></tr><tr><td>Chen</td><td>Nova</td><td>95</td></tr><tr><td>Dia</td><td>Orbit</td><td>92</td></tr><tr><td>Eli</td><td>Comet</td><td>88</td></tr><tr><td>Fay</td><td>Comet</td><td>99</td></tr><tr><td>Gus</td><td>Nova</td><td>80</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Launch Order</h3>
+<p>Every rocket launches to its score. Then <code>ROW_NUMBER</code> paints 1, 2, 3… from the top. Asha and Chen both hit 95; the tie-breaker <code>name</code> puts Asha first.</p>
+<pre><code>SELECT name, score,
+       ROW_NUMBER() OVER (ORDER BY score DESC, name) AS pos
+FROM pilots;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>score</th><th>pos</th></tr></thead><tbody><tr><td>Fay</td><td>99</td><td>1</td></tr><tr><td>Asha</td><td>95</td><td>2</td></tr><tr><td>Chen</td><td>95</td><td>3</td></tr><tr><td>Dia</td><td>92</td><td>4</td></tr><tr><td>Ben</td><td>88</td><td>5</td></tr><tr><td>Eli</td><td>88</td><td>6</td></tr><tr><td>Gus</td><td>80</td><td>7</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Podium Ties</h3>
+<p>Two ranking crews paint side by side. Tied rockets share a number in both, but watch what happens to the <b>next</b> rocket after a tie.</p>
+<pre><code>SELECT name, score,
+       RANK() OVER (ORDER BY score DESC) AS rnk,
+       DENSE_RANK() OVER (ORDER BY score DESC) AS drnk
+FROM pilots;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>score</th><th>rnk</th><th>drnk</th></tr></thead><tbody><tr><td>Fay</td><td>99</td><td>1</td><td>1</td></tr><tr><td>Asha</td><td>95</td><td>2</td><td>2</td></tr><tr><td>Chen</td><td>95</td><td>2</td><td>2</td></tr><tr><td>Dia</td><td>92</td><td>4</td><td>3</td></tr><tr><td>Ben</td><td>88</td><td>5</td><td>4</td></tr><tr><td>Eli</td><td>88</td><td>5</td><td>4</td></tr><tr><td>Gus</td><td>80</td><td>7</td><td>5</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Team Captains</h3>
+<p><code>PARTITION BY team</code> builds a separate launch zone per team, and numbering restarts in each. The CTE keeps only <code>rn = 1</code>: each team's captain.</p>
+<pre><code>WITH r AS (
+  SELECT name, team, score,
+         ROW_NUMBER() OVER (PARTITION BY team
+                            ORDER BY score DESC, name) AS rn
+  FROM pilots
+)
+SELECT team, name, score
+FROM r
+WHERE rn = 1;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>team</th><th>name</th><th>score</th></tr></thead><tbody><tr><td>Comet</td><td>Fay</td><td>99</td></tr><tr><td>Nova</td><td>Asha</td><td>95</td></tr><tr><td>Orbit</td><td>Dia</td><td>92</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>ROW_NUMBER never ties.</b> Ties get different numbers anyway, so add a tie-breaker (<code>, name</code>) to make it deterministic.</li><li><b>RANK skips, DENSE_RANK doesn&#x27;t.</b> Two rockets tied for 2nd: <code>RANK</code> goes 1, 2, 2, 4; <code>DENSE_RANK</code> goes 1, 2, 2, 3.</li><li><b>Top-N per group.</b> <code>ROW_NUMBER() OVER (PARTITION BY team …)</code> restarts numbering per team; keep <code>rn = 1</code> for each team's best.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/techcorp-employee-display-name-department-latest-performanc.html">techcorp SQL question (mid)</a>: For each employee, display their name, department, latest performance rating, the previous performance rating (to track improvement), their …</li>
+<li><a href="/questions/meesho-reseller-calculate-net-revenue-total-value-deliver.html">Meesho SQL question (hard)</a>: For each reseller, calculate net revenue as the total value of delivered orders minus the total value of RTO (returned) orders. Only include…</li>
+<li><a href="/questions/ola-trips-table-sometimes-multiple-rows-tripid-logged.html">Ola SQL question (mid)</a>: The trips table sometimes has multiple rows for the same trip_id, logged because of app retries. For each trip_id, keep only the row with th…</li>
+<li><a href="/blog/row-number-vs-rank-vs-dense-rank.html">ROW_NUMBER vs RANK vs DENSE_RANK</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> (guide on the TableNotFound blog)</li>
+<li><a href="07-cargo-river.html">Game 07: Cargo River</a>, SUM OVER · LAG · moving average frames</li>
+<li><a href="09-spy-agency.html">Game 09: Spy Agency</a>, Scalar subquery · IN (subquery) · correlated</li>
+<li><a href="16-rescue-tower.html">Game 16: Rescue Tower</a>, WITH RECURSIVE · anchor + recursive step</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Rocket Rankings", "intro": "Window functions number rows <b>without collapsing them<\/b>. Every rocket launches to the height of its score, then the ranking crew paints a number on it. The difference between <code>ROW_NUMBER<\/code>, <code>RANK<\/code> and <code>DENSE_RANK<\/code> is all about the tie at 95 and the tie at 88.", "tips": [["ROW_NUMBER never ties", "Ties get different numbers anyway, so add a tie-breaker (<code>, name<\/code>) to make it deterministic."], ["RANK skips, DENSE_RANK doesn't", "Two rockets tied for 2nd: <code>RANK<\/code> goes 1, 2, 2, 4; <code>DENSE_RANK<\/code> goes 1, 2, 2, 3."], ["Top-N per group", "<code>ROW_NUMBER() OVER (PARTITION BY team …)<\/code> restarts numbering per team; keep <code>rn = 1<\/code> for each team's best."]], "tables": [{"name": "pilots", "cols": ["name", "team", "score"], "rows": [["Asha", "Nova", 95], ["Ben", "Orbit", 88], ["Chen", "Nova", 95], ["Dia", "Orbit", 92], ["Eli", "Comet", 88], ["Fay", "Comet", 99], ["Gus", "Nova", 80]]}], "levels": [{"diff": "easy", "title": "Launch Order", "sql": "SELECT name, score,\n       ROW_NUMBER() OVER (ORDER BY score DESC, name) AS pos\nFROM pilots;", "brief": "Every rocket launches to its score. Then <code>ROW_NUMBER<\/code> paints 1, 2, 3… from the top. Asha and Chen both hit 95; the tie-breaker <code>name<\/code> puts Asha first.", "cols": ["name", "score", "pos"], "answer": [["Fay", 99, 1], ["Asha", 95, 2], ["Chen", 95, 3], ["Dia", 92, 4], ["Ben", 88, 5], ["Eli", 88, 6], ["Gus", 80, 7]], "ordered": false}, {"diff": "medium", "title": "Podium Ties", "sql": "SELECT name, score,\n       RANK() OVER (ORDER BY score DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY score DESC) AS drnk\nFROM pilots;", "brief": "Two ranking crews paint side by side. Tied rockets share a number in both, but watch what happens to the <b>next<\/b> rocket after a tie.", "cols": ["name", "score", "rnk", "drnk"], "answer": [["Fay", 99, 1, 1], ["Asha", 95, 2, 2], ["Chen", 95, 2, 2], ["Dia", 92, 4, 3], ["Ben", 88, 5, 4], ["Eli", 88, 5, 4], ["Gus", 80, 7, 5]], "ordered": false}, {"diff": "hard", "title": "Team Captains", "sql": "WITH r AS (\n  SELECT name, team, score,\n         ROW_NUMBER() OVER (PARTITION BY team\n                            ORDER BY score DESC, name) AS rn\n  FROM pilots\n)\nSELECT team, name, score\nFROM r\nWHERE rn = 1;", "brief": "<code>PARTITION BY team<\/code> builds a separate launch zone per team, and numbering restarts in each. The CTE keeps only <code>rn = 1<\/code>: each team's captain.", "cols": ["team", "name", "score"], "answer": [["Comet", "Fay", 99], ["Nova", "Asha", 95], ["Orbit", "Dia", 92]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

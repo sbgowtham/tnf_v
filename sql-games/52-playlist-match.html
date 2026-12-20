@@ -12,9 +12,59 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/52-playlist-match.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/52-playlist-match.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Playlist Match: INTERSECT · EXCEPT · symmetric difference", "description": "Learn SQL INTERSECT, EXCEPT and symmetric difference by comparing two playlists.", "url": "https://www.tablenotfound.com/sql-games/52-playlist-match.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "INTERSECT · EXCEPT · symmetric difference", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: INTERSECT · EXCEPT · symmetric difference</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 52 · 3 levels, every result checked in SQLite</p>
+<p>Two friends compare playlists. <code>INTERSECT</code> finds songs both love, <code>EXCEPT</code> finds songs only one has, and combining two EXCEPTs with UNION gives the <b>symmetric difference</b>: everything they don't share.</p>
+<p>Learn SQL INTERSECT, EXCEPT and symmetric difference by comparing two playlists. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>playlist_a</code> · 5 rows</p>
+<div class="ltbl"><table><thead><tr><th>song</th></tr></thead><tbody><tr><td>Kesariya</td></tr><tr><td>Naatu Naatu</td></tr><tr><td>Arabic Kuthu</td></tr><tr><td>Levitating</td></tr><tr><td>Kesariya</td></tr></tbody></table></div>
+<p class="tname"><code>playlist_b</code> · 4 rows</p>
+<div class="ltbl"><table><thead><tr><th>song</th></tr></thead><tbody><tr><td>Levitating</td></tr><tr><td>Arabic Kuthu</td></tr><tr><td>Despacito</td></tr><tr><td>Calm Down</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Songs in Common</h3>
+<p>Each song from A checks B's list. Present in both? Into the shared playlist (once).</p>
+<pre><code>SELECT song FROM playlist_a
+INTERSECT
+SELECT song FROM playlist_b;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>song</th></tr></thead><tbody><tr><td>Arabic Kuthu</td></tr><tr><td>Levitating</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Only on A</h3>
+<p>Keep A's songs that B doesn't have. The duplicate Kesariya still appears only once.</p>
+<pre><code>SELECT song FROM playlist_a
+EXCEPT
+SELECT song FROM playlist_b;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>song</th></tr></thead><tbody><tr><td>Kesariya</td></tr><tr><td>Naatu Naatu</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Not Shared</h3>
+<p>Songs from both sides are checked against the other list. Whatever is NOT shared survives: the symmetric difference.</p>
+<pre><code>SELECT song FROM (SELECT song FROM playlist_a
+                  EXCEPT SELECT song FROM playlist_b)
+UNION
+SELECT song FROM (SELECT song FROM playlist_b
+                  EXCEPT SELECT song FROM playlist_a);</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>song</th></tr></thead><tbody><tr><td>Calm Down</td></tr><tr><td>Despacito</td></tr><tr><td>Kesariya</td></tr><tr><td>Naatu Naatu</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Set operators dedup.</b> Kesariya appears twice in A but once in the result. INTERSECT and EXCEPT return distinct rows.</li><li><b>Order matters for EXCEPT.</b> A EXCEPT B ≠ B EXCEPT A. Each keeps only its own side's extras.</li><li><b>No parentheses in SQLite.</b> SQLite can't bracket compound SELECTs, so wrap each EXCEPT in a subquery before the UNION.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/bookmyshow-every-movietitle-thisweekscreenings-brand-new.html">BookMyShow SQL question (mid)</a>: Find every movie_title in this_week_screenings that is a brand new release — meaning it never appeared anywhere in last_week_screenings, acr…</li>
+<li><a href="/blog/union-vs-union-all-silent-row-drop.html">UNION vs UNION ALL</a> (guide on the TableNotFound blog)</li>
+<li><a href="53-price-tags.html">Game 53: Price Tags</a>, UPDATE with CASE · correlated UPDATE · NULL trap</li>
+<li><a href="54-cleanup-crew.html">Game 54: Cleanup Crew</a>, DELETE duplicates · keep MIN/MAX · orphans</li>
+<li><a href="56-bank-vault.html">Game 56: Bank Vault</a>, BEGIN · COMMIT · ROLLBACK · SAVEPOINT</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Playlist Match", "intro": "Two friends compare playlists. <code>INTERSECT<\/code> finds songs both love, <code>EXCEPT<\/code> finds songs only one has, and combining two EXCEPTs with UNION gives the <b>symmetric difference<\/b>: everything they don't share.", "tips": [["Set operators dedup", "Kesariya appears twice in A but once in the result. INTERSECT and EXCEPT return distinct rows."], ["Order matters for EXCEPT", "A EXCEPT B ≠ B EXCEPT A. Each keeps only its own side's extras."], ["No parentheses in SQLite", "SQLite can't bracket compound SELECTs, so wrap each EXCEPT in a subquery before the UNION."]], "tables": [{"name": "playlist_a", "cols": ["song"], "rows": [["Kesariya"], ["Naatu Naatu"], ["Arabic Kuthu"], ["Levitating"], ["Kesariya"]]}, {"name": "playlist_b", "cols": ["song"], "rows": [["Levitating"], ["Arabic Kuthu"], ["Despacito"], ["Calm Down"]]}], "levels": [{"diff": "easy", "title": "Songs in Common", "sql": "SELECT song FROM playlist_a\nINTERSECT\nSELECT song FROM playlist_b;", "brief": "Each song from A checks B's list. Present in both? Into the shared playlist (once).", "cols": ["song"], "answer": [["Arabic Kuthu"], ["Levitating"]], "ordered": false}, {"diff": "medium", "title": "Only on A", "sql": "SELECT song FROM playlist_a\nEXCEPT\nSELECT song FROM playlist_b;", "brief": "Keep A's songs that B doesn't have. The duplicate Kesariya still appears only once.", "cols": ["song"], "answer": [["Kesariya"], ["Naatu Naatu"]], "ordered": false}, {"diff": "hard", "title": "Not Shared", "sql": "SELECT song FROM (SELECT song FROM playlist_a\n                  EXCEPT SELECT song FROM playlist_b)\nUNION\nSELECT song FROM (SELECT song FROM playlist_b\n                  EXCEPT SELECT song FROM playlist_a);", "brief": "Songs from both sides are checked against the other list. Whatever is NOT shared survives: the symmetric difference.", "cols": ["song"], "answer": [["Calm Down"], ["Despacito"], ["Kesariya"], ["Naatu Naatu"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

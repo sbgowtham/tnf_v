@@ -12,9 +12,63 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/17-outfit-mixer.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/17-outfit-mixer.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Outfit Mixer: CROSS JOIN · filtered combos · missing pairs", "description": "Learn SQL CROSS JOIN: every combination of two tables, filtered combos, and finding combinations that never happened.", "url": "https://www.tablenotfound.com/sql-games/17-outfit-mixer.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "CROSS JOIN · filtered combos · missing pairs", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: CROSS JOIN · filtered combos · missing pairs</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 17 · 3 levels, every result checked in SQLite</p>
+<p><code>CROSS JOIN</code> pairs <b>every</b> row of one table with <b>every</b> row of the other: 3 shirts × 2 pants = 6 outfits. It's the "all possibilities" grid, useful on its own and as the starting point for finding what's missing.</p>
+<p>Learn SQL CROSS JOIN: every combination of two tables, filtered combos, and finding combinations that never happened. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>shirts</code> · 3 rows</p>
+<div class="ltbl"><table><thead><tr><th>shirt</th><th>price</th></tr></thead><tbody><tr><td>Red</td><td>800</td></tr><tr><td>Blue</td><td>1200</td></tr><tr><td>Black</td><td>900</td></tr></tbody></table></div>
+<p class="tname"><code>pants</code> · 2 rows</p>
+<div class="ltbl"><table><thead><tr><th>pant</th><th>price</th></tr></thead><tbody><tr><td>Jeans</td><td>1100</td></tr><tr><td>Chinos</td><td>700</td></tr></tbody></table></div>
+<p class="tname"><code>worn</code> · 3 rows</p>
+<div class="ltbl"><table><thead><tr><th>shirt</th><th>pant</th></tr></thead><tbody><tr><td>Red</td><td>Jeans</td></tr><tr><td>Blue</td><td>Chinos</td></tr><tr><td>Red</td><td>Chinos</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Every Outfit</h3>
+<p>Every shirt visits every pair of pants. Each meeting dresses a mannequin in the grid: 3 rows × 2 columns = 6 outfits.</p>
+<pre><code>SELECT s.shirt, p.pant
+FROM shirts s
+CROSS JOIN pants p;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>shirt</th><th>pant</th></tr></thead><tbody><tr><td>Red</td><td>Jeans</td></tr><tr><td>Red</td><td>Chinos</td></tr><tr><td>Blue</td><td>Jeans</td></tr><tr><td>Blue</td><td>Chinos</td></tr><tr><td>Black</td><td>Jeans</td></tr><tr><td>Black</td><td>Chinos</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Under Budget</h3>
+<p>Build all 6 outfits first, then the budget scanner rejects any that cost more than ₹2000.</p>
+<pre><code>SELECT s.shirt, p.pant,
+       s.price + p.price AS total
+FROM shirts s
+CROSS JOIN pants p
+WHERE s.price + p.price &lt;= 2000;</code></pre>
+<p class="rcap">Result: 5 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>shirt</th><th>pant</th><th>total</th></tr></thead><tbody><tr><td>Red</td><td>Jeans</td><td>1900</td></tr><tr><td>Red</td><td>Chinos</td><td>1500</td></tr><tr><td>Blue</td><td>Chinos</td><td>1900</td></tr><tr><td>Black</td><td>Jeans</td><td>2000</td></tr><tr><td>Black</td><td>Chinos</td><td>1600</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Never Worn</h3>
+<p>Dress the full grid, then check the <code>worn</code> log. Outfits that find a log entry get packed away; the ones with no match (NULL) are the combos never worn.</p>
+<pre><code>SELECT s.shirt, p.pant
+FROM shirts s
+CROSS JOIN pants p
+LEFT JOIN worn w
+  ON w.shirt = s.shirt AND w.pant = p.pant
+WHERE w.shirt IS NULL;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>shirt</th><th>pant</th></tr></thead><tbody><tr><td>Blue</td><td>Jeans</td></tr><tr><td>Black</td><td>Jeans</td></tr><tr><td>Black</td><td>Chinos</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Rows multiply.</b> A CROSS JOIN of 1,000 × 1,000 rows is a million rows. Use it on small dimension tables.</li><li><b>No ON clause.</b> CROSS JOIN has no join condition. A plain <code>JOIN</code> whose ON is always true does the same thing.</li><li><b>Find gaps.</b> "All combos" <code>LEFT JOIN</code> "what happened" <code>WHERE … IS NULL</code> = what never happened. Great for missed days, empty slots, unsold sizes.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/cred-user-find-every-reward-category-they-not-successfu.html">CRED SQL question (mid)</a>: For each user, find every reward category they have NOT successfully redeemed any points in this month — meaning either they have no redempt…</li>
+<li><a href="15-office-tower.html">Game 15: Office Tower</a>, Self JOIN · LEFT self join · compare to manager</li>
+<li><a href="14-assembly-line.html">Game 14: Assembly Line</a>, Derived tables · CTE · chained CTEs</li>
+<li><a href="12-parcel-post.html">Game 12: Parcel Post</a>, Dates · strftime · julianday</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Outfit Mixer", "intro": "<code>CROSS JOIN<\/code> pairs <b>every<\/b> row of one table with <b>every<\/b> row of the other: 3 shirts × 2 pants = 6 outfits. It's the \"all possibilities\" grid, useful on its own and as the starting point for finding what's missing.", "tips": [["Rows multiply", "A CROSS JOIN of 1,000 × 1,000 rows is a million rows. Use it on small dimension tables."], ["No ON clause", "CROSS JOIN has no join condition. A plain <code>JOIN<\/code> whose ON is always true does the same thing."], ["Find gaps", "\"All combos\" <code>LEFT JOIN<\/code> \"what happened\" <code>WHERE … IS NULL<\/code> = what never happened. Great for missed days, empty slots, unsold sizes."]], "tables": [{"name": "shirts", "cols": ["shirt", "price"], "rows": [["Red", 800], ["Blue", 1200], ["Black", 900]]}, {"name": "pants", "cols": ["pant", "price"], "rows": [["Jeans", 1100], ["Chinos", 700]]}, {"name": "worn", "cols": ["shirt", "pant"], "rows": [["Red", "Jeans"], ["Blue", "Chinos"], ["Red", "Chinos"]]}], "levels": [{"diff": "easy", "title": "Every Outfit", "sql": "SELECT s.shirt, p.pant\nFROM shirts s\nCROSS JOIN pants p;", "brief": "Every shirt visits every pair of pants. Each meeting dresses a mannequin in the grid: 3 rows × 2 columns = 6 outfits.", "tables": ["shirts", "pants"], "cols": ["shirt", "pant"], "answer": [["Red", "Jeans"], ["Red", "Chinos"], ["Blue", "Jeans"], ["Blue", "Chinos"], ["Black", "Jeans"], ["Black", "Chinos"]], "ordered": false}, {"diff": "medium", "title": "Under Budget", "sql": "SELECT s.shirt, p.pant,\n       s.price + p.price AS total\nFROM shirts s\nCROSS JOIN pants p\nWHERE s.price + p.price <= 2000;", "brief": "Build all 6 outfits first, then the budget scanner rejects any that cost more than ₹2000.", "tables": ["shirts", "pants"], "cols": ["shirt", "pant", "total"], "answer": [["Red", "Jeans", 1900], ["Red", "Chinos", 1500], ["Blue", "Chinos", 1900], ["Black", "Jeans", 2000], ["Black", "Chinos", 1600]], "ordered": false}, {"diff": "hard", "title": "Never Worn", "sql": "SELECT s.shirt, p.pant\nFROM shirts s\nCROSS JOIN pants p\nLEFT JOIN worn w\n  ON w.shirt = s.shirt AND w.pant = p.pant\nWHERE w.shirt IS NULL;", "brief": "Dress the full grid, then check the <code>worn<\/code> log. Outfits that find a log entry get packed away; the ones with no match (NULL) are the combos never worn.", "cols": ["shirt", "pant"], "answer": [["Blue", "Jeans"], ["Black", "Jeans"], ["Black", "Chinos"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

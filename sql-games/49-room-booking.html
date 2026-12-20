@@ -12,9 +12,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/49-room-booking.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/49-room-booking.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Room Booking: Overlapping intervals · self join · NOT EXISTS", "description": "Learn SQL overlapping intervals: self joins with the a.start < b.end AND b.start < a.end test, LEFT JOIN clashes, and NOT EXISTS.", "url": "https://www.tablenotfound.com/sql-games/49-room-booking.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "Overlapping intervals · self join · NOT EXISTS", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Overlapping intervals · self join · NOT EXISTS</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 49 · 3 levels, every result checked in SQLite</p>
+<p>Two bookings clash when each one starts <b>before the other ends</b>. That one rule, <code>a.start_h &lt; b.end_h AND b.start_h &lt; a.end_h</code>, catches every kind of overlap, and joining the table to itself compares every pair.</p>
+<p>Learn SQL overlapping intervals: self joins with the a.start &lt; b.end AND b.start &lt; a.end test, LEFT JOIN clashes, and NOT EXISTS. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>bookings</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>room</th><th>start_h</th><th>end_h</th></tr></thead><tbody><tr><td>1</td><td>A</td><td>9</td><td>11</td></tr><tr><td>2</td><td>A</td><td>10</td><td>12</td></tr><tr><td>3</td><td>A</td><td>13</td><td>14</td></tr><tr><td>4</td><td>B</td><td>9</td><td>10</td></tr><tr><td>5</td><td>B</td><td>10</td><td>11</td></tr><tr><td>6</td><td>B</td><td>10</td><td>12</td></tr><tr><td>7</td><td>A</td><td>11</td><td>13</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Find the Clashes</h3>
+<p>Every booking is compared with every later booking in the same room. Overlapping pairs become rows.</p>
+<pre><code>SELECT a.id, b.id AS clashes_with, a.room
+FROM bookings a
+JOIN bookings b
+  ON a.room = b.room AND a.id &lt; b.id
+ AND a.start_h &lt; b.end_h AND b.start_h &lt; a.end_h;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>clashes_with</th><th>room</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>A</td></tr><tr><td>2</td><td>7</td><td>A</td></tr><tr><td>5</td><td>6</td><td>B</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Everyone&#x27;s Clashes</h3>
+<p>A LEFT JOIN keeps every booking. Each one lists whoever it clashes with, or NULL if it's free.</p>
+<pre><code>SELECT a.id, b.id AS clash
+FROM bookings a
+LEFT JOIN bookings b
+  ON a.room = b.room AND a.id &lt;&gt; b.id
+ AND a.start_h &lt; b.end_h AND b.start_h &lt; a.end_h;</code></pre>
+<p class="rcap">Result: 8 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>clash</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr><tr><td>2</td><td>1</td></tr><tr><td>2</td><td>7</td></tr><tr><td>3</td><td class="null">NULL</td></tr><tr><td>4</td><td class="null">NULL</td></tr><tr><td>5</td><td>6</td></tr><tr><td>6</td><td>5</td></tr><tr><td>7</td><td>2</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Safe Bookings</h3>
+<p>Keep only bookings with no clashing partner at all.</p>
+<pre><code>SELECT id, room
+FROM bookings a
+WHERE NOT EXISTS (
+  SELECT 1 FROM bookings b
+  WHERE b.room = a.room AND b.id &lt;&gt; a.id
+    AND a.start_h &lt; b.end_h AND b.start_h &lt; a.end_h);</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>room</th></tr></thead><tbody><tr><td>3</td><td>A</td></tr><tr><td>4</td><td>B</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Touching isn&#x27;t overlapping.</b> 9–10 and 10–11 share only the instant 10:00. With strict &lt; they don't clash.</li><li><b>a.id &amp;lt; b.id.</b> Without it, every clash is listed twice (1↔2 and 2↔1), and every booking "clashes" with itself.</li><li><b>Free bookings.</b> NOT EXISTS (a clashing booking) finds the safe ones, and keeps them even if their room is busy at other times.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/airbnb-every-pair-reservations-listing-stay-dates-genuine.html">Airbnb SQL question (mid)</a>: Find every pair of reservations for the same listing whose stay dates genuinely overlap — not reservations that simply share a listing, and …</li>
+<li><a href="/questions/zomato-every-restaurant-never-had-cancelled-order-meaning.html">Zomato SQL question (mid)</a>: Find every restaurant that has never had a cancelled order — meaning it has zero orders with status = &#x27;cancelled&#x27;. This includes restaurants…</li>
+<li><a href="/blog/in-vs-exists-vs-join.html">IN vs EXISTS vs JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> (guide on the TableNotFound blog)</li>
+<li><a href="48-arcade-sessions.html">Game 48: Arcade Sessions</a>, Sessionization · LAG gap · running SUM of flags</li>
+<li><a href="50-folder-tree.html">Game 50: Folder Tree</a>, Recursive paths · depth · subtree SUM</li>
+<li><a href="51-bakery-calendar.html">Game 51: Bakery Calendar</a>, Date spine · recursive dates · LEFT JOIN zeros</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Room Booking", "intro": "Two bookings clash when each one starts <b>before the other ends<\/b>. That one rule, <code>a.start_h &lt; b.end_h AND b.start_h &lt; a.end_h<\/code>, catches every kind of overlap, and joining the table to itself compares every pair.", "tips": [["Touching isn't overlapping", "9–10 and 10–11 share only the instant 10:00. With strict &lt; they don't clash."], ["a.id &lt; b.id", "Without it, every clash is listed twice (1↔2 and 2↔1), and every booking \"clashes\" with itself."], ["Free bookings", "NOT EXISTS (a clashing booking) finds the safe ones, and keeps them even if their room is busy at other times."]], "tables": [{"name": "bookings", "cols": ["id", "room", "start_h", "end_h"], "rows": [[1, "A", 9, 11], [2, "A", 10, 12], [3, "A", 13, 14], [4, "B", 9, 10], [5, "B", 10, 11], [6, "B", 10, 12], [7, "A", 11, 13]]}], "levels": [{"diff": "easy", "title": "Find the Clashes", "sql": "SELECT a.id, b.id AS clashes_with, a.room\nFROM bookings a\nJOIN bookings b\n  ON a.room = b.room AND a.id < b.id\n AND a.start_h < b.end_h AND b.start_h < a.end_h;", "brief": "Every booking is compared with every later booking in the same room. Overlapping pairs become rows.", "cols": ["id", "clashes_with", "room"], "answer": [[1, 2, "A"], [2, 7, "A"], [5, 6, "B"]], "ordered": false}, {"diff": "medium", "title": "Everyone's Clashes", "sql": "SELECT a.id, b.id AS clash\nFROM bookings a\nLEFT JOIN bookings b\n  ON a.room = b.room AND a.id <> b.id\n AND a.start_h < b.end_h AND b.start_h < a.end_h;", "brief": "A LEFT JOIN keeps every booking. Each one lists whoever it clashes with, or NULL if it's free.", "cols": ["id", "clash"], "answer": [[1, 2], [2, 1], [2, 7], [3, null], [4, null], [5, 6], [6, 5], [7, 2]], "ordered": false}, {"diff": "hard", "title": "Safe Bookings", "sql": "SELECT id, room\nFROM bookings a\nWHERE NOT EXISTS (\n  SELECT 1 FROM bookings b\n  WHERE b.room = a.room AND b.id <> a.id\n    AND a.start_h < b.end_h AND b.start_h < a.end_h);", "brief": "Keep only bookings with no clashing partner at all.", "cols": ["id", "room"], "answer": [[3, "A"], [4, "B"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

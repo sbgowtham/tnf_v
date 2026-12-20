@@ -12,9 +12,68 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/51-bakery-calendar.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/51-bakery-calendar.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Bakery Calendar: Date spine · recursive dates · LEFT JOIN zeros", "description": "Learn to fill missing dates in SQL: a recursive date spine, LEFT JOIN with COALESCE, and counting zero days.", "url": "https://www.tablenotfound.com/sql-games/51-bakery-calendar.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "Date spine · recursive dates · LEFT JOIN zeros", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Date spine · recursive dates · LEFT JOIN zeros</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 51 · 3 levels, every result checked in SQLite</p>
+<p>The bakery only logs days with sales, so quiet days are simply <b>missing</b>. To report every day, generate a calendar (a <b>date spine</b>) with a recursive CTE, then LEFT JOIN the sales onto it.</p>
+<p>Learn to fill missing dates in SQL: a recursive date spine, LEFT JOIN with COALESCE, and counting zero days. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>sales</code> · 4 rows</p>
+<div class="ltbl"><table><thead><tr><th>day</th><th>loaves</th></tr></thead><tbody><tr><td>2026-12-01</td><td>20</td></tr><tr><td>2026-12-02</td><td>15</td></tr><tr><td>2026-12-04</td><td>30</td></tr><tr><td>2026-12-07</td><td>12</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Build the Spine</h3>
+<p>Start on Dec 1 and keep adding one day until Dec 7. A full week of dates, out of thin air.</p>
+<pre><code>WITH RECURSIVE d(day) AS (
+  SELECT &#x27;2026-12-01&#x27;
+  UNION ALL
+  SELECT date(day, &#x27;+1 day&#x27;) FROM d WHERE day &lt; &#x27;2026-12-07&#x27;
+)
+SELECT day FROM d;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>day</th></tr></thead><tbody><tr><td>2026-12-01</td></tr><tr><td>2026-12-02</td></tr><tr><td>2026-12-03</td></tr><tr><td>2026-12-04</td></tr><tr><td>2026-12-05</td></tr><tr><td>2026-12-06</td></tr><tr><td>2026-12-07</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Fill the Gaps</h3>
+<p>Lay the sales onto the calendar. Days with no sales find nothing to join and get 0 instead of vanishing.</p>
+<pre><code>WITH RECURSIVE d(day) AS (
+  SELECT &#x27;2026-12-01&#x27;
+  UNION ALL
+  SELECT date(day, &#x27;+1 day&#x27;) FROM d WHERE day &lt; &#x27;2026-12-07&#x27;
+)
+SELECT d.day, COALESCE(s.loaves, 0) AS loaves
+FROM d LEFT JOIN sales s ON s.day = d.day;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>day</th><th>loaves</th></tr></thead><tbody><tr><td>2026-12-01</td><td>20</td></tr><tr><td>2026-12-02</td><td>15</td></tr><tr><td>2026-12-03</td><td>0</td></tr><tr><td>2026-12-04</td><td>30</td></tr><tr><td>2026-12-05</td><td>0</td></tr><tr><td>2026-12-06</td><td>0</td></tr><tr><td>2026-12-07</td><td>12</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Quiet Days</h3>
+<p>Summarise the week: how many days, how many had no sales, and the true daily average, zeros included.</p>
+<pre><code>WITH RECURSIVE d(day) AS (
+  SELECT &#x27;2026-12-01&#x27;
+  UNION ALL
+  SELECT date(day, &#x27;+1 day&#x27;) FROM d WHERE day &lt; &#x27;2026-12-07&#x27;
+)
+SELECT COUNT(*) AS days,
+       SUM(s.loaves IS NULL) AS zero_days,
+       ROUND(AVG(COALESCE(s.loaves, 0)), 1) AS avg_per_day
+FROM d LEFT JOIN sales s ON s.day = d.day;</code></pre>
+<p class="rcap">Result: 1 row, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>days</th><th>zero_days</th><th>avg_per_day</th></tr></thead><tbody><tr><td>7</td><td>3</td><td>11.0</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Missing ≠ zero.</b> A GROUP BY over sales can't show days that have no rows. The spine creates them.</li><li><b>date(day, &#x27;+1 day&#x27;).</b> The recursive step adds one day until the end date. Always include a stop condition!</li><li><b>Spine on the left.</b> LEFT JOIN from the spine keeps every date; COALESCE turns the NULL loaves into 0.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/left-join-where-clause-trap.html">LEFT JOIN vs INNER JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/between-timestamps-missing-last-day.html">BETWEEN with Timestamps</a> (guide on the TableNotFound blog)</li>
+<li><a href="50-folder-tree.html">Game 50: Folder Tree</a>, Recursive paths · depth · subtree SUM</li>
+<li><a href="49-room-booking.html">Game 49: Room Booking</a>, Overlapping intervals · self join · NOT EXISTS</li>
+<li><a href="48-arcade-sessions.html">Game 48: Arcade Sessions</a>, Sessionization · LAG gap · running SUM of flags</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Bakery Calendar", "intro": "The bakery only logs days with sales, so quiet days are simply <b>missing<\/b>. To report every day, generate a calendar (a <b>date spine<\/b>) with a recursive CTE, then LEFT JOIN the sales onto it.", "tips": [["Missing ≠ zero", "A GROUP BY over sales can't show days that have no rows. The spine creates them."], ["date(day, '+1 day')", "The recursive step adds one day until the end date. Always include a stop condition!"], ["Spine on the left", "LEFT JOIN from the spine keeps every date; COALESCE turns the NULL loaves into 0."]], "tables": [{"name": "sales", "cols": ["day", "loaves"], "rows": [["2026-12-01", 20], ["2026-12-02", 15], ["2026-12-04", 30], ["2026-12-07", 12]]}], "levels": [{"diff": "easy", "title": "Build the Spine", "sql": "WITH RECURSIVE d(day) AS (\n  SELECT '2026-12-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM d WHERE day < '2026-12-07'\n)\nSELECT day FROM d;", "brief": "Start on Dec 1 and keep adding one day until Dec 7. A full week of dates, out of thin air.", "tables": [], "cols": ["day"], "answer": [["2026-12-01"], ["2026-12-02"], ["2026-12-03"], ["2026-12-04"], ["2026-12-05"], ["2026-12-06"], ["2026-12-07"]], "ordered": false}, {"diff": "medium", "title": "Fill the Gaps", "sql": "WITH RECURSIVE d(day) AS (\n  SELECT '2026-12-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM d WHERE day < '2026-12-07'\n)\nSELECT d.day, COALESCE(s.loaves, 0) AS loaves\nFROM d LEFT JOIN sales s ON s.day = d.day;", "brief": "Lay the sales onto the calendar. Days with no sales find nothing to join and get 0 instead of vanishing.", "cols": ["day", "loaves"], "answer": [["2026-12-01", 20], ["2026-12-02", 15], ["2026-12-03", 0], ["2026-12-04", 30], ["2026-12-05", 0], ["2026-12-06", 0], ["2026-12-07", 12]], "ordered": false}, {"diff": "hard", "title": "Quiet Days", "sql": "WITH RECURSIVE d(day) AS (\n  SELECT '2026-12-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM d WHERE day < '2026-12-07'\n)\nSELECT COUNT(*) AS days,\n       SUM(s.loaves IS NULL) AS zero_days,\n       ROUND(AVG(COALESCE(s.loaves, 0)), 1) AS avg_per_day\nFROM d LEFT JOIN sales s ON s.day = d.day;", "brief": "Summarise the week: how many days, how many had no sales, and the true daily average, zeros included.", "cols": ["days", "zero_days", "avg_per_day"], "answer": [[7, 3, 11.0]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

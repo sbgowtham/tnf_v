@@ -12,9 +12,63 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/41-relay-race.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/41-relay-race.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Relay Race: LAST_VALUE frame trap · full frame · NTH_VALUE", "description": "Learn the SQL LAST_VALUE default-frame trap, full window frames, and NTH_VALUE with relay teams.", "url": "https://www.tablenotfound.com/sql-games/41-relay-race.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "LAST_VALUE frame trap · full frame · NTH_VALUE", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: LAST_VALUE frame trap · full frame · NTH_VALUE</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 41 · 3 levels, every result checked in SQLite</p>
+<p>Each team runs four legs. "Who runs the anchor leg?" sounds like <code>LAST_VALUE</code>, but its default frame stops at the <b>current row</b>, so every runner names themselves. Widen the frame and it finally sees the whole team.</p>
+<p>Learn the SQL LAST_VALUE default-frame trap, full window frames, and NTH_VALUE with relay teams. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>legs</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>team</th><th>leg</th><th>runner</th><th>secs</th></tr></thead><tbody><tr><td>Red</td><td>1</td><td>Anu</td><td>52</td></tr><tr><td>Red</td><td>2</td><td>Bo</td><td>49</td></tr><tr><td>Red</td><td>3</td><td>Cy</td><td>55</td></tr><tr><td>Red</td><td>4</td><td>Di</td><td>47</td></tr><tr><td>Blue</td><td>1</td><td>Ed</td><td>50</td></tr><tr><td>Blue</td><td>2</td><td>Fi</td><td>51</td></tr><tr><td>Blue</td><td>3</td><td>Gu</td><td>48</td></tr><tr><td>Blue</td><td>4</td><td>Ha</td><td>53</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: The Frame Trap</h3>
+<p>Each runner asks "who is last?" but can only see the legs up to their own. Everyone answers with their own name.</p>
+<pre><code>SELECT team, leg, runner,
+       LAST_VALUE(runner) OVER (PARTITION BY team
+                                ORDER BY leg) AS anchor
+FROM legs;</code></pre>
+<p class="rcap">Result: 8 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>team</th><th>leg</th><th>runner</th><th>anchor</th></tr></thead><tbody><tr><td>Blue</td><td>1</td><td>Ed</td><td>Ed</td></tr><tr><td>Blue</td><td>2</td><td>Fi</td><td>Fi</td></tr><tr><td>Blue</td><td>3</td><td>Gu</td><td>Gu</td></tr><tr><td>Blue</td><td>4</td><td>Ha</td><td>Ha</td></tr><tr><td>Red</td><td>1</td><td>Anu</td><td>Anu</td></tr><tr><td>Red</td><td>2</td><td>Bo</td><td>Bo</td></tr><tr><td>Red</td><td>3</td><td>Cy</td><td>Cy</td></tr><tr><td>Red</td><td>4</td><td>Di</td><td>Di</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: See the Whole Team</h3>
+<p>Stretch the frame to cover the whole partition. Now every runner sees leg 4 and names the real anchor.</p>
+<pre><code>SELECT team, leg, runner,
+       LAST_VALUE(runner) OVER (
+         PARTITION BY team ORDER BY leg
+         ROWS BETWEEN UNBOUNDED PRECEDING
+                  AND UNBOUNDED FOLLOWING) AS anchor
+FROM legs;</code></pre>
+<p class="rcap">Result: 8 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>team</th><th>leg</th><th>runner</th><th>anchor</th></tr></thead><tbody><tr><td>Blue</td><td>1</td><td>Ed</td><td>Ha</td></tr><tr><td>Blue</td><td>2</td><td>Fi</td><td>Ha</td></tr><tr><td>Blue</td><td>3</td><td>Gu</td><td>Ha</td></tr><tr><td>Blue</td><td>4</td><td>Ha</td><td>Ha</td></tr><tr><td>Red</td><td>1</td><td>Anu</td><td>Di</td></tr><tr><td>Red</td><td>2</td><td>Bo</td><td>Di</td></tr><tr><td>Red</td><td>3</td><td>Cy</td><td>Di</td></tr><tr><td>Red</td><td>4</td><td>Di</td><td>Di</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Second Fastest</h3>
+<p>Sort each team by time and pick the <b>2nd</b> row of the full frame: the runner-up sprinter, shown on every row.</p>
+<pre><code>SELECT team, runner, secs,
+       NTH_VALUE(runner, 2) OVER (
+         PARTITION BY team ORDER BY secs
+         ROWS BETWEEN UNBOUNDED PRECEDING
+                  AND UNBOUNDED FOLLOWING) AS second_fastest
+FROM legs;</code></pre>
+<p class="rcap">Result: 8 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>team</th><th>runner</th><th>secs</th><th>second_fastest</th></tr></thead><tbody><tr><td>Blue</td><td>Gu</td><td>48</td><td>Ed</td></tr><tr><td>Blue</td><td>Ed</td><td>50</td><td>Ed</td></tr><tr><td>Blue</td><td>Fi</td><td>51</td><td>Ed</td></tr><tr><td>Blue</td><td>Ha</td><td>53</td><td>Ed</td></tr><tr><td>Red</td><td>Di</td><td>47</td><td>Bo</td></tr><tr><td>Red</td><td>Bo</td><td>49</td><td>Bo</td></tr><tr><td>Red</td><td>Anu</td><td>52</td><td>Bo</td></tr><tr><td>Red</td><td>Cy</td><td>55</td><td>Bo</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>The default frame.</b> With ORDER BY, the frame is "start of partition → current row". So LAST_VALUE = the current row. Surprise!</li><li><b>Fix: full frame.</b> <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code> lets every row see the whole partition.</li><li><b>NTH_VALUE(x, n).</b> Returns the n-th row of the frame. It needs the full frame too, or early rows get NULL.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/urbancompany-ignoring-cancelled-bookings-return-one-row-custome.html">Urban Company SQL question (hard)</a>: Ignoring cancelled bookings, return one row per customer_name with first_service (the service of their earliest booking by booked_at) and se…</li>
+<li><a href="/blog/left-join-where-clause-trap.html">LEFT JOIN vs INNER JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> (guide on the TableNotFound blog)</li>
+<li><a href="40-delivery-median.html">Game 40: Delivery Median</a>, Median with ROW_NUMBER + COUNT OVER</li>
+<li><a href="42-pancake-stack.html">Game 42: Pancake Stack</a>, RANGE vs ROWS frames · ties · RANGE offsets</li>
+<li><a href="39-savings-jar.html">Game 39: Savings Jar</a>, Running balance · CTE filter · summary</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Relay Race", "intro": "Each team runs four legs. \"Who runs the anchor leg?\" sounds like <code>LAST_VALUE<\/code>, but its default frame stops at the <b>current row<\/b>, so every runner names themselves. Widen the frame and it finally sees the whole team.", "tips": [["The default frame", "With ORDER BY, the frame is \"start of partition → current row\". So LAST_VALUE = the current row. Surprise!"], ["Fix: full frame", "<code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING<\/code> lets every row see the whole partition."], ["NTH_VALUE(x, n)", "Returns the n-th row of the frame. It needs the full frame too, or early rows get NULL."]], "tables": [{"name": "legs", "cols": ["team", "leg", "runner", "secs"], "rows": [["Red", 1, "Anu", 52], ["Red", 2, "Bo", 49], ["Red", 3, "Cy", 55], ["Red", 4, "Di", 47], ["Blue", 1, "Ed", 50], ["Blue", 2, "Fi", 51], ["Blue", 3, "Gu", 48], ["Blue", 4, "Ha", 53]]}], "levels": [{"diff": "easy", "title": "The Frame Trap", "sql": "SELECT team, leg, runner,\n       LAST_VALUE(runner) OVER (PARTITION BY team\n                                ORDER BY leg) AS anchor\nFROM legs;", "brief": "Each runner asks \"who is last?\" but can only see the legs up to their own. Everyone answers with their own name.", "cols": ["team", "leg", "runner", "anchor"], "answer": [["Blue", 1, "Ed", "Ed"], ["Blue", 2, "Fi", "Fi"], ["Blue", 3, "Gu", "Gu"], ["Blue", 4, "Ha", "Ha"], ["Red", 1, "Anu", "Anu"], ["Red", 2, "Bo", "Bo"], ["Red", 3, "Cy", "Cy"], ["Red", 4, "Di", "Di"]], "ordered": false}, {"diff": "medium", "title": "See the Whole Team", "sql": "SELECT team, leg, runner,\n       LAST_VALUE(runner) OVER (\n         PARTITION BY team ORDER BY leg\n         ROWS BETWEEN UNBOUNDED PRECEDING\n                  AND UNBOUNDED FOLLOWING) AS anchor\nFROM legs;", "brief": "Stretch the frame to cover the whole partition. Now every runner sees leg 4 and names the real anchor.", "cols": ["team", "leg", "runner", "anchor"], "answer": [["Blue", 1, "Ed", "Ha"], ["Blue", 2, "Fi", "Ha"], ["Blue", 3, "Gu", "Ha"], ["Blue", 4, "Ha", "Ha"], ["Red", 1, "Anu", "Di"], ["Red", 2, "Bo", "Di"], ["Red", 3, "Cy", "Di"], ["Red", 4, "Di", "Di"]], "ordered": false}, {"diff": "hard", "title": "Second Fastest", "sql": "SELECT team, runner, secs,\n       NTH_VALUE(runner, 2) OVER (\n         PARTITION BY team ORDER BY secs\n         ROWS BETWEEN UNBOUNDED PRECEDING\n                  AND UNBOUNDED FOLLOWING) AS second_fastest\nFROM legs;", "brief": "Sort each team by time and pick the <b>2nd<\/b> row of the full frame: the runner-up sprinter, shown on every row.", "cols": ["team", "runner", "secs", "second_fastest"], "answer": [["Blue", "Gu", 48, "Ed"], ["Blue", "Ed", 50, "Ed"], ["Blue", "Fi", 51, "Ed"], ["Blue", "Ha", 53, "Ed"], ["Red", "Di", 47, "Bo"], ["Red", "Bo", 49, "Bo"], ["Red", "Anu", 52, "Bo"], ["Red", "Cy", 55, "Bo"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

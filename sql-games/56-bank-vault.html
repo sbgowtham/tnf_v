@@ -12,9 +12,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/56-bank-vault.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/56-bank-vault.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Bank Vault: BEGIN · COMMIT · ROLLBACK · SAVEPOINT", "description": "Learn SQL transactions: BEGIN and COMMIT, ROLLBACK to undo, and SAVEPOINT for partial rollback.", "url": "https://www.tablenotfound.com/sql-games/56-bank-vault.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "BEGIN · COMMIT · ROLLBACK · SAVEPOINT", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: BEGIN · COMMIT · ROLLBACK · SAVEPOINT</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 56 · 3 levels, every result checked in SQLite</p>
+<p>Moving money is two updates: take from one account, add to another. A <b>transaction</b> makes them all-or-nothing. <code>COMMIT</code> locks the changes in, <code>ROLLBACK</code> undoes them, and a <code>SAVEPOINT</code> lets you undo just part.</p>
+<p>Learn SQL transactions: BEGIN and COMMIT, ROLLBACK to undo, and SAVEPOINT for partial rollback. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>accounts</code> · 2 rows</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>balance</th></tr></thead><tbody><tr><td>Asha</td><td>500</td></tr><tr><td>Ben</td><td>300</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Transfer ₹200</h3>
+<p>The vault door opens (BEGIN), money moves in two steps, and COMMIT locks it in.</p>
+<pre><code>BEGIN;
+UPDATE accounts SET balance = balance - 200 WHERE name = &#x27;Asha&#x27;;
+UPDATE accounts SET balance = balance + 200 WHERE name = &#x27;Ben&#x27;;
+COMMIT;
+
+SELECT * FROM accounts;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>balance</th></tr></thead><tbody><tr><td>Asha</td><td>300</td></tr><tr><td>Ben</td><td>500</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Abort!</h3>
+<p>Halfway through, something goes wrong. ROLLBACK snaps every balance back to how it was at BEGIN.</p>
+<pre><code>BEGIN;
+UPDATE accounts SET balance = balance - 200 WHERE name = &#x27;Asha&#x27;;
+ROLLBACK;
+
+SELECT * FROM accounts;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>balance</th></tr></thead><tbody><tr><td>Asha</td><td>500</td></tr><tr><td>Ben</td><td>300</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Savepoint</h3>
+<p>A typo sends Ben ₹999. Roll back to the savepoint, which keeps Asha's debit, fix it, then commit.</p>
+<pre><code>BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE name = &#x27;Asha&#x27;;
+SAVEPOINT s1;
+UPDATE accounts SET balance = balance + 999 WHERE name = &#x27;Ben&#x27;;
+ROLLBACK TO s1;
+UPDATE accounts SET balance = balance + 100 WHERE name = &#x27;Ben&#x27;;
+COMMIT;
+
+SELECT * FROM accounts;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>balance</th></tr></thead><tbody><tr><td>Asha</td><td>400</td></tr><tr><td>Ben</td><td>400</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>All or nothing.</b> If anything fails between BEGIN and COMMIT, ROLLBACK returns every row to its state at BEGIN.</li><li><b>Savepoints.</b> <code>ROLLBACK TO s1</code> undoes only the changes made after SAVEPOINT s1. The transaction stays open.</li><li><b>Autocommit.</b> Outside BEGIN … COMMIT, every statement is its own transaction and commits immediately.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="54-cleanup-crew.html">Game 54: Cleanup Crew</a>, DELETE duplicates · keep MIN/MAX · orphans</li>
+<li><a href="53-price-tags.html">Game 53: Price Tags</a>, UPDATE with CASE · correlated UPDATE · NULL trap</li>
+<li><a href="52-playlist-match.html">Game 52: Playlist Match</a>, INTERSECT · EXCEPT · symmetric difference</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Bank Vault", "intro": "Moving money is two updates: take from one account, add to another. A <b>transaction<\/b> makes them all-or-nothing. <code>COMMIT<\/code> locks the changes in, <code>ROLLBACK<\/code> undoes them, and a <code>SAVEPOINT<\/code> lets you undo just part.", "tips": [["All or nothing", "If anything fails between BEGIN and COMMIT, ROLLBACK returns every row to its state at BEGIN."], ["Savepoints", "<code>ROLLBACK TO s1<\/code> undoes only the changes made after SAVEPOINT s1. The transaction stays open."], ["Autocommit", "Outside BEGIN … COMMIT, every statement is its own transaction and commits immediately."]], "tables": [{"name": "accounts", "cols": ["name", "balance"], "rows": [["Asha", 500], ["Ben", 300]]}], "levels": [{"diff": "easy", "title": "Transfer ₹200", "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 200 WHERE name = 'Asha';\nUPDATE accounts SET balance = balance + 200 WHERE name = 'Ben';\nCOMMIT;\n\nSELECT * FROM accounts;", "brief": "The vault door opens (BEGIN), money moves in two steps, and COMMIT locks it in.", "cols": ["name", "balance"], "answer": [["Asha", 300], ["Ben", 500]], "ordered": false}, {"diff": "medium", "title": "Abort!", "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 200 WHERE name = 'Asha';\nROLLBACK;\n\nSELECT * FROM accounts;", "brief": "Halfway through, something goes wrong. ROLLBACK snaps every balance back to how it was at BEGIN.", "cols": ["name", "balance"], "answer": [["Asha", 500], ["Ben", 300]], "ordered": false}, {"diff": "hard", "title": "Savepoint", "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 100 WHERE name = 'Asha';\nSAVEPOINT s1;\nUPDATE accounts SET balance = balance + 999 WHERE name = 'Ben';\nROLLBACK TO s1;\nUPDATE accounts SET balance = balance + 100 WHERE name = 'Ben';\nCOMMIT;\n\nSELECT * FROM accounts;", "brief": "A typo sends Ben ₹999. Roll back to the savepoint, which keeps Asha's debit, fix it, then commit.", "cols": ["name", "balance"], "answer": [["Asha", 400], ["Ben", 400]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

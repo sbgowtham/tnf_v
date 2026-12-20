@@ -12,9 +12,62 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/26-food-trucks.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/26-food-trucks.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Food Trucks: LEFT JOIN + GROUP BY · COUNT(*) vs COUNT(col)", "description": "Learn SQL LEFT JOIN with GROUP BY, and why COUNT(*) vs COUNT(column) matters for zero counts.", "url": "https://www.tablenotfound.com/sql-games/26-food-trucks.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "LEFT JOIN + GROUP BY · COUNT(*) vs COUNT(col)", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: LEFT JOIN + GROUP BY · COUNT(*) vs COUNT(col)</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 26 · 3 levels, every result checked in SQLite</p>
+<p>How many orders did each food truck get? Some trucks sold nothing. An inner join hides them, a LEFT JOIN keeps them, and then <code>COUNT(*)</code> quietly counts their NULL row as 1.</p>
+<p>Learn SQL LEFT JOIN with GROUP BY, and why COUNT(*) vs COUNT(column) matters for zero counts. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>trucks</code> · 4 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>name</th></tr></thead><tbody><tr><td>1</td><td>Taco Tuk</td></tr><tr><td>2</td><td>Dosa Wheels</td></tr><tr><td>3</td><td>Momo Mobile</td></tr><tr><td>4</td><td>Waffle Wagon</td></tr></tbody></table></div>
+<p class="tname"><code>orders</code> · 6 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>truck_id</th><th>amount</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>120</td></tr><tr><td>2</td><td>2</td><td>90</td></tr><tr><td>3</td><td>1</td><td>150</td></tr><tr><td>4</td><td>2</td><td>60</td></tr><tr><td>5</td><td>2</td><td>110</td></tr><tr><td>6</td><td>1</td><td>80</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Busy Trucks</h3>
+<p>Orders drop into their truck's bin. Inner join: a truck with no orders never gets a bin at all.</p>
+<pre><code>SELECT t.name, COUNT(*) AS orders
+FROM trucks t
+JOIN orders o ON o.truck_id = t.id
+GROUP BY t.name;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>orders</th></tr></thead><tbody><tr><td>Dosa Wheels</td><td>3</td></tr><tr><td>Taco Tuk</td><td>3</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: The COUNT(*) Trap</h3>
+<p>LEFT JOIN keeps every truck. Empty trucks get one NULL ghost row, and <code>COUNT(*)</code> counts ghosts too. Predict the counts!</p>
+<pre><code>SELECT t.name, COUNT(*) AS orders
+FROM trucks t
+LEFT JOIN orders o ON o.truck_id = t.id
+GROUP BY t.name;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>orders</th></tr></thead><tbody><tr><td>Dosa Wheels</td><td>3</td></tr><tr><td>Momo Mobile</td><td>1</td></tr><tr><td>Taco Tuk</td><td>3</td></tr><tr><td>Waffle Wagon</td><td>1</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: True Zeros</h3>
+<p>Count a real column (<code>o.id</code>): ghosts are skipped and empty trucks show 0. SUM of nothing is NULL, so COALESCE it to 0.</p>
+<pre><code>SELECT t.name,
+       COUNT(o.id) AS orders,
+       COALESCE(SUM(o.amount), 0) AS revenue
+FROM trucks t
+LEFT JOIN orders o ON o.truck_id = t.id
+GROUP BY t.name;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>orders</th><th>revenue</th></tr></thead><tbody><tr><td>Dosa Wheels</td><td>3</td><td>260</td></tr><tr><td>Momo Mobile</td><td>0</td><td>0</td></tr><tr><td>Taco Tuk</td><td>3</td><td>350</td></tr><tr><td>Waffle Wagon</td><td>0</td><td>0</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Inner join loses zeros.</b> A truck with no orders has nothing to join to, so it vanishes before GROUP BY ever sees it.</li><li><b>COUNT(*) counts the NULL row.</b> LEFT JOIN gives Momo one row with all order columns NULL. COUNT(*) counts it: 1, which is wrong.</li><li><b>COUNT(o.id) is right.</b> Counting a column from the right table skips NULLs, giving the true 0. COALESCE the SUM for the same reason.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/left-join-where-clause-trap.html">LEFT JOIN vs INNER JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/count-star-vs-count-column-null-trap.html">COUNT(*) vs COUNT(column)</a> (guide on the TableNotFound blog)</li>
+<li><a href="25-movie-night.html">Game 25: Movie Night</a>, 3-table JOINs · filter across tables</li>
+<li><a href="27-weather-station.html">Game 27: Weather Station</a>, HAVING · aggregate FILTER (WHERE …)</li>
+<li><a href="24-school-merger.html">Game 24: School Merger</a>, LEFT · RIGHT · FULL OUTER JOIN</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Food Trucks", "intro": "How many orders did each food truck get? Some trucks sold nothing. An inner join hides them, a LEFT JOIN keeps them, and then <code>COUNT(*)<\/code> quietly counts their NULL row as 1.", "tips": [["Inner join loses zeros", "A truck with no orders has nothing to join to, so it vanishes before GROUP BY ever sees it."], ["COUNT(*) counts the NULL row", "LEFT JOIN gives Momo one row with all order columns NULL. COUNT(*) counts it: 1, which is wrong."], ["COUNT(o.id) is right", "Counting a column from the right table skips NULLs, giving the true 0. COALESCE the SUM for the same reason."]], "tables": [{"name": "trucks", "cols": ["id", "name"], "rows": [[1, "Taco Tuk"], [2, "Dosa Wheels"], [3, "Momo Mobile"], [4, "Waffle Wagon"]]}, {"name": "orders", "cols": ["id", "truck_id", "amount"], "rows": [[1, 1, 120], [2, 2, 90], [3, 1, 150], [4, 2, 60], [5, 2, 110], [6, 1, 80]]}], "levels": [{"diff": "easy", "title": "Busy Trucks", "sql": "SELECT t.name, COUNT(*) AS orders\nFROM trucks t\nJOIN orders o ON o.truck_id = t.id\nGROUP BY t.name;", "brief": "Orders drop into their truck's bin. Inner join: a truck with no orders never gets a bin at all.", "cols": ["name", "orders"], "answer": [["Dosa Wheels", 3], ["Taco Tuk", 3]], "ordered": false}, {"diff": "medium", "title": "The COUNT(*) Trap", "sql": "SELECT t.name, COUNT(*) AS orders\nFROM trucks t\nLEFT JOIN orders o ON o.truck_id = t.id\nGROUP BY t.name;", "brief": "LEFT JOIN keeps every truck. Empty trucks get one NULL ghost row, and <code>COUNT(*)<\/code> counts ghosts too. Predict the counts!", "cols": ["name", "orders"], "answer": [["Dosa Wheels", 3], ["Momo Mobile", 1], ["Taco Tuk", 3], ["Waffle Wagon", 1]], "ordered": false}, {"diff": "hard", "title": "True Zeros", "sql": "SELECT t.name,\n       COUNT(o.id) AS orders,\n       COALESCE(SUM(o.amount), 0) AS revenue\nFROM trucks t\nLEFT JOIN orders o ON o.truck_id = t.id\nGROUP BY t.name;", "brief": "Count a real column (<code>o.id<\/code>): ghosts are skipped and empty trucks show 0. SUM of nothing is NULL, so COALESCE it to 0.", "cols": ["name", "orders", "revenue"], "answer": [["Dosa Wheels", 3, 260], ["Momo Mobile", 0, 0], ["Taco Tuk", 3, 350], ["Waffle Wagon", 0, 0]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

@@ -12,9 +12,59 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/12-parcel-post.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/12-parcel-post.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Parcel Post: Dates · strftime · julianday", "description": "Learn SQL date handling: comparing ISO dates, strftime to group by month, julianday to measure days between dates.", "url": "https://www.tablenotfound.com/sql-games/12-parcel-post.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "Dates · strftime · julianday", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Dates · strftime · julianday</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 12 · 3 levels, every result checked in SQLite</p>
+<p>SQLite stores dates as text like <code>'2026-03-09'</code>. Because the format is year-month-day, text comparison already sorts correctly. <code>strftime</code> pulls pieces out of a date, and <code>julianday</code> turns a date into a number so you can subtract.</p>
+<p>Learn SQL date handling: comparing ISO dates, strftime to group by month, julianday to measure days between dates. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>parcels</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>city</th><th>sent_on</th><th>delivered_on</th></tr></thead><tbody><tr><td>1</td><td>Chennai</td><td>2026-01-14</td><td>2026-01-17</td></tr><tr><td>2</td><td>Mumbai</td><td>2026-02-03</td><td>2026-02-04</td></tr><tr><td>3</td><td>Delhi</td><td>2026-02-20</td><td>2026-02-27</td></tr><tr><td>4</td><td>Pune</td><td>2026-03-02</td><td class="null">NULL</td></tr><tr><td>5</td><td>Kochi</td><td>2026-03-09</td><td>2026-03-11</td></tr><tr><td>6</td><td>Jaipur</td><td>2026-01-28</td><td>2026-02-02</td></tr><tr><td>7</td><td>Goa</td><td>2026-03-15</td><td>2026-03-16</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: March Rush</h3>
+<p>Every parcel lands on the calendar at its <code>sent_on</code> date. A cut-off line drops on March 1: everything on or after it ships.</p>
+<pre><code>SELECT id, city, sent_on
+FROM parcels
+WHERE sent_on &gt;= &#x27;2026-03-01&#x27;;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>city</th><th>sent_on</th></tr></thead><tbody><tr><td>4</td><td>Pune</td><td>2026-03-02</td></tr><tr><td>5</td><td>Kochi</td><td>2026-03-09</td></tr><tr><td>7</td><td>Goa</td><td>2026-03-15</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Parcels per Month</h3>
+<p><code>strftime('%m', …)</code> peels the month off each date. Parcels drop into one bin per month, then each bin reports its count.</p>
+<pre><code>SELECT strftime(&#x27;%m&#x27;, sent_on) AS month,
+       COUNT(*) AS parcels
+FROM parcels
+GROUP BY month;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>month</th><th>parcels</th></tr></thead><tbody><tr><td>01</td><td>2</td></tr><tr><td>02</td><td>2</td></tr><tr><td>03</td><td>3</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Slowest Deliveries</h3>
+<p>Each parcel draws an arc from sent to delivered. <code>julianday</code> turns both ends into day numbers, so subtracting gives the trip length. The undelivered parcel is filtered out first.</p>
+<pre><code>SELECT id, city,
+       julianday(delivered_on) - julianday(sent_on) AS days
+FROM parcels
+WHERE delivered_on IS NOT NULL
+ORDER BY days DESC, id;</code></pre>
+<p class="rcap">Result: 6 rows, in the order ORDER BY sets.</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>city</th><th>days</th></tr></thead><tbody><tr><td>3</td><td>Delhi</td><td>7.0</td></tr><tr><td>6</td><td>Jaipur</td><td>5.0</td></tr><tr><td>1</td><td>Chennai</td><td>3.0</td></tr><tr><td>5</td><td>Kochi</td><td>2.0</td></tr><tr><td>2</td><td>Mumbai</td><td>1.0</td></tr><tr><td>7</td><td>Goa</td><td>1.0</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Always YYYY-MM-DD.</b> '2026-03-02' &gt; '2026-02-27' works as text only because the year comes first. '02/03/2026' would sort wrong.</li><li><b>strftime formats.</b> <code>%Y</code> year, <code>%m</code> month, <code>%d</code> day, <code>%w</code> weekday (0 = Sunday). The result is text: <code>'03'</code>, not 3.</li><li><b>NULL dates poison maths.</b> Pune's parcel has no <code>delivered_on</code>. <code>julianday(NULL)</code> is NULL, so the difference is NULL. Filter it out or <code>COALESCE</code> it.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/amazon-customer-calculate-total-number-orders-order-amoun.html">Amazon SQL question (easy)</a>: For each customer, calculate the total number of orders and total order amount per month. Treat any NULL order_amount as 0. Return customer_…</li>
+<li><a href="/questions/urbancompany-every-service-using-only-jobs-actually-finished.html">Urban Company SQL question (mid)</a>: For every service, using only jobs that have actually finished (completed_at IS NOT NULL), return service, completed_jobs (how many finished…</li>
+<li><a href="/blog/between-timestamps-missing-last-day.html">BETWEEN with Timestamps</a> (guide on the TableNotFound blog)</li>
+<li><a href="10-cake-studio.html">Game 10: Cake Studio</a>, CASE WHEN · bucketing · conditional SUM</li>
+<li><a href="14-assembly-line.html">Game 14: Assembly Line</a>, Derived tables · CTE · chained CTEs</li>
+<li><a href="15-office-tower.html">Game 15: Office Tower</a>, Self JOIN · LEFT self join · compare to manager</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Parcel Post", "intro": "SQLite stores dates as text like <code>'2026-03-09'<\/code>. Because the format is year-month-day, text comparison already sorts correctly. <code>strftime<\/code> pulls pieces out of a date, and <code>julianday<\/code> turns a date into a number so you can subtract.", "tips": [["Always YYYY-MM-DD", "'2026-03-02' &gt; '2026-02-27' works as text only because the year comes first. '02/03/2026' would sort wrong."], ["strftime formats", "<code>%Y<\/code> year, <code>%m<\/code> month, <code>%d<\/code> day, <code>%w<\/code> weekday (0 = Sunday). The result is text: <code>'03'<\/code>, not 3."], ["NULL dates poison maths", "Pune's parcel has no <code>delivered_on<\/code>. <code>julianday(NULL)<\/code> is NULL, so the difference is NULL. Filter it out or <code>COALESCE<\/code> it."]], "tables": [{"name": "parcels", "cols": ["id", "city", "sent_on", "delivered_on"], "rows": [[1, "Chennai", "2026-01-14", "2026-01-17"], [2, "Mumbai", "2026-02-03", "2026-02-04"], [3, "Delhi", "2026-02-20", "2026-02-27"], [4, "Pune", "2026-03-02", null], [5, "Kochi", "2026-03-09", "2026-03-11"], [6, "Jaipur", "2026-01-28", "2026-02-02"], [7, "Goa", "2026-03-15", "2026-03-16"]]}], "levels": [{"diff": "easy", "title": "March Rush", "sql": "SELECT id, city, sent_on\nFROM parcels\nWHERE sent_on >= '2026-03-01';", "brief": "Every parcel lands on the calendar at its <code>sent_on<\/code> date. A cut-off line drops on March 1: everything on or after it ships.", "cols": ["id", "city", "sent_on"], "answer": [[4, "Pune", "2026-03-02"], [5, "Kochi", "2026-03-09"], [7, "Goa", "2026-03-15"]], "ordered": false}, {"diff": "medium", "title": "Parcels per Month", "sql": "SELECT strftime('%m', sent_on) AS month,\n       COUNT(*) AS parcels\nFROM parcels\nGROUP BY month;", "brief": "<code>strftime('%m', …)<\/code> peels the month off each date. Parcels drop into one bin per month, then each bin reports its count.", "cols": ["month", "parcels"], "answer": [["01", 2], ["02", 2], ["03", 3]], "ordered": false}, {"diff": "hard", "title": "Slowest Deliveries", "sql": "SELECT id, city,\n       julianday(delivered_on) - julianday(sent_on) AS days\nFROM parcels\nWHERE delivered_on IS NOT NULL\nORDER BY days DESC, id;", "brief": "Each parcel draws an arc from sent to delivered. <code>julianday<\/code> turns both ends into day numbers, so subtracting gives the trip length. The undelivered parcel is filtered out first.", "cols": ["id", "city", "days"], "answer": [[3, "Delhi", 7.0], [6, "Jaipur", 5.0], [1, "Chennai", 3.0], [5, "Kochi", 2.0], [2, "Mumbai", 1.0], [7, "Goa", 1.0]], "ordered": true}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

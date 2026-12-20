@@ -12,9 +12,67 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/14-assembly-line.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/14-assembly-line.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Assembly Line: Derived tables · CTE · chained CTEs", "description": "Learn SQL derived tables (subquery in FROM), CTEs with WITH, and chained CTEs as factory stations.", "url": "https://www.tablenotfound.com/sql-games/14-assembly-line.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "Derived tables · CTE · chained CTEs", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Derived tables · CTE · chained CTEs</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 14 · 3 levels, every result checked in SQLite</p>
+<p>A derived table or a <code>WITH</code> block is a <b>temporary result</b> you build first and then query like a real table. Each station on this line turns its input rows into a pallet, and the next station only ever sees that pallet.</p>
+<p>Learn SQL derived tables (subquery in FROM), CTEs with WITH, and chained CTEs as factory stations. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>orders</code> · 8 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>customer</th><th>amount</th><th>status</th></tr></thead><tbody><tr><td>1</td><td>Ravi</td><td>300</td><td>paid</td></tr><tr><td>2</td><td>Ravi</td><td>250</td><td>paid</td></tr><tr><td>3</td><td>Neha</td><td>120</td><td>paid</td></tr><tr><td>4</td><td>Arjun</td><td>700</td><td>refunded</td></tr><tr><td>5</td><td>Neha</td><td>90</td><td>paid</td></tr><tr><td>6</td><td>Arjun</td><td>200</td><td>paid</td></tr><tr><td>7</td><td>Zoya</td><td>650</td><td>paid</td></tr><tr><td>8</td><td>Zoya</td><td>100</td><td>pending</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Big Spenders</h3>
+<p>Station 1 (the inner query) sums every customer onto a pallet. Station 2 (the outer query) only sees the pallet and keeps totals above 500.</p>
+<pre><code>SELECT customer, total
+FROM (SELECT customer, SUM(amount) AS total
+      FROM orders
+      GROUP BY customer)
+WHERE total &gt; 500;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>customer</th><th>total</th></tr></thead><tbody><tr><td>Arjun</td><td>900</td></tr><tr><td>Ravi</td><td>550</td></tr><tr><td>Zoya</td><td>750</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Paid Orders Only</h3>
+<p>The <code>paid</code> CTE is a quality-control station: refunded and pending orders are pulled off the line. The counting station only sees what made it onto the <code>paid</code> pallet.</p>
+<pre><code>WITH paid AS (
+  SELECT * FROM orders WHERE status = &#x27;paid&#x27;
+)
+SELECT customer, COUNT(*) AS paid_orders
+FROM paid
+GROUP BY customer;</code></pre>
+<p class="rcap">Result: 4 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>customer</th><th>paid_orders</th></tr></thead><tbody><tr><td>Arjun</td><td>1</td></tr><tr><td>Neha</td><td>2</td></tr><tr><td>Ravi</td><td>2</td></tr><tr><td>Zoya</td><td>1</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Above the Average</h3>
+<p>Three stations. <code>totals</code> sums paid orders per customer, <code>avg_t</code> averages those totals into one number, then the last station keeps customers above it.</p>
+<pre><code>WITH totals AS (
+  SELECT customer, SUM(amount) AS total
+  FROM orders WHERE status = &#x27;paid&#x27;
+  GROUP BY customer
+),
+avg_t AS (SELECT AVG(total) AS a FROM totals)
+SELECT customer, total
+FROM totals, avg_t
+WHERE total &gt; a;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>customer</th><th>total</th></tr></thead><tbody><tr><td>Ravi</td><td>550</td></tr><tr><td>Zoya</td><td>650</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Why not WHERE total &gt; 500?.</b> <code>total</code> only exists after GROUP BY. Wrapping it in a derived table (or HAVING) lets you filter on it.</li><li><b>CTE = named step.</b> <code>WITH paid AS (…)</code> gives the step a name. It reads top to bottom, like a recipe.</li><li><b>Chain them.</b> Later CTEs can read earlier ones: <code>avg_t</code> reads <code>totals</code>. Each is computed once, then reused.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/groww-user-portfoliosnapshots-ignoring-any-row-where.html">Groww SQL question (mid)</a>: For each user in portfolio_snapshots, ignoring any row where portfolio_value is NULL, find their first_value (portfolio_value on their earli…</li>
+<li><a href="/questions/notion-habit-morning-meditation-build-full-calendar-seven.html">Notion SQL question (hard)</a>: For the habit &#x27;Morning Meditation&#x27;, build a full calendar of all seven days from 2026-08-01 through 2026-08-07 using a recursive CTE, then L…</li>
+<li><a href="/questions/ola-trips-table-sometimes-multiple-rows-tripid-logged.html">Ola SQL question (mid)</a>: The trips table sometimes has multiple rows for the same trip_id, logged because of app retries. For each trip_id, keep only the row with th…</li>
+<li><a href="15-office-tower.html">Game 15: Office Tower</a>, Self JOIN · LEFT self join · compare to manager</li>
+<li><a href="12-parcel-post.html">Game 12: Parcel Post</a>, Dates · strftime · julianday</li>
+<li><a href="17-outfit-mixer.html">Game 17: Outfit Mixer</a>, CROSS JOIN · filtered combos · missing pairs</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Assembly Line", "intro": "A derived table or a <code>WITH<\/code> block is a <b>temporary result<\/b> you build first and then query like a real table. Each station on this line turns its input rows into a pallet, and the next station only ever sees that pallet.", "tips": [["Why not WHERE total > 500?", "<code>total<\/code> only exists after GROUP BY. Wrapping it in a derived table (or HAVING) lets you filter on it."], ["CTE = named step", "<code>WITH paid AS (…)<\/code> gives the step a name. It reads top to bottom, like a recipe."], ["Chain them", "Later CTEs can read earlier ones: <code>avg_t<\/code> reads <code>totals<\/code>. Each is computed once, then reused."]], "tables": [{"name": "orders", "cols": ["id", "customer", "amount", "status"], "rows": [[1, "Ravi", 300, "paid"], [2, "Ravi", 250, "paid"], [3, "Neha", 120, "paid"], [4, "Arjun", 700, "refunded"], [5, "Neha", 90, "paid"], [6, "Arjun", 200, "paid"], [7, "Zoya", 650, "paid"], [8, "Zoya", 100, "pending"]]}], "levels": [{"diff": "easy", "title": "Big Spenders", "sql": "SELECT customer, total\nFROM (SELECT customer, SUM(amount) AS total\n      FROM orders\n      GROUP BY customer)\nWHERE total > 500;", "brief": "Station 1 (the inner query) sums every customer onto a pallet. Station 2 (the outer query) only sees the pallet and keeps totals above 500.", "cols": ["customer", "total"], "answer": [["Arjun", 900], ["Ravi", 550], ["Zoya", 750]], "ordered": false}, {"diff": "medium", "title": "Paid Orders Only", "sql": "WITH paid AS (\n  SELECT * FROM orders WHERE status = 'paid'\n)\nSELECT customer, COUNT(*) AS paid_orders\nFROM paid\nGROUP BY customer;", "brief": "The <code>paid<\/code> CTE is a quality-control station: refunded and pending orders are pulled off the line. The counting station only sees what made it onto the <code>paid<\/code> pallet.", "cols": ["customer", "paid_orders"], "answer": [["Arjun", 1], ["Neha", 2], ["Ravi", 2], ["Zoya", 1]], "ordered": false}, {"diff": "hard", "title": "Above the Average", "sql": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders WHERE status = 'paid'\n  GROUP BY customer\n),\navg_t AS (SELECT AVG(total) AS a FROM totals)\nSELECT customer, total\nFROM totals, avg_t\nWHERE total > a;", "brief": "Three stations. <code>totals<\/code> sums paid orders per customer, <code>avg_t<\/code> averages those totals into one number, then the last station keeps customers above it.", "cols": ["customer", "total"], "answer": [["Ravi", 550], ["Zoya", 650]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

@@ -12,9 +12,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/10-cake-studio.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/10-cake-studio.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Cake Studio: CASE WHEN · bucketing · conditional SUM", "description": "Learn SQL CASE WHEN expressions, bucketing with GROUP BY, and conditional aggregation with cakes.", "url": "https://www.tablenotfound.com/sql-games/10-cake-studio.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "CASE WHEN · bucketing · conditional SUM", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: CASE WHEN · bucketing · conditional SUM</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 10 · 3 levels, every result checked in SQLite</p>
+<p><code>CASE</code> is SQL's if/else. Each cake rolls into the CASE machine, which tries the <code>WHEN</code> branches <b>top to bottom</b> and stops at the first match. Use it to label rows, build buckets, or pivot counts into columns.</p>
+<p>Learn SQL CASE WHEN expressions, bucketing with GROUP BY, and conditional aggregation with cakes. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>orders</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>cake</th><th>kg</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>Choco Truffle</td><td>1</td><td>650</td></tr><tr><td>2</td><td>Red Velvet</td><td>2</td><td>1400</td></tr><tr><td>3</td><td>Black Forest</td><td>0.5</td><td>350</td></tr><tr><td>4</td><td>Pineapple</td><td>1</td><td>500</td></tr><tr><td>5</td><td>Butterscotch</td><td>3</td><td>1800</td></tr><tr><td>6</td><td>Rasmalai</td><td>1.5</td><td>1100</td></tr><tr><td>7</td><td>Vanilla</td><td>0.5</td><td>300</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Price Stickers</h3>
+<p>The CASE machine has three branches. A cake lights the <b>first</b> branch it satisfies and gets that sticker. Nothing matched? It falls to <code>ELSE</code>.</p>
+<pre><code>SELECT cake, price,
+       CASE WHEN price &gt;= 1000 THEN &#x27;Premium&#x27;
+            WHEN price &gt;= 500  THEN &#x27;Classic&#x27;
+            ELSE &#x27;Mini&#x27;
+       END AS tier
+FROM orders;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>cake</th><th>price</th><th>tier</th></tr></thead><tbody><tr><td>Choco Truffle</td><td>650</td><td>Classic</td></tr><tr><td>Red Velvet</td><td>1400</td><td>Premium</td></tr><tr><td>Black Forest</td><td>350</td><td>Mini</td></tr><tr><td>Pineapple</td><td>500</td><td>Classic</td></tr><tr><td>Butterscotch</td><td>1800</td><td>Premium</td></tr><tr><td>Rasmalai</td><td>1100</td><td>Premium</td></tr><tr><td>Vanilla</td><td>300</td><td>Mini</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Box by Size</h3>
+<p>The CASE label becomes a <b>group</b>. Cakes drop into the Party, Family or Solo box, and each box reports its count.</p>
+<pre><code>SELECT CASE WHEN kg &gt;= 1.5 THEN &#x27;Party&#x27;
+            WHEN kg &gt;= 1   THEN &#x27;Family&#x27;
+            ELSE &#x27;Solo&#x27;
+       END AS size_class,
+       COUNT(*) AS orders
+FROM orders
+GROUP BY size_class;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>size_class</th><th>orders</th></tr></thead><tbody><tr><td>Family</td><td>2</td></tr><tr><td>Party</td><td>3</td></tr><tr><td>Solo</td><td>2</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: One-Row Report</h3>
+<p>Conditional aggregation: every cake adds 1 to exactly one tally, and premium cakes also drop their price into the money bag. The whole table becomes <b>one row</b>.</p>
+<pre><code>SELECT SUM(CASE WHEN price &gt;= 1000 THEN 1 ELSE 0 END) AS premium,
+       SUM(CASE WHEN price &lt;  1000 THEN 1 ELSE 0 END) AS regular,
+       SUM(CASE WHEN price &gt;= 1000 THEN price ELSE 0 END) AS premium_revenue
+FROM orders;</code></pre>
+<p class="rcap">Result: 1 row, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>premium</th><th>regular</th><th>premium_revenue</th></tr></thead><tbody><tr><td>3</td><td>4</td><td>4300</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>First match wins.</b> Order your WHENs from strictest to loosest. A 1400 cake also passes <code>price &gt;= 500</code>, but it stops at Premium first.</li><li><b>ELSE is the safety net.</b> Without <code>ELSE</code>, a row matching no branch gets NULL.</li><li><b>Pivot with SUM(CASE…).</b> <code>SUM(CASE WHEN … THEN 1 ELSE 0 END)</code> counts matching rows. It turns categories into columns in a single row.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/meesho-reseller-calculate-net-revenue-total-value-deliver.html">Meesho SQL question (hard)</a>: For each reseller, calculate net revenue as the total value of delivered orders minus the total value of RTO (returned) orders. Only include…</li>
+<li><a href="/questions/netflix-tv-show-calculate-completion-percentage-users.html">netflix SQL question (mid)</a>: For each TV show, calculate the completion percentage based on users who started Episode 1 versus users who watched the final episode. Round…</li>
+<li><a href="/questions/notion-habit-morning-meditation-build-full-calendar-seven.html">Notion SQL question (hard)</a>: For the habit &#x27;Morning Meditation&#x27;, build a full calendar of all seven days from 2026-08-01 through 2026-08-07 using a recursive CTE, then L…</li>
+<li><a href="08-claw-arcade.html">Game 08: Claw Arcade</a>, DISTINCT · UNION · UNION ALL · EXCEPT</li>
+<li><a href="12-parcel-post.html">Game 12: Parcel Post</a>, Dates · strftime · julianday</li>
+<li><a href="14-assembly-line.html">Game 14: Assembly Line</a>, Derived tables · CTE · chained CTEs</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Cake Studio", "intro": "<code>CASE<\/code> is SQL's if/else. Each cake rolls into the CASE machine, which tries the <code>WHEN<\/code> branches <b>top to bottom<\/b> and stops at the first match. Use it to label rows, build buckets, or pivot counts into columns.", "tips": [["First match wins", "Order your WHENs from strictest to loosest. A 1400 cake also passes <code>price &gt;= 500<\/code>, but it stops at Premium first."], ["ELSE is the safety net", "Without <code>ELSE<\/code>, a row matching no branch gets NULL."], ["Pivot with SUM(CASE…)", "<code>SUM(CASE WHEN … THEN 1 ELSE 0 END)<\/code> counts matching rows. It turns categories into columns in a single row."]], "tables": [{"name": "orders", "cols": ["id", "cake", "kg", "price"], "rows": [[1, "Choco Truffle", 1, 650], [2, "Red Velvet", 2, 1400], [3, "Black Forest", 0.5, 350], [4, "Pineapple", 1, 500], [5, "Butterscotch", 3, 1800], [6, "Rasmalai", 1.5, 1100], [7, "Vanilla", 0.5, 300]]}], "levels": [{"diff": "easy", "title": "Price Stickers", "sql": "SELECT cake, price,\n       CASE WHEN price >= 1000 THEN 'Premium'\n            WHEN price >= 500  THEN 'Classic'\n            ELSE 'Mini'\n       END AS tier\nFROM orders;", "brief": "The CASE machine has three branches. A cake lights the <b>first<\/b> branch it satisfies and gets that sticker. Nothing matched? It falls to <code>ELSE<\/code>.", "cols": ["cake", "price", "tier"], "answer": [["Choco Truffle", 650, "Classic"], ["Red Velvet", 1400, "Premium"], ["Black Forest", 350, "Mini"], ["Pineapple", 500, "Classic"], ["Butterscotch", 1800, "Premium"], ["Rasmalai", 1100, "Premium"], ["Vanilla", 300, "Mini"]], "ordered": false}, {"diff": "medium", "title": "Box by Size", "sql": "SELECT CASE WHEN kg >= 1.5 THEN 'Party'\n            WHEN kg >= 1   THEN 'Family'\n            ELSE 'Solo'\n       END AS size_class,\n       COUNT(*) AS orders\nFROM orders\nGROUP BY size_class;", "brief": "The CASE label becomes a <b>group<\/b>. Cakes drop into the Party, Family or Solo box, and each box reports its count.", "cols": ["size_class", "orders"], "answer": [["Family", 2], ["Party", 3], ["Solo", 2]], "ordered": false}, {"diff": "hard", "title": "One-Row Report", "sql": "SELECT SUM(CASE WHEN price >= 1000 THEN 1 ELSE 0 END) AS premium,\n       SUM(CASE WHEN price <  1000 THEN 1 ELSE 0 END) AS regular,\n       SUM(CASE WHEN price >= 1000 THEN price ELSE 0 END) AS premium_revenue\nFROM orders;", "brief": "Conditional aggregation: every cake adds 1 to exactly one tally, and premium cakes also drop their price into the money bag. The whole table becomes <b>one row<\/b>.", "cols": ["premium", "regular", "premium_revenue"], "answer": [[3, 4, 4300]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

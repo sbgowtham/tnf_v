@@ -12,9 +12,59 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/33-phone-book.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/33-phone-book.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Phone Book: COALESCE chains · NULLIF · COUNT", "description": "Learn SQL COALESCE fallbacks, NULLIF to turn blanks into NULL, and how COUNT treats them.", "url": "https://www.tablenotfound.com/sql-games/33-phone-book.html", "learningResourceType": "interactive game", "educationalLevel": "Beginner", "teaches": "COALESCE chains · NULLIF · COUNT", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: COALESCE chains · NULLIF · COUNT</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 33 · 3 levels, every result checked in SQLite</p>
+<p>Contact data is messy: some phones are missing (NULL), some emails are <b>empty strings</b> that look filled but aren't. <code>COALESCE</code> picks the first value that exists; <code>NULLIF</code> turns fake values into real NULLs.</p>
+<p>Learn SQL COALESCE fallbacks, NULLIF to turn blanks into NULL, and how COUNT treats them. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>contacts</code> · 5 rows</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>mobile</th><th>work</th><th>email</th></tr></thead><tbody><tr><td>Arjun</td><td>98400</td><td class="null">NULL</td><td>arjun@x.in</td></tr><tr><td>Bina</td><td class="null">NULL</td><td>044-22</td><td></td></tr><tr><td>Chandru</td><td class="null">NULL</td><td class="null">NULL</td><td class="null">NULL</td></tr><tr><td>Divya</td><td>99001</td><td>080-11</td><td></td></tr><tr><td>Elan</td><td class="null">NULL</td><td>022-77</td><td>elan@x.in</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Best Number</h3>
+<p>The COALESCE machine tries mobile first, then work, then gives up with a fallback label.</p>
+<pre><code>SELECT name,
+       COALESCE(mobile, work, &#x27;no phone&#x27;) AS call_on
+FROM contacts;</code></pre>
+<p class="rcap">Result: 5 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>call_on</th></tr></thead><tbody><tr><td>Arjun</td><td>98400</td></tr><tr><td>Bina</td><td>044-22</td></tr><tr><td>Chandru</td><td>no phone</td></tr><tr><td>Divya</td><td>99001</td></tr><tr><td>Elan</td><td>022-77</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Missing Emails</h3>
+<p>Blank emails sneak past <code>IS NULL</code>. Run them through NULLIF first, and blanks and NULLs both count as missing.</p>
+<pre><code>SELECT name, NULLIF(email, &#x27;&#x27;) AS email
+FROM contacts
+WHERE NULLIF(email, &#x27;&#x27;) IS NULL;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>email</th></tr></thead><tbody><tr><td>Bina</td><td class="null">NULL</td></tr><tr><td>Chandru</td><td class="null">NULL</td></tr><tr><td>Divya</td><td class="null">NULL</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Contact Audit</h3>
+<p>Three counters. COUNT skips NULLs but happily counts blanks, so the "email column" count is inflated until NULLIF cleans it.</p>
+<pre><code>SELECT COUNT(email) AS email_column,
+       COUNT(NULLIF(email, &#x27;&#x27;)) AS real_emails,
+       COUNT(COALESCE(mobile, work)) AS reachable
+FROM contacts;</code></pre>
+<p class="rcap">Result: 1 row, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>email_column</th><th>real_emails</th><th>reachable</th></tr></thead><tbody><tr><td>4</td><td>2</td><td>4</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>COALESCE takes any number.</b> <code>COALESCE(mobile, work, 'no phone')</code> tries each in order and returns the first non-NULL.</li><li><b>&#x27;&#x27; is not NULL.</b> An empty string is a real value. <code>IS NULL</code> misses it, and <code>COUNT(email)</code> counts it.</li><li><b>NULLIF(x, y).</b> Returns NULL when x = y, else x. <code>NULLIF(email, '')</code> turns blanks into proper NULLs.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/amazon-customer-calculate-total-number-orders-order-amoun.html">Amazon SQL question (easy)</a>: For each customer, calculate the total number of orders and total order amount per month. Treat any NULL order_amount as 0. Return customer_…</li>
+<li><a href="/questions/duolingo-user-learningactivity-calculate-totalxp-sum-xpearn.html">Duolingo SQL question (mid)</a>: For each user in learning_activity, calculate total_xp as the sum of xp_earned (treating a NULL xp_earned, from a streak-freeze day, as 0). …</li>
+<li><a href="/questions/freshworks-leads-valid-wellformed-email-address-one-actually.html">Freshworks SQL question (hard)</a>: For leads that have a valid, well-formed email address (one that actually contains &#x27;@&#x27;), extract the domain — everything after the &#x27;@&#x27; — usi…</li>
+<li><a href="/blog/count-star-vs-count-column-null-trap.html">COUNT(*) vs COUNT(column)</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/nullif-sentinel-values-division-by-zero.html">NULLIF Explained</a> (guide on the TableNotFound blog)</li>
+<li><a href="35-coin-sorter.html">Game 35: Coin Sorter</a>, CAST · typeof · text vs number sorting</li>
+<li><a href="21-juice-bar.html">Game 21: Juice Bar</a>, Computed columns · ROUND · integer division</li>
+<li><a href="20-sign-painter.html">Game 20: Sign Painter</a>, TRIM · UPPER · LENGTH · SUBSTR · ||</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Phone Book", "intro": "Contact data is messy: some phones are missing (NULL), some emails are <b>empty strings<\/b> that look filled but aren't. <code>COALESCE<\/code> picks the first value that exists; <code>NULLIF<\/code> turns fake values into real NULLs.", "tips": [["COALESCE takes any number", "<code>COALESCE(mobile, work, 'no phone')<\/code> tries each in order and returns the first non-NULL."], ["'' is not NULL", "An empty string is a real value. <code>IS NULL<\/code> misses it, and <code>COUNT(email)<\/code> counts it."], ["NULLIF(x, y)", "Returns NULL when x = y, else x. <code>NULLIF(email, '')<\/code> turns blanks into proper NULLs."]], "tables": [{"name": "contacts", "cols": ["name", "mobile", "work", "email"], "rows": [["Arjun", "98400", null, "arjun@x.in"], ["Bina", null, "044-22", ""], ["Chandru", null, null, null], ["Divya", "99001", "080-11", ""], ["Elan", null, "022-77", "elan@x.in"]]}], "levels": [{"diff": "easy", "title": "Best Number", "sql": "SELECT name,\n       COALESCE(mobile, work, 'no phone') AS call_on\nFROM contacts;", "brief": "The COALESCE machine tries mobile first, then work, then gives up with a fallback label.", "cols": ["name", "call_on"], "answer": [["Arjun", "98400"], ["Bina", "044-22"], ["Chandru", "no phone"], ["Divya", "99001"], ["Elan", "022-77"]], "ordered": false}, {"diff": "medium", "title": "Missing Emails", "sql": "SELECT name, NULLIF(email, '') AS email\nFROM contacts\nWHERE NULLIF(email, '') IS NULL;", "brief": "Blank emails sneak past <code>IS NULL<\/code>. Run them through NULLIF first, and blanks and NULLs both count as missing.", "cols": ["name", "email"], "answer": [["Bina", null], ["Chandru", null], ["Divya", null]], "ordered": false}, {"diff": "hard", "title": "Contact Audit", "sql": "SELECT COUNT(email) AS email_column,\n       COUNT(NULLIF(email, '')) AS real_emails,\n       COUNT(COALESCE(mobile, work)) AS reachable\nFROM contacts;", "brief": "Three counters. COUNT skips NULLs but happily counts blanks, so the \"email column\" count is inflated until NULLIF cleans it.", "cols": ["email_column", "real_emails", "reachable"], "answer": [[4, 2, 4]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

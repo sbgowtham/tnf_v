@@ -12,9 +12,61 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/39-savings-jar.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/39-savings-jar.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Savings Jar: Running balance · CTE filter · summary", "description": "Learn SQL running balances with SUM OVER, finding overdrafts, and summarising a running total.", "url": "https://www.tablenotfound.com/sql-games/39-savings-jar.html", "learningResourceType": "interactive game", "educationalLevel": "Advanced", "teaches": "Running balance · CTE filter · summary", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: Running balance · CTE filter · summary</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 39 · 3 levels, every result checked in SQLite</p>
+<p>Money in, money out. A running SUM turns a list of transactions into a <b>balance</b> on every day. Then you can ask: when did the jar go negative, and how low did it get?</p>
+<p>Learn SQL running balances with SUM OVER, finding overdrafts, and summarising a running total. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>txns</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>day</th><th>note</th><th>amount</th></tr></thead><tbody><tr><td>1</td><td>Salary</td><td>500</td></tr><tr><td>2</td><td>Rent</td><td>-350</td></tr><tr><td>3</td><td>Groceries</td><td>-120</td></tr><tr><td>4</td><td>Bonus</td><td>80</td></tr><tr><td>5</td><td>Phone</td><td>-150</td></tr><tr><td>6</td><td>Refund</td><td>60</td></tr><tr><td>7</td><td>Trip</td><td>-90</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Running Balance</h3>
+<p>Each day drops its coins in or takes them out, and the jar shows the balance after every transaction.</p>
+<pre><code>SELECT day, note, amount,
+       SUM(amount) OVER (ORDER BY day) AS balance
+FROM txns;</code></pre>
+<p class="rcap">Result: 7 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>day</th><th>note</th><th>amount</th><th>balance</th></tr></thead><tbody><tr><td>1</td><td>Salary</td><td>500</td><td>500</td></tr><tr><td>2</td><td>Rent</td><td>-350</td><td>150</td></tr><tr><td>3</td><td>Groceries</td><td>-120</td><td>30</td></tr><tr><td>4</td><td>Bonus</td><td>80</td><td>110</td></tr><tr><td>5</td><td>Phone</td><td>-150</td><td>-40</td></tr><tr><td>6</td><td>Refund</td><td>60</td><td>20</td></tr><tr><td>7</td><td>Trip</td><td>-90</td><td>-70</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: In the Red</h3>
+<p>Compute the balance in a CTE, then keep only the days that ended below zero.</p>
+<pre><code>WITH b AS (
+  SELECT day, note, SUM(amount) OVER (ORDER BY day) AS balance
+  FROM txns
+)
+SELECT day, note, balance FROM b WHERE balance &lt; 0;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>day</th><th>note</th><th>balance</th></tr></thead><tbody><tr><td>5</td><td>Phone</td><td>-40</td></tr><tr><td>7</td><td>Trip</td><td>-70</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Jar Report</h3>
+<p>Summarise the whole timeline in one row: lowest point, highest point and how many days ended in the red.</p>
+<pre><code>WITH b AS (
+  SELECT day, SUM(amount) OVER (ORDER BY day) AS balance
+  FROM txns
+)
+SELECT MIN(balance) AS lowest,
+       MAX(balance) AS highest,
+       SUM(CASE WHEN balance &lt; 0 THEN 1 ELSE 0 END) AS days_in_red
+FROM b;</code></pre>
+<p class="rcap">Result: 1 row, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>lowest</th><th>highest</th><th>days_in_red</th></tr></thead><tbody><tr><td>-70</td><td>500</td><td>2</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>Running balance.</b> <code>SUM(amount) OVER (ORDER BY day)</code> adds every transaction up to the current one.</li><li><b>Filter after the window.</b> You can't put a window function in WHERE. Compute it in a CTE, then filter the CTE.</li><li><b>Summarise a window.</b> Aggregates over the CTE (<code>MIN</code>, <code>MAX</code>, conditional SUM) answer questions about the whole timeline.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/blog/group-by-vs-window-functions-collapsed-rows.html">GROUP BY vs Window Functions</a> (guide on the TableNotFound blog)</li>
+<li><a href="40-delivery-median.html">Game 40: Delivery Median</a>, Median with ROW_NUMBER + COUNT OVER</li>
+<li><a href="37-stock-ticker.html">Game 37: Stock Ticker</a>, LAG PARTITION BY · daily change · best day</li>
+<li><a href="41-relay-race.html">Game 41: Relay Race</a>, LAST_VALUE frame trap · full frame · NTH_VALUE</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Savings Jar", "intro": "Money in, money out. A running SUM turns a list of transactions into a <b>balance<\/b> on every day. Then you can ask: when did the jar go negative, and how low did it get?", "tips": [["Running balance", "<code>SUM(amount) OVER (ORDER BY day)<\/code> adds every transaction up to the current one."], ["Filter after the window", "You can't put a window function in WHERE. Compute it in a CTE, then filter the CTE."], ["Summarise a window", "Aggregates over the CTE (<code>MIN<\/code>, <code>MAX<\/code>, conditional SUM) answer questions about the whole timeline."]], "tables": [{"name": "txns", "cols": ["day", "note", "amount"], "rows": [[1, "Salary", 500], [2, "Rent", -350], [3, "Groceries", -120], [4, "Bonus", 80], [5, "Phone", -150], [6, "Refund", 60], [7, "Trip", -90]]}], "levels": [{"diff": "easy", "title": "Running Balance", "sql": "SELECT day, note, amount,\n       SUM(amount) OVER (ORDER BY day) AS balance\nFROM txns;", "brief": "Each day drops its coins in or takes them out, and the jar shows the balance after every transaction.", "cols": ["day", "note", "amount", "balance"], "answer": [[1, "Salary", 500, 500], [2, "Rent", -350, 150], [3, "Groceries", -120, 30], [4, "Bonus", 80, 110], [5, "Phone", -150, -40], [6, "Refund", 60, 20], [7, "Trip", -90, -70]], "ordered": false}, {"diff": "medium", "title": "In the Red", "sql": "WITH b AS (\n  SELECT day, note, SUM(amount) OVER (ORDER BY day) AS balance\n  FROM txns\n)\nSELECT day, note, balance FROM b WHERE balance < 0;", "brief": "Compute the balance in a CTE, then keep only the days that ended below zero.", "cols": ["day", "note", "balance"], "answer": [[5, "Phone", -40], [7, "Trip", -70]], "ordered": false}, {"diff": "hard", "title": "Jar Report", "sql": "WITH b AS (\n  SELECT day, SUM(amount) OVER (ORDER BY day) AS balance\n  FROM txns\n)\nSELECT MIN(balance) AS lowest,\n       MAX(balance) AS highest,\n       SUM(CASE WHEN balance < 0 THEN 1 ELSE 0 END) AS days_in_red\nFROM b;", "brief": "Summarise the whole timeline in one row: lowest point, highest point and how many days ended in the red.", "cols": ["lowest", "highest", "days_in_red"], "answer": [[-70, 500, 2]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script><script src="kit.js"></script>

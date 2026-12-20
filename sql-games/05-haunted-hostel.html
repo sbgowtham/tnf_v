@@ -12,9 +12,58 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/05-haunted-hostel.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/05-haunted-hostel.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Haunted Hostel: NULL · IS NULL · COALESCE · COUNT(col)", "description": "Learn SQL NULL handling: IS NULL, COALESCE, COUNT(*) vs COUNT(column) and AVG skipping NULLs.", "url": "https://www.tablenotfound.com/sql-games/05-haunted-hostel.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "NULL · IS NULL · COALESCE · COUNT(col)", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: NULL · IS NULL · COALESCE · COUNT(col)</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 05 · 3 levels, every result checked in SQLite</p>
+<p>In this hostel every <code>NULL</code> is a ghost 👻. It isn't zero and it isn't an empty string: it's "unknown". Some SQL tools can see ghosts (<code>IS NULL</code>, <code>COALESCE</code>, <code>COUNT(*)</code>); others walk straight through them.</p>
+<p>Learn SQL NULL handling: IS NULL, COALESCE, COUNT(*) vs COUNT(column) and AVG skipping NULLs. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>guests</code> · 6 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>name</th><th>room</th><th>email</th><th>nights</th></tr></thead><tbody><tr><td>1</td><td>Arun</td><td>101</td><td>arun@mail.in</td><td>3</td></tr><tr><td>2</td><td>Bela</td><td>102</td><td class="null">NULL</td><td>2</td></tr><tr><td>3</td><td>Chitra</td><td class="null">NULL</td><td>chitra@mail.in</td><td class="null">NULL</td></tr><tr><td>4</td><td>Dev</td><td>104</td><td class="null">NULL</td><td>5</td></tr><tr><td>5</td><td>Esha</td><td>105</td><td>esha@mail.in</td><td>1</td></tr><tr><td>6</td><td>Farid</td><td class="null">NULL</td><td class="null">NULL</td><td>4</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Ghost Detector</h3>
+<p>Guests walk past the ghost detector one at a time. <code>IS NULL</code> is the only test that can see a missing email.</p>
+<pre><code>SELECT name
+FROM guests
+WHERE email IS NULL;</code></pre>
+<p class="rcap">Result: 3 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Bela</td></tr><tr><td>Dev</td></tr><tr><td>Farid</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: Send Them to the Lobby</h3>
+<p>Two guests have no room (a ghost). The <code>COALESCE</code> vacuum swaps the ghost for a fallback value. Everyone else keeps their room.</p>
+<pre><code>SELECT name,
+       COALESCE(room, &#x27;LOBBY&#x27;) AS sleeps_in
+FROM guests;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>sleeps_in</th></tr></thead><tbody><tr><td>Arun</td><td>101</td></tr><tr><td>Bela</td><td>102</td></tr><tr><td>Chitra</td><td>LOBBY</td></tr><tr><td>Dev</td><td>104</td></tr><tr><td>Esha</td><td>105</td></tr><tr><td>Farid</td><td>LOBBY</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: The Ghost Census</h3>
+<p>Three turnstiles, three different answers. <code>COUNT(*)</code> counts bodies, <code>COUNT(email)</code> skips email ghosts, and <code>AVG(nights)</code> skips the nights ghost entirely.</p>
+<pre><code>SELECT COUNT(*) AS guests,
+       COUNT(email) AS with_email,
+       AVG(nights) AS avg_nights
+FROM guests;</code></pre>
+<p class="rcap">Result: 1 row, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>guests</th><th>with_email</th><th>avg_nights</th></tr></thead><tbody><tr><td>6</td><td>3</td><td>3.0</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>= NULL finds nothing.</b> <code>WHERE email = NULL</code> returns zero rows, because NULL = NULL is unknown. Always write <code>IS NULL</code>.</li><li><b>COALESCE = first non-NULL.</b> <code>COALESCE(room, 'LOBBY')</code> returns room if it exists, otherwise the fallback.</li><li><b>Aggregates skip ghosts.</b> <code>COUNT(email)</code> and <code>AVG(nights)</code> ignore NULLs, so AVG divides by 5, not 6.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/delhivery-awb-hub-pincode-every-shipment-pin-code-not-valid.html">Delhivery SQL question (mid)</a>: Return awb, hub and pincode for every shipment whose PIN code is NOT a valid Indian PIN code — valid means it matches GLOB &#x27;[1-9][0-9][0-9][…</li>
+<li><a href="/questions/razorpay-merchantname-razorpaymerchanttxns-compute-avgfee.html">Razorpay SQL question (mid)</a>: For each merchant_name in razorpay_merchant_txns, compute avg_fee as the average gateway_fee across transactions where a fee genuinely appli…</li>
+<li><a href="/questions/zerodha-account-zerodhaclients-where-accounttype-corporate.html">Zerodha SQL question (mid)</a>: For each account in zerodha_clients where account_type is &#x27;corporate&#x27;, return client_name and email for accounts that either use a personal …</li>
+<li><a href="/blog/count-star-vs-count-column-null-trap.html">COUNT(*) vs COUNT(column)</a> (guide on the TableNotFound blog)</li>
+<li><a href="04-train-yard.html">Game 04: Train Yard</a>, INNER JOIN · LEFT JOIN · anti-join</li>
+<li><a href="08-claw-arcade.html">Game 08: Claw Arcade</a>, DISTINCT · UNION · UNION ALL · EXCEPT</li>
+<li><a href="10-cake-studio.html">Game 10: Cake Studio</a>, CASE WHEN · bucketing · conditional SUM</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Haunted Hostel", "intro": "In this hostel every <code>NULL<\/code> is a ghost 👻. It isn't zero and it isn't an empty string: it's \"unknown\". Some SQL tools can see ghosts (<code>IS NULL<\/code>, <code>COALESCE<\/code>, <code>COUNT(*)<\/code>); others walk straight through them.", "tips": [["= NULL finds nothing", "<code>WHERE email = NULL<\/code> returns zero rows, because NULL = NULL is unknown. Always write <code>IS NULL<\/code>."], ["COALESCE = first non-NULL", "<code>COALESCE(room, 'LOBBY')<\/code> returns room if it exists, otherwise the fallback."], ["Aggregates skip ghosts", "<code>COUNT(email)<\/code> and <code>AVG(nights)<\/code> ignore NULLs, so AVG divides by 5, not 6."]], "tables": [{"name": "guests", "cols": ["id", "name", "room", "email", "nights"], "rows": [[1, "Arun", 101, "arun@mail.in", 3], [2, "Bela", 102, null, 2], [3, "Chitra", null, "chitra@mail.in", null], [4, "Dev", 104, null, 5], [5, "Esha", 105, "esha@mail.in", 1], [6, "Farid", null, null, 4]]}], "levels": [{"diff": "easy", "title": "Ghost Detector", "sql": "SELECT name\nFROM guests\nWHERE email IS NULL;", "brief": "Guests walk past the ghost detector one at a time. <code>IS NULL<\/code> is the only test that can see a missing email.", "cols": ["name"], "answer": [["Bela"], ["Dev"], ["Farid"]], "ordered": false}, {"diff": "medium", "title": "Send Them to the Lobby", "sql": "SELECT name,\n       COALESCE(room, 'LOBBY') AS sleeps_in\nFROM guests;", "brief": "Two guests have no room (a ghost). The <code>COALESCE<\/code> vacuum swaps the ghost for a fallback value. Everyone else keeps their room.", "cols": ["name", "sleeps_in"], "answer": [["Arun", 101], ["Bela", 102], ["Chitra", "LOBBY"], ["Dev", 104], ["Esha", 105], ["Farid", "LOBBY"]], "ordered": false}, {"diff": "hard", "title": "The Ghost Census", "sql": "SELECT COUNT(*) AS guests,\n       COUNT(email) AS with_email,\n       AVG(nights) AS avg_nights\nFROM guests;", "brief": "Three turnstiles, three different answers. <code>COUNT(*)<\/code> counts bodies, <code>COUNT(email)<\/code> skips email ghosts, and <code>AVG(nights)<\/code> skips the nights ghost entirely.", "cols": ["guests", "with_email", "avg_nights"], "answer": [[6, 3, 3.0]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

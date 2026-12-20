@@ -12,9 +12,64 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/04-train-yard.html">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/04-train-yard.html">
+<meta property="og:type" content="article">
+<meta name="author" content="Gowtham">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Train Yard: INNER JOIN · LEFT JOIN · anti-join", "description": "Learn SQL INNER JOIN, LEFT JOIN and the anti-join pattern by coupling wagons to engines.", "url": "https://www.tablenotfound.com/sql-games/04-train-yard.html", "learningResourceType": "interactive game", "educationalLevel": "Intermediate", "teaches": "INNER JOIN · LEFT JOIN · anti-join", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Gowtham", "sameAs": ["https://www.linkedin.com/in/sbgowtham/", "https://x.com/gowthamdata"]}, "isPartOf": {"@type": "WebSite", "name": "TableNotFound", "url": "https://www.tablenotfound.com/"}}</script>
 </head>
 <body>
-<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">This SQL game needs JavaScript to animate.</p></noscript>
+<noscript><p style="padding:40px;font-family:sans-serif;color:#fff">The animation needs JavaScript, but the full lesson is below.</p></noscript>
+<article class="lesson" id="lesson">
+<h2>Lesson: INNER JOIN · LEFT JOIN · anti-join</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · SQL Arcade game 04 · 3 levels, every result checked in SQLite</p>
+<p>A <code>JOIN</code> couples rows from two tables when the <code>ON</code> condition matches, here <code>wagons.engine_id = engines.id</code>. Watch which wagons find an engine, which engines stay alone, and what a <code>LEFT JOIN</code> does about it.</p>
+<p>Learn SQL INNER JOIN, LEFT JOIN and the anti-join pattern by coupling wagons to engines. Each level below shows the query, what it does, and the exact rows SQLite returns, so you can follow along even without the animation.</p>
+<h3>The data</h3>
+<p class="tname"><code>engines</code> · 4 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>name</th><th>line</th></tr></thead><tbody><tr><td>1</td><td>Rajdhani Red</td><td>North</td></tr><tr><td>2</td><td>Coastal Blue</td><td>South</td></tr><tr><td>3</td><td>Desert Gold</td><td>West</td></tr><tr><td>4</td><td>Hill Green</td><td>East</td></tr></tbody></table></div>
+<p class="tname"><code>wagons</code> · 7 rows</p>
+<div class="ltbl"><table><thead><tr><th>id</th><th>cargo</th><th>engine_id</th></tr></thead><tbody><tr><td>1</td><td>Coal</td><td>1</td></tr><tr><td>2</td><td>Tea</td><td>2</td></tr><tr><td>3</td><td>Steel</td><td>1</td></tr><tr><td>4</td><td>Salt</td><td>3</td></tr><tr><td>5</td><td>Mail</td><td class="null">NULL</td></tr><tr><td>6</td><td>Spice</td><td>2</td></tr><tr><td>7</td><td>Cotton</td><td>5</td></tr></tbody></table></div>
+<section class="llevel"><h3>Level 1 · Easy: Couple the Matches</h3>
+<p>Every wagon rolls to the switch and looks for the engine with <code>id = engine_id</code>. Matched wagons couple up; the others are dropped.</p>
+<pre><code>SELECT w.cargo, e.name
+FROM wagons w
+JOIN engines e
+  ON w.engine_id = e.id;</code></pre>
+<p class="rcap">Result: 5 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>cargo</th><th>name</th></tr></thead><tbody><tr><td>Coal</td><td>Rajdhani Red</td></tr><tr><td>Tea</td><td>Coastal Blue</td></tr><tr><td>Steel</td><td>Rajdhani Red</td></tr><tr><td>Salt</td><td>Desert Gold</td></tr><tr><td>Spice</td><td>Coastal Blue</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 2 · Medium: No Engine Left Behind</h3>
+<p>Engines are now the <b>left</b> table. Every engine must appear at least once, so an engine with no wagons is paired with NULL.</p>
+<pre><code>SELECT e.name, w.cargo
+FROM engines e
+LEFT JOIN wagons w
+  ON w.engine_id = e.id;</code></pre>
+<p class="rcap">Result: 6 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>name</th><th>cargo</th></tr></thead><tbody><tr><td>Rajdhani Red</td><td>Coal</td></tr><tr><td>Rajdhani Red</td><td>Steel</td></tr><tr><td>Coastal Blue</td><td>Spice</td></tr><tr><td>Coastal Blue</td><td>Tea</td></tr><tr><td>Desert Gold</td><td>Salt</td></tr><tr><td>Hill Green</td><td class="null">NULL</td></tr></tbody></table></div>
+</section>
+<section class="llevel"><h3>Level 3 · Hard: Lost &amp; Found</h3>
+<p>Find the orphan wagons. A <code>LEFT JOIN</code> keeps every wagon; those that found no engine get <code>e.id = NULL</code>, and <code>WHERE e.id IS NULL</code> keeps only them.</p>
+<pre><code>SELECT w.cargo
+FROM wagons w
+LEFT JOIN engines e
+  ON w.engine_id = e.id
+WHERE e.id IS NULL;</code></pre>
+<p class="rcap">Result: 2 rows, in no guaranteed order (there is no top-level ORDER BY).</p>
+<div class="ltbl"><table><thead><tr><th>cargo</th></tr></thead><tbody><tr><td>Mail</td></tr><tr><td>Cotton</td></tr></tbody></table></div>
+</section>
+<h3>Remember</h3><ul class="ltips"><li><b>INNER JOIN keeps matches only.</b> Mail (<code>engine_id NULL</code>) and Cotton (engine 5 doesn't exist) vanish. So does Hill Green, which has no wagons.</li><li><b>LEFT JOIN keeps every left row.</b> Engines is on the left, so every engine appears. Hill Green gets a <b>NULL ghost wagon</b> instead of disappearing.</li><li><b>The anti-join.</b> <code>LEFT JOIN … WHERE right.id IS NULL</code> finds rows with <b>no</b> partner. It is the classic "orphans" query.</li></ul>
+<h3>Keep practising</h3><ul class="lrel">
+<li><a href="/questions/blinkit-productname-every-product-blinkitproducts-supplier.html">Blinkit SQL question (hard)</a>: Return the product_name of every product in blinkit_products whose supplier_id has never appeared in blinkit_quality_flags — meaning that su…</li>
+<li><a href="/questions/cred-user-find-every-reward-category-they-not-successfu.html">CRED SQL question (mid)</a>: For each user, find every reward category they have NOT successfully redeemed any points in this month — meaning either they have no redempt…</li>
+<li><a href="/questions/notion-habit-morning-meditation-build-full-calendar-seven.html">Notion SQL question (hard)</a>: For the habit &#x27;Morning Meditation&#x27;, build a full calendar of all seven days from 2026-08-01 through 2026-08-07 using a recursive CTE, then L…</li>
+<li><a href="/blog/in-vs-exists-vs-join.html">IN vs EXISTS vs JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="/blog/left-join-where-clause-trap.html">LEFT JOIN vs INNER JOIN</a> (guide on the TableNotFound blog)</li>
+<li><a href="05-haunted-hostel.html">Game 05: Haunted Hostel</a>, NULL · IS NULL · COALESCE · COUNT(col)</li>
+<li><a href="08-claw-arcade.html">Game 08: Claw Arcade</a>, DISTINCT · UNION · UNION ALL · EXCEPT</li>
+<li><a href="10-cake-studio.html">Game 10: Cake Studio</a>, CASE WHEN · bucketing · conditional SUM</li>
+</ul>
+</article>
 <script type="application/json" id="game-data">{"title": "Train Yard", "intro": "A <code>JOIN<\/code> couples rows from two tables when the <code>ON<\/code> condition matches, here <code>wagons.engine_id = engines.id<\/code>. Watch which wagons find an engine, which engines stay alone, and what a <code>LEFT JOIN<\/code> does about it.", "tips": [["INNER JOIN keeps matches only", "Mail (<code>engine_id NULL<\/code>) and Cotton (engine 5 doesn't exist) vanish. So does Hill Green, which has no wagons."], ["LEFT JOIN keeps every left row", "Engines is on the left, so every engine appears. Hill Green gets a <b>NULL ghost wagon<\/b> instead of disappearing."], ["The anti-join", "<code>LEFT JOIN … WHERE right.id IS NULL<\/code> finds rows with <b>no<\/b> partner. It is the classic \"orphans\" query."]], "tables": [{"name": "engines", "cols": ["id", "name", "line"], "rows": [[1, "Rajdhani Red", "North"], [2, "Coastal Blue", "South"], [3, "Desert Gold", "West"], [4, "Hill Green", "East"]]}, {"name": "wagons", "cols": ["id", "cargo", "engine_id"], "rows": [[1, "Coal", 1], [2, "Tea", 2], [3, "Steel", 1], [4, "Salt", 3], [5, "Mail", null], [6, "Spice", 2], [7, "Cotton", 5]]}], "levels": [{"diff": "easy", "title": "Couple the Matches", "sql": "SELECT w.cargo, e.name\nFROM wagons w\nJOIN engines e\n  ON w.engine_id = e.id;", "brief": "Every wagon rolls to the switch and looks for the engine with <code>id = engine_id<\/code>. Matched wagons couple up; the others are dropped.", "tables": ["wagons", "engines"], "cols": ["cargo", "name"], "answer": [["Coal", "Rajdhani Red"], ["Tea", "Coastal Blue"], ["Steel", "Rajdhani Red"], ["Salt", "Desert Gold"], ["Spice", "Coastal Blue"]], "ordered": false}, {"diff": "medium", "title": "No Engine Left Behind", "sql": "SELECT e.name, w.cargo\nFROM engines e\nLEFT JOIN wagons w\n  ON w.engine_id = e.id;", "brief": "Engines are now the <b>left<\/b> table. Every engine must appear at least once, so an engine with no wagons is paired with NULL.", "tables": ["engines", "wagons"], "cols": ["name", "cargo"], "answer": [["Rajdhani Red", "Coal"], ["Rajdhani Red", "Steel"], ["Coastal Blue", "Spice"], ["Coastal Blue", "Tea"], ["Desert Gold", "Salt"], ["Hill Green", null]], "ordered": false}, {"diff": "hard", "title": "Lost & Found", "sql": "SELECT w.cargo\nFROM wagons w\nLEFT JOIN engines e\n  ON w.engine_id = e.id\nWHERE e.id IS NULL;", "brief": "Find the orphan wagons. A <code>LEFT JOIN<\/code> keeps every wagon; those that found no engine get <code>e.id = NULL<\/code>, and <code>WHERE e.id IS NULL<\/code> keeps only them.", "tables": ["wagons", "engines"], "cols": ["cargo"], "answer": [["Mail"], ["Cotton"]], "ordered": false}]}</script>
 <script src="list.js"></script>
 <script src="engine.js"></script>

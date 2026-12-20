@@ -12,6 +12,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🕹️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade.css">
+<link rel="canonical" href="https://www.tablenotfound.com/sql-games/">
+<meta property="og:url" content="https://www.tablenotfound.com/sql-games/">
+<meta name="author" content="Gowtham">
 </head>
 <body>
 <header class="topbar">
@@ -24,8 +27,8 @@
     <div class="logo">SQL<br>ARCADE</div>
     <p>Every <b>row</b> is a token. Every <b>clause</b> is a machine. Pick a game, call the row count before the query runs, then watch the rows prove you right (or wrong). Every result is checked against real SQLite.</p>
     <div class="hub-stats">
-      <span class="chip"><b id="ngames">20</b> games</span><span class="chip"><b id="nlevels">60</b> levels · easy / medium / hard</span>
-      <span class="chip"><b id="cleared">0</b> / <span id="nlevels2">60</span> cleared</span><span class="chip">live SQLite playground in every game</span>
+      <span class="chip"><b id="ngames">60</b> games</span><span class="chip"><b id="nlevels">180</b> levels · easy / medium / hard</span>
+      <span class="chip"><b id="cleared">0</b> / <span id="nlevels2">180</span> cleared</span><span class="chip">live SQLite playground in every game</span>
     </div>
   </section>
   <div class="filters" id="filters">
@@ -35,6 +38,83 @@
     <button class="filter" data-t="Advanced" type="button">Advanced</button>
   </div>
   <div class="grid" id="grid"></div>
+<!--CATALOG-->
+<article class="lesson hub-about" id="about-arcade">
+<h2>About SQL Arcade</h2>
+<p class="byline">By <a href="/about.html">Gowtham</a> · part of <a href="/">TableNotFound</a> · 60 games, 180 levels</p>
+<p>SQL is easy to read and hard to picture. You can write <code>GROUP BY</code> or <code>ROW_NUMBER() OVER (PARTITION BY …)</code> for months without a clear picture of what happens to the rows. SQL Arcade draws that picture. Each game turns one idea into a small machine: rows become tokens, and every clause is a station they pass through. A <code>WHERE</code> is a gate that drops rows, a <code>JOIN</code> couples matching wagons, a window function hands every row a note without collapsing it.</p>
+<h3>How a game works</h3>
+<p>Every game has three levels: <b>easy</b>, <b>medium</b> and <b>hard</b>. Before a level runs you guess how many rows it will return. Then the query types itself out and the animation shows each row moving through it. The result table fills in as rows arrive, and the page checks it against the answer real SQLite gives for the same query on the same data. Below each game is a live SQLite playground with the same tables, so you can change the query and see what breaks, plus a written lesson that walks through all three levels.</p>
+<p>The hard levels are built around mistakes that give wrong answers without raising an error: <code>NOT IN</code> with a NULL, the <code>LAST_VALUE</code> default frame, <code>LIMIT 1</code> hiding a tie, an <code>UPDATE</code> missing its <code>WHERE</code>. Each one is a bug that can reach a real report without anyone noticing.</p>
+<h3>All games</h3>
+<h4>Beginner</h4><p>Filtering, sorting, grouping and the first joins. Start here if SELECT is new to you.</p><ul class="lrel">
+<li><a href="01-pizza-patrol.html">01. Pizza Patrol</a>: WHERE · AND · OR · IN · BETWEEN. Learn SQL WHERE, AND, OR, IN and BETWEEN by watching pizzas pass scanner gates on a conveyor belt.</li>
+<li><a href="02-baggage-claim.html">02. Baggage Claim</a>: ORDER BY · multi-key · LIMIT · OFFSET. Learn SQL ORDER BY, multi-column sorting, LIMIT and OFFSET with suitcases on an airport carousel.</li>
+<li><a href="03-candy-factory.html">03. Candy Factory</a>: GROUP BY · COUNT · SUM · AVG · HAVING. Learn SQL GROUP BY, COUNT, SUM, AVG and HAVING as a robot sorts candies into colour jars.</li>
+<li><a href="11-badge-scanner.html">11. Badge Scanner</a>: LIKE · % and _ wildcards · NOT LIKE. Learn SQL LIKE pattern matching with % and _ wildcards and NOT LIKE using conference badges.</li>
+<li><a href="13-fishing-derby.html">13. Fishing Derby</a>: MIN · MAX · COUNT(DISTINCT) · GROUP BY 2 cols. Learn SQL MIN, MAX, COUNT(DISTINCT) and GROUP BY on two columns at a fishing derby.</li>
+<li><a href="19-library-desk.html">19. Library Desk</a>: INSERT · UPDATE · DELETE. Learn SQL INSERT, UPDATE and DELETE by changing a library shelf and reading it back with SELECT.</li>
+<li><a href="20-sign-painter.html">20. Sign Painter</a>: TRIM · UPPER · LENGTH · SUBSTR · ||. Learn SQL string functions TRIM, UPPER, LOWER, LENGTH, SUBSTR and || concatenation by cleaning messy shop names.</li>
+<li><a href="21-juice-bar.html">21. Juice Bar</a>: Computed columns · ROUND · integer division. Learn SQL computed columns, arithmetic, ROUND and the integer division trap at a juice bar.</li>
+<li><a href="33-phone-book.html">33. Phone Book</a>: COALESCE chains · NULLIF · COUNT. Learn SQL COALESCE fallbacks, NULLIF to turn blanks into NULL, and how COUNT treats them.</li>
+<li><a href="35-coin-sorter.html">35. Coin Sorter</a>: CAST · typeof · text vs number sorting. Learn SQL CAST and type affinity: why numbers stored as text sort wrong and how CAST fixes it.</li>
+<li><a href="55-window-display.html">55. Window Display</a>: CREATE VIEW · live views · views in subqueries. Learn SQL views: CREATE VIEW as a saved query, views reflecting base-table changes, and querying a view like a table.</li>
+<li><a href="57-grade-calculator.html">57. Grade Calculator</a>: Weighted average · SUM(x*w)/SUM(w) · HAVING. Learn weighted averages in SQL with SUM(x * w) / SUM(w), how they differ from AVG, and filtering with HAVING.</li>
+<li><a href="59-email-domains.html">59. Email Domains</a>: INSTR · SUBSTR · LOWER/TRIM · REPLACE. Learn SQL string parsing with INSTR and SUBSTR, cleaning with LOWER and TRIM, grouping by domain, and REPLACE.</li>
+</ul>
+<h4>Intermediate</h4><p>Every kind of JOIN, NULL handling, subqueries, CTEs, dates and strings.</p><ul class="lrel">
+<li><a href="04-train-yard.html">04. Train Yard</a>: INNER JOIN · LEFT JOIN · anti-join. Learn SQL INNER JOIN, LEFT JOIN and the anti-join pattern by coupling wagons to engines.</li>
+<li><a href="05-haunted-hostel.html">05. Haunted Hostel</a>: NULL · IS NULL · COALESCE · COUNT(col). Learn SQL NULL handling: IS NULL, COALESCE, COUNT(*) vs COUNT(column) and AVG skipping NULLs.</li>
+<li><a href="08-claw-arcade.html">08. Claw Arcade</a>: DISTINCT · UNION · UNION ALL · EXCEPT. Learn SQL DISTINCT, UNION vs UNION ALL, and EXCEPT with toys from two claw machines.</li>
+<li><a href="10-cake-studio.html">10. Cake Studio</a>: CASE WHEN · bucketing · conditional SUM. Learn SQL CASE WHEN expressions, bucketing with GROUP BY, and conditional aggregation with cakes.</li>
+<li><a href="12-parcel-post.html">12. Parcel Post</a>: Dates · strftime · julianday. Learn SQL date handling: comparing ISO dates, strftime to group by month, julianday to measure days between dates.</li>
+<li><a href="14-assembly-line.html">14. Assembly Line</a>: Derived tables · CTE · chained CTEs. Learn SQL derived tables (subquery in FROM), CTEs with WITH, and chained CTEs as factory stations.</li>
+<li><a href="15-office-tower.html">15. Office Tower</a>: Self JOIN · LEFT self join · compare to manager. Learn SQL self joins: joining a table to itself to pair employees with their managers.</li>
+<li><a href="17-outfit-mixer.html">17. Outfit Mixer</a>: CROSS JOIN · filtered combos · missing pairs. Learn SQL CROSS JOIN: every combination of two tables, filtered combos, and finding combinations that never happened.</li>
+<li><a href="22-guest-list.html">22. Guest List</a>: IN · NOT IN NULL trap · NOT EXISTS. Learn SQL IN vs NOT IN with subqueries and the NULL trap, and why NOT EXISTS is safer.</li>
+<li><a href="23-pet-shelter.html">23. Pet Shelter</a>: EXISTS · NOT EXISTS · scalar subquery. Learn SQL EXISTS and NOT EXISTS correlated subqueries with animal shelters.</li>
+<li><a href="24-school-merger.html">24. School Merger</a>: LEFT · RIGHT · FULL OUTER JOIN. Learn SQL LEFT JOIN, RIGHT JOIN and FULL OUTER JOIN as two schools merge their rosters.</li>
+<li><a href="25-movie-night.html">25. Movie Night</a>: 3-table JOINs · filter across tables. Learn SQL multi-table joins: chaining three tables with JOIN and filtering the result.</li>
+<li><a href="26-food-trucks.html">26. Food Trucks</a>: LEFT JOIN + GROUP BY · COUNT(*) vs COUNT(col). Learn SQL LEFT JOIN with GROUP BY, and why COUNT(*) vs COUNT(column) matters for zero counts.</li>
+<li><a href="27-weather-station.html">27. Weather Station</a>: HAVING · aggregate FILTER (WHERE …). Learn SQL GROUP BY with HAVING and aggregate FILTER clauses using weather readings.</li>
+<li><a href="32-bus-depot.html">32. Bus Depot</a>: UNION ALL unpivot · UNION dedup. Learn SQL UNION ALL to unpivot columns into rows, aggregate the result, and how UNION removes duplicates.</li>
+<li><a href="34-band-lineup.html">34. Band Lineup</a>: GROUP_CONCAT · ORDER BY inside · DISTINCT. Learn SQL GROUP_CONCAT to combine strings per group, with ORDER BY inside the aggregate and DISTINCT.</li>
+<li><a href="36-gym-membership.html">36. Gym Membership</a>: date() modifiers · +N days · julianday. Learn SQL date arithmetic: date() modifiers to add days, comparing dates, and days remaining with julianday.</li>
+<li><a href="38-leaderboard.html">38. Leaderboard</a>: INSERT OR IGNORE · ON CONFLICT DO UPDATE. Learn SQL upserts: INSERT OR IGNORE and INSERT … ON CONFLICT DO UPDATE with a game leaderboard.</li>
+<li><a href="43-report-card.html">43. Report Card</a>: Pivot · MAX(CASE …) · GROUP BY. Learn to pivot rows into columns in SQL with CASE WHEN inside MAX and GROUP BY.</li>
+<li><a href="45-coffee-club.html">45. Coffee Club</a>: First visit MIN · cohorts · returning customers. Learn SQL cohort basics: first visit with MIN, grouping customers by first month, and finding returning customers.</li>
+<li><a href="46-app-funnel.html">46. App Funnel</a>: COUNT(DISTINCT) · funnel order · conversion %. Learn SQL funnel analysis: COUNT(DISTINCT) per step, custom sort order with CASE, and conversion percentages.</li>
+<li><a href="47-flavor-poll.html">47. Flavor Poll</a>: Mode · LIMIT 1 tie trap · HAVING = MAX. Learn to find the mode in SQL: GROUP BY with ORDER BY COUNT, the LIMIT 1 tie trap, and HAVING with MAX for all winners.</li>
+<li><a href="52-playlist-match.html">52. Playlist Match</a>: INTERSECT · EXCEPT · symmetric difference. Learn SQL INTERSECT, EXCEPT and symmetric difference by comparing two playlists.</li>
+<li><a href="53-price-tags.html">53. Price Tags</a>: UPDATE with CASE · correlated UPDATE · NULL trap. Learn SQL UPDATE with CASE, UPDATE with a correlated subquery, and the NULL trap of an UPDATE without WHERE.</li>
+<li><a href="54-cleanup-crew.html">54. Cleanup Crew</a>: DELETE duplicates · keep MIN/MAX · orphans. Learn to delete duplicate rows in SQL keeping MIN or MAX id, and to remove orphan rows with NOT EXISTS.</li>
+<li><a href="56-bank-vault.html">56. Bank Vault</a>: BEGIN · COMMIT · ROLLBACK · SAVEPOINT. Learn SQL transactions: BEGIN and COMMIT, ROLLBACK to undo, and SAVEPOINT for partial rollback.</li>
+</ul>
+<h4>Advanced</h4><p>Window functions and frames, recursion, analytics patterns, data changes and transactions.</p><ul class="lrel">
+<li><a href="06-rocket-rankings.html">06. Rocket Rankings</a>: ROW_NUMBER · RANK · DENSE_RANK · PARTITION BY. Learn SQL window ranking functions ROW_NUMBER, RANK, DENSE_RANK and PARTITION BY with rockets.</li>
+<li><a href="07-cargo-river.html">07. Cargo River</a>: SUM OVER · LAG · moving average frames. Learn SQL running totals with SUM OVER, LAG for day-over-day change, and moving averages with window frames.</li>
+<li><a href="09-spy-agency.html">09. Spy Agency</a>: Scalar subquery · IN (subquery) · correlated. Learn SQL subqueries: scalar subqueries, IN (subquery) and correlated subqueries with secret agents.</li>
+<li><a href="16-rescue-tower.html">16. Rescue Tower</a>: WITH RECURSIVE · anchor + recursive step. Learn SQL recursive CTEs with WITH RECURSIVE: anchor member, recursive member and stop condition.</li>
+<li><a href="18-marathon-finish.html">18. Marathon Finish</a>: NTILE · LEAD · FIRST_VALUE. Learn SQL window functions NTILE, LEAD and FIRST_VALUE with marathon runners.</li>
+<li><a href="28-exam-hall.html">28. Exam Hall</a>: PERCENT_RANK · CUME_DIST · top X%. Learn SQL PERCENT_RANK and CUME_DIST window functions with exam scores.</li>
+<li><a href="29-pie-shop.html">29. Pie Shop</a>: SUM OVER () · PARTITION BY · % of total. Learn SQL SUM OVER with and without PARTITION BY to compute totals and percent of total.</li>
+<li><a href="30-streak-tracker.html">30. Streak Tracker</a>: Gaps &amp; islands · day − ROW_NUMBER(). Learn the SQL gaps-and-islands trick: day minus ROW_NUMBER to find consecutive streaks.</li>
+<li><a href="31-sensor-logs.html">31. Sensor Logs</a>: Dedup · ROW_NUMBER per partition · HAVING COUNT &gt; 1. Learn SQL de-duplication: ROW_NUMBER per partition to keep the latest row, and GROUP BY HAVING to find duplicates.</li>
+<li><a href="37-stock-ticker.html">37. Stock Ticker</a>: LAG PARTITION BY · daily change · best day. Learn SQL LAG with PARTITION BY for day-over-day change per stock, and finding each stock&#x27;s best day.</li>
+<li><a href="39-savings-jar.html">39. Savings Jar</a>: Running balance · CTE filter · summary. Learn SQL running balances with SUM OVER, finding overdrafts, and summarising a running total.</li>
+<li><a href="40-delivery-median.html">40. Delivery Median</a>: Median with ROW_NUMBER + COUNT OVER. Learn how to compute a median in SQL with ROW_NUMBER and COUNT window functions, for odd and even row counts.</li>
+<li><a href="41-relay-race.html">41. Relay Race</a>: LAST_VALUE frame trap · full frame · NTH_VALUE. Learn the SQL LAST_VALUE default-frame trap, full window frames, and NTH_VALUE with relay teams.</li>
+<li><a href="42-pancake-stack.html">42. Pancake Stack</a>: RANGE vs ROWS frames · ties · RANGE offsets. Learn SQL window frames: default RANGE with ties, explicit ROWS frames, and RANGE with numeric offsets.</li>
+<li><a href="44-talent-show.html">44. Talent Show</a>: Top-N per group · RANK vs ROW_NUMBER ties. Learn top-N per group in SQL with RANK and ROW_NUMBER, and how ties change the result.</li>
+<li><a href="48-arcade-sessions.html">48. Arcade Sessions</a>: Sessionization · LAG gap · running SUM of flags. Learn SQL sessionization: LAG to measure gaps, a CASE flag for new sessions, and a running SUM to number them.</li>
+<li><a href="49-room-booking.html">49. Room Booking</a>: Overlapping intervals · self join · NOT EXISTS. Learn SQL overlapping intervals: self joins with the a.start &lt; b.end AND b.start &lt; a.end test, LEFT JOIN clashes, and NOT EXISTS.</li>
+<li><a href="50-folder-tree.html">50. Folder Tree</a>: Recursive paths · depth · subtree SUM. Learn recursive CTEs on hierarchies: building full paths, depth filters, and totalling a subtree.</li>
+<li><a href="51-bakery-calendar.html">51. Bakery Calendar</a>: Date spine · recursive dates · LEFT JOIN zeros. Learn to fill missing dates in SQL: a recursive date spine, LEFT JOIN with COALESCE, and counting zero days.</li>
+<li><a href="58-order-receipts.html">58. Order Receipts</a>: JSON · json_extract · -&gt;&gt; · json_each. Learn SQLite JSON functions: json_extract, the -&gt;&gt; operator, and json_each to turn a JSON array into rows.</li>
+<li><a href="60-election-night.html">60. Election Night</a>: printf % share · winners per group · LEAD margin. Learn SQL vote share with printf formatting, winners per group with RANK, and winning margins with LEAD.</li>
+</ul>
+<p>Want written practice next? Try the <a href="/">company-style SQL questions</a> or the <a href="/blog/left-join-where-clause-trap.html">SQL guides on the blog</a>.</p></article>
+<!--/CATALOG-->
 </main>
 <footer><div class="follow">Made by <b>Gowtham</b> · follow for daily SQL &amp; data engineering: <a href="https://www.linkedin.com/in/sbgowtham/" target="_blank" rel="noopener">LinkedIn · sbgowtham</a> · <a href="https://x.com/gowthamdata" target="_blank" rel="noopener">X · @gowthamdata</a></div>Part of <a href="/">TableNotFound</a>, the free in-browser SQL practice site. All names and data are fictional.</footer>
 <script src="list.js"></script>
