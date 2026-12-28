@@ -1263,6 +1263,22 @@
   #lpNext.blink{animation:nextBlink .8s ease-in-out infinite;background:var(--lime)}
   .qfinal{opacity:.45;transition:opacity .3s}
   .qfinal.q-on{opacity:1;box-shadow:5px 5px 0 var(--ink)}
+
+  /* phone app fits with animation: 3 columns, everything visible together */
+  .lp-body{grid-template-columns:minmax(0,1.05fr) minmax(0,.8fr) 340px}
+  .lp-phone-wrap{max-width:340px;margin:0;padding:16px;background:var(--paper);border-left:var(--border)}
+  .lp-phone-wrap .phone{max-width:320px;width:100%;margin:0 auto}
+  .lp-phone-wrap .app-body{min-height:300px}
+  @media (max-width:1100px){
+    .lp-body{grid-template-columns:minmax(0,1fr) 320px}
+    .lp-side{grid-column:1/-1;order:3}
+    .lp-phone-wrap{order:2}
+    .lp-stage{order:1}
+  }
+  @media (max-width:700px){
+    .lp-body{grid-template-columns:minmax(0,1fr)}
+    .lp-phone-wrap{border-left:none;border-bottom:var(--border);max-width:none}
+  }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
 </head>
@@ -1331,7 +1347,7 @@
         </div>
         <div class="lp-table-card" id="lpTable2" style="display:none"></div>
         <div class="lp-result" id="lpResult"></div>
-        <div class="lp-phone-wrap"><p class="phone-label" id="lpPhoneLabel">Customer-ku enna theriyum</p><div class="phone"><div class="notch"></div><div id="lpPhone"></div></div></div>
+        
       </div>
       <div class="lp-side">
         <p class="lp-scen" id="lpScen"></p>
@@ -1347,6 +1363,7 @@
           <div class="lp-interview"><span class="mono" id="lpInterviewLabel">Say it in the interview</span><span id="lpInterview"></span></div>
         </div>
       </div>
+      <div class="lp-phone-wrap"><p class="phone-label" id="lpPhoneLabel">Customer-ku enna theriyum</p><div class="phone"><div class="notch"></div><div id="lpPhone"></div></div></div>
     </div>
         <div class="lp-controls lp-stickybar">
           <button type="button" class="lp-btn" id="lpBack">&larr; <span id="lpBackLabel">Back</span></button>
@@ -3583,7 +3600,7 @@ function renderLessonPlayer(rebuild){
   $("lpXp").textContent=h.lessonXp+": "+lpXpTotal;
   $("lpScen").innerHTML=LT(les.scen);
   $("lpBackLabel").textContent=h.lpBack;
-  $("lpNextLabel").textContent=h.lpNext;
+  $("lpNextLabel").textContent="Next — click pannunga";
   $("lpReplayLabel").textContent="Start animation";
   $("lpSpeedSlow").textContent=h.slow;
   $("lpSpeedNormal").textContent=h.normal;
