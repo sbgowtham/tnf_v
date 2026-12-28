@@ -1237,13 +1237,23 @@
   .qstep code{display:block;font-family:var(--mono);font-weight:700;background:#141310;color:#a8e10c;padding:6px 8px;margin-bottom:6px;white-space:pre-wrap;word-break:break-word}
   .qstep p{margin:0;line-height:1.45}
   .qrun{border:3px solid var(--ink);background:var(--lime-soft);padding:12px}
-  .qrun textarea{width:100%;box-sizing:border-box;min-height:96px;font-family:var(--mono);font-size:.95rem;padding:10px;border:3px solid var(--ink);background:#141310;color:#fff}
+  .qrun textarea{width:100%;box-sizing:border-box;min-height:190px;font-family:var(--mono);font-size:1.08rem;line-height:1.55;padding:14px;border:3px solid var(--ink);background:#141310;color:#fff}
   .qrun .run-btn{margin-top:10px;background:var(--lime);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-weight:800;font-size:1rem;padding:12px 22px;cursor:pointer}
   .qrun .run-out{margin-top:10px;overflow-x:auto}
   .qrun table{border-collapse:collapse;background:#fff}
   .qrun th,.qrun td{border:2px solid var(--ink);padding:6px 10px;font-family:var(--mono);font-size:.85rem;text-align:left}
   .qrun th{background:var(--yellow)}
   .qrun .err{background:#ffe1e1;border:3px solid var(--ink);padding:10px;font-family:var(--mono)}
+
+  /* phone app screen + second table, like Level 5 featured, in every lesson */
+  .lp-phone-wrap{max-width:360px;margin:16px auto 0}
+  .lp-phone-wrap .phone{max-width:360px;width:100%}
+  .lp-app-row{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;border-bottom:2px solid #eee;font-size:.9rem}
+  .lp-app-row b{font-size:.95rem}
+  .lp-app-row span{color:var(--muted);font-family:var(--mono);font-size:.78rem;text-align:right}
+  .lp-app-head{padding:12px 14px;font-weight:800;background:var(--yellow);border-bottom:3px solid var(--ink)}
+  .lp-app-wait{padding:18px 14px;color:var(--muted);text-align:center}
+  #lpTable2{margin-top:12px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
 </head>
@@ -1264,7 +1274,6 @@
 </header>
 <nav class="topnav" aria-label="Main menu">
   <a href="#gallery" class="tn-link">Animated Lessons</a>
-  <a href="#problems" class="tn-link">Problems</a>
   <span class="tn-note">9 lessons · 12 problems · free</span>
 </nav>
 
@@ -1275,7 +1284,6 @@
     <p class="hero-sub" id="heroSub"></p>
     <div class="hero-ctas">
       <a class="cta primary" href="#gallery" id="heroCta1">Start animated lessons</a>
-      <a class="cta" href="#problems" id="heroCta4">Solve problems</a>
     </div>
     <div class="hero-chips" id="heroChips"></div>
   </div>
@@ -1312,7 +1320,9 @@
           <div class="panel-head"><span class="dot" style="background:var(--yellow)"></span> <span id="lpTableName">table</span></div>
           <table class="lp-table"><thead id="lpHead"></thead><tbody id="lpRows"></tbody></table>
         </div>
+        <div class="lp-table-card" id="lpTable2" style="display:none"></div>
         <div class="lp-result" id="lpResult"></div>
+        <div class="lp-phone-wrap"><p class="phone-label" id="lpPhoneLabel">Customer-ku enna theriyum</p><div class="phone"><div class="notch"></div><div id="lpPhone"></div></div></div>
       </div>
       <div class="lp-side">
         <p class="lp-scen" id="lpScen"></p>
@@ -1342,188 +1352,6 @@
           <button type="button" class="lp-btn topic-next" id="lpNextTopic">Next Topic &rarr;</button>
         </div>
   </div>
-</section>
-
-<section class="featured-player" id="featuredPlayer" aria-label="Featured JOIN lesson player">
-<div class="featured-head" id="featured">
-  <div class="section-head"><h2 id="featTitle">Featured playable lesson</h2></div>
-  <p class="section-sub" id="featSub"></p>
-</div>
-
-<div class="modebar">
-  <div class="topic"><span class="mono" id="topicLabel">Topic</span>INNER JOIN vs LEFT JOIN</div>
-  <div class="mode-toggle" role="group" aria-label="Mode" id="modeToggle">
-    <button type="button" data-mode="lesson" aria-pressed="true" id="modeLessonBtn">Lesson</button>
-    <button type="button" data-mode="interview" aria-pressed="false" id="modeInterviewBtn">Interview Question</button>
-  </div>
-  <p class="mode-caption" id="modeCaption"></p>
-</div>
-
-<section class="game-wrap" aria-label="SQL Arcade game scene">
-  <div class="card game">
-    <div class="game-hud">
-      <span class="level-badge" id="levelBadge">Level 1 · JOINs</span>
-      <div class="xp-wrap"><span class="xp-label">XP</span>
-        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
-        <span class="xp-label" id="xpPct">0%</span></div>
-      <span class="stars" id="stars" aria-hidden="true"><span>&#9733;</span><span>&#9733;</span><span>&#9733;</span></span>
-      <span class="score-box"><span id="scoreLabel">Score</span> <b id="scoreVal">0</b></span>
-      <button type="button" class="game-replay" id="gameReplayBtn">&#8635; <span id="gameReplayLabel">Replay</span></button>
-    </div>
-    <div class="scene" id="scene">
-      <div class="sun"></div>
-      <div class="cloud c1"></div><div class="cloud c2"></div>
-      <div class="mascot-wrap">
-        <div class="mascot mood-wave" id="mascot" aria-hidden="true">
-          <div class="m-arm l"></div><div class="m-arm r"></div>
-          <div class="m-body"></div><div class="m-hat"></div>
-          <div class="m-eye l"></div><div class="m-eye r"></div><div class="m-mouth"></div>
-        </div>
-        <div class="speech" id="speech"></div>
-      </div>
-      <div class="depot" id="depot">
-        <div class="d-bags" aria-hidden="true"><span class="mini-bag"></span><span class="mini-bag"></span><span class="mini-bag"></span></div>
-        <div class="d-label">orders</div>
-        <div class="d-count" id="depotCount">6 bags</div>
-      </div>
-      <div class="banner" id="banner"></div>
-      <div id="shops"></div>
-      <div class="hole" id="hole"></div>
-      <div class="ground"></div>
-      <div id="fxLayer"></div>
-    </div>
-    <div class="beat-bar" aria-live="polite">
-      <div class="beat-mascot" aria-hidden="true">?</div>
-      <div class="beat-text" id="beatText"></div>
-      <div class="beat-meta">
-        <span class="beat-count" id="beatCount">Beat 1/4</span>
-        <span class="beat-dots" id="beatDots" aria-hidden="true"></span>
-        <div class="speed-toggle" role="group" aria-label="Animation speed" id="speedToggle">
-          <button type="button" data-speed="slow" aria-pressed="true" id="speedSlow">Slow</button>
-          <button type="button" data-speed="normal" aria-pressed="false" id="speedNormal">Normal</button>
-        </div>
-        <button type="button" class="beat-replay" id="beatReplay">&#8635; <span id="beatReplayLabel">Replay step</span></button>
-      </div>
-    </div>
-  </div>
-<div class="controls">
-  <div class="controls-inner">
-    <div class="toggle ctl-join" role="group" aria-label="Join type">
-      <button type="button" id="toggleInner2" aria-pressed="true">INNER JOIN</button>
-      <button type="button" id="toggleLeft2" aria-pressed="false">LEFT JOIN</button>
-    </div>
-    <button type="button" class="nav-btn" id="backBtn">&larr; <span id="backLabel">Back</span></button>
-    <div class="progress" id="progress" aria-hidden="true"></div>
-    <span class="step-count" id="stepCount">1 / 6</span>
-    <span class="gate-note" id="gateNote" style="display:none"></span>
-    <button type="button" class="nav-btn next" id="nextBtn"><span id="nextLabel">Next</span> &rarr;</button>
-    <button type="button" class="nav-btn topic-next" id="featNextTopic">Next Topic &rarr;</button>
-  </div>
-</div>
-</section>
-
-<main class="shell" id="shell">
-
-  <nav class="rail" aria-label="Lesson steps">
-    <p class="chapter" id="chapterLabel">Chapter · JOINs</p>
-    <h2 id="railTitle">The restaurant that vanished</h2>
-    <ol class="steps" id="stepList"></ol>
-    <div class="rail-note" id="railNote"></div>
-  </nav>
-
-  <section class="card story" id="storyCard" aria-live="polite">
-    <span class="kicker" id="storyKicker">Step 1 of 6</span>
-    <h1 id="storyTitle"></h1>
-    <p id="storyBody"></p>
-    <div class="predict" id="predictBox">
-      <p class="q" id="predictQ"></p>
-      <p class="q-sub" id="predictSub"></p>
-      <div class="choices" id="choices"></div>
-      <div class="feedback" id="feedback" role="status"></div>
-    </div>
-    <div class="takeaway" id="takeaway">
-      <span class="mono" id="takeawayLabel">One-line takeaway</span>
-      <span id="takeawayText"></span>
-    </div>
-  </section>
-
-  <section class="tables-wrap" aria-label="Database tables and model">
-    <div class="join-key"><span><span id="joinConditionLabel">join condition</span>&nbsp; <b>r.id = o.restaurant_id</b></span></div>
-    <div class="tables">
-      <div class="card">
-        <div class="panel-head"><span class="dot" style="background:var(--yellow)"></span> restaurants <span style="color:var(--muted);text-transform:none;letter-spacing:0" id="leftTableLabel">(left table)</span></div>
-        <table>
-          <thead><tr><th>id</th><th>name</th><th>cuisine</th></tr></thead>
-          <tbody id="restBody"></tbody>
-        </table>
-        <div class="table-foot" id="restFoot"></div>
-      </div>
-      <div class="card">
-        <div class="panel-head"><span class="dot" style="background:var(--blue)"></span> orders <span style="color:var(--muted);text-transform:none;letter-spacing:0" id="rightTableLabel">(right table)</span></div>
-        <table>
-          <thead><tr><th>id</th><th>restaurant_id</th><th>item</th></tr></thead>
-          <tbody id="orderBody"></tbody>
-        </table>
-        <div class="table-foot" id="orderFoot"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="card sql-panel" aria-label="SQL query">
-    <div class="panel-head">
-      <span class="dot"></span> <span id="sqlQueryLabel">SQL query</span>
-      <div class="toggle" role="group" aria-label="Join type">
-        <button type="button" id="toggleInner" aria-pressed="true">INNER JOIN</button>
-        <button type="button" id="toggleLeft" aria-pressed="false">LEFT JOIN</button>
-      </div>
-      <button type="button" class="replay" id="replayBtn">&#8635; <span id="replayLabel">Replay</span></button>
-    </div>
-    <pre class="sql" id="sqlPre"><span class="kw">SELECT</span> r.name, <span class="fn">COUNT</span>(o.id) <span class="kw">AS</span> orders
-<span class="kw">FROM</span> restaurants r
-<span class="join-kw inner" id="joinKw">INNER JOIN</span> orders o
-  <span class="kw">ON</span> o.restaurant_id = r.id
-<span class="kw">GROUP BY</span> r.name;</pre>
-    <div class="sql-note" id="sqlNote"></div>
-  </section>
-
-  <section class="card result-panel" aria-label="Query result">
-    <div class="panel-head">
-      <span class="dot"></span> <span id="resultLabel">Result table</span>
-      <span class="result-status" id="resultStatus"></span>
-    </div>
-    <div id="resultBody"></div>
-    <div class="result-foot" id="resultFoot" style="display:none"></div>
-  </section>
-
-  <aside class="phone-col" aria-label="Food delivery app preview">
-    <p class="phone-label" id="phoneLabel">What the customer sees</p>
-    <div class="phone">
-      <div class="notch"></div>
-      <div class="status"><span>6:30 PM</span><span>PasiGo</span><span>5G &#9646;&#9646;&#9646;</span></div>
-      <div class="app-head">
-        <div class="app-name">Pasi<span>Go</span></div>
-        <div class="loc">&#9679; Anna Nagar, Chennai</div>
-      </div>
-      <div class="app-search" id="appSearch">Search biryani, dosa, noodles…</div>
-      <div class="app-body" id="appBody"></div>
-      <div class="app-nav"><span class="on">Home</span><span>Search</span><span>Orders</span><span>Profile</span></div>
-    </div>
-  </aside>
-</main>
-
-
-</section>
-
-<section class="section-wrap" id="problems" aria-label="Problem-based SQL practice">
-  <div class="section-head"><h2 id="probTitle">Problem-based practice</h2><span class="prob-xp-total" id="probXp">Practice XP: 0</span></div>
-  <p class="section-sub" id="probSub"></p>
-  <div class="prob-cats" id="probCats" role="group" aria-label="Problem categories"></div>
-  <div class="prob-navbar">
-    <button type="button" class="lp-btn" id="probPrev">&larr; Prev problem</button>
-    <span class="beat-count" id="probCount">Problem 1 of 12</span>
-    <button type="button" class="lp-btn next" id="probNext">Next problem &rarr;</button>
-  </div>
-  <div class="prob-grid" id="probGrid"></div>
 </section>
 
 <section class="section-wrap daily-wrap" aria-label="Daily challenge">
@@ -1556,7 +1384,6 @@
     </div>
     <nav aria-label="Page sections">
       <a href="#gallery" id="footLesson">Animated Lessons</a>
-      <a href="#problems" id="footProb">Problems</a>
       <a href="#daily" id="footDaily">Daily challenge</a>
     </nav>
     <div class="f-sample" id="footSample"></div>
@@ -2660,7 +2487,7 @@ var LEVELS=[
  {t:"WHERE",lesson:"where",play:true,c:"#ffb3c7",d:{en:"Filter like a shopkeeper: only biryani, only Chennai, only today.",ta:"Kadai owner maari filter pannunga: biryani mattum, Chennai mattum, inniki mattum.",te:"Shop owner la filter cheyandi: biryani maatrame, Chennai maatrame, eeroje maatrame.",hi:"Dukaan wale ki tarah filter karo: sirf biryani, sirf Chennai, sirf aaj."}},
  {t:"ORDER BY + LIMIT",lesson:"order",play:true,c:"#ffe1c2",d:{en:"Top 5, cheapest first, latest first — sorting races with real lists.",ta:"Top 5, cheap first, latest first — real list vachu sorting race.",te:"Top 5, cheap first, latest first — real lists tho sorting race.",hi:"Top 5, sasta pehle, latest pehle — real lists ke saath sorting race."}},
  {t:"GROUP BY + HAVING",lesson:"group",play:true,c:"#e9f9c3",d:{en:"Bill split pannunga: group rows, count them, then filter the groups.",ta:"Bill split pannunga: rows-a group panni, count panni, groups-a filter pannunga.",te:"Bill split cheyandi: rows group chesi, count chesi, groups filter cheyandi.",hi:"Bill split karo: rows group karo, count karo, phir groups filter karo."}},
- {t:"JOINs",lesson:"join",play:true,c:"#a8e10c",d:{en:"The restaurant that vanished — INNER vs LEFT, played as a game below.",ta:"Kaanaama pona restaurant — INNER vs LEFT, keezha game-a play pannunga.",te:"Kanipinchakunda poyina restaurant — INNER vs LEFT, kindha game la play cheyandi.",hi:"Gayab ho gaya restaurant — INNER vs LEFT, neeche game ki tarah play karo."}},
+ {t:"JOINs",lesson:"join",play:true,c:"#a8e10c",d:{en:"The restaurant that vanished — INNER vs LEFT, played as a game below.",ta:"Kaanaama pona restaurant — INNER vs LEFT, lesson player-la game-a play pannunga.",te:"Kanipinchakunda poyina restaurant — INNER vs LEFT, kindha game la play cheyandi.",hi:"Gayab ho gaya restaurant — INNER vs LEFT, neeche game ki tarah play karo."}},
  {t:"NULL traps",lesson:"null",play:true,c:"#ffd23f",d:{en:"COUNT(*) vs COUNT(column), IS NULL vs = NULL — the silent fresher traps.",ta:"COUNT(*) vs COUNT(column), IS NULL vs = NULL — silent fresher traps.",te:"COUNT(*) vs COUNT(column), IS NULL vs = NULL — silent fresher traps.",hi:"COUNT(*) vs COUNT(column), IS NULL vs = NULL — chupchaap wale fresher traps."}},
  {t:"Window functions",lesson:"window",play:true,c:"#a9d6ff",d:{en:"ROW_NUMBER, RANK, DENSE_RANK run a race — who shares the medal?",ta:"ROW_NUMBER, RANK, DENSE_RANK race odum — medal yaar share pannuvaanga?",te:"ROW_NUMBER, RANK, DENSE_RANK race parigeduthaayi — medal evaru share chesthaaru?",hi:"ROW_NUMBER, RANK, DENSE_RANK race daudenge — medal kaun share karega?"}},
  {t:"CTE + subquery",lesson:"cte",play:true,c:"#ffb3c7",d:{en:"Break a big query into small named steps anyone can read.",ta:"Periya query-a chinna chinna named steps-a pirichu, yaarum padikkura maari ezhudhunga.",te:"Pedda query ni chinna chinna named steps gaa virichi, evaraina chadive la raayandi.",hi:"Badi query ko chhote named steps mein todo, taaki koi bhi padh sake."}},
@@ -3410,6 +3237,60 @@ var LESSONS=[
   "\"Execution order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. Aa order lo predict cheyandi, traps disappear avuthaayi.\"",
   "\"Execution order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. Us order se predict karo, traps gayab ho jayenge.\""]}
 ];
+LESSONS.splice(4,0,{"id": "join", "lv": 5, "topic": "JOINs", "table": "restaurants", "join": true, "cols": ["id", "name", "cuisine"], "rows": [[1, "Biryani House", "Biryani"], [2, "Dosa Corner", "South Indian"], [3, "Pizza Point", "Pizza"], [4, "New Hotel", "Meals"]], "cols2": ["id", "restaurant_id", "item"], "rows2": [[101, 1, "Chicken Biryani"], [102, 1, "Mutton Biryani"], [103, 2, "Masala Dosa"], [104, 3, "Cheese Pizza"], [105, 2, "Filter Coffee"]], "states": [{}, {"hl": [0, 1, 2]}, {"hl": [0, 1, 2], "badges": {"0": "2 orders", "1": "2 orders", "2": "1 order"}}, {"hl": [0, 1, 2], "out": [3], "badges": {"3": "NULL"}}, {"hl": [0, 1, 2], "result": true, "badges": {"3": "NULL"}}, {"result": true}], "scen": ["The food app must show every restaurant, even New Hotel with no orders yet.", "Food app-la ella restaurant-um theriyanum, order illadha New Hotel-um.", "Food app lo anni restaurants kanipinchali, order leni New Hotel kuda.", "Food app mein har restaurant dikhna chahiye, bina order wala New Hotel bhi."], "beats": [["Two tables: restaurants and orders. Every order carries restaurant_id, pointing to one restaurant. New Hotel has no orders yet.", "Rendu tables: restaurants, orders. Ovvoru order-layum restaurant_id irukku, oru restaurant-a point pannum. New Hotel-ku innum order illa.", "Rendu tables: restaurants, orders. Prathi order lo restaurant_id untundi, oka restaurant ni point chestundi. New Hotel ki inka order ledu.", "Do tables: restaurants aur orders. Har order mein restaurant_id hai, ek restaurant ko point karta hai. New Hotel ka abhi koi order nahi."], ["FROM restaurants is the main list. LEFT JOIN says every restaurant must stay in the answer.", "FROM restaurants dhaan main list. LEFT JOIN solludhu: ella restaurant-um answer-la irukkanum.", "FROM restaurants ye main list. LEFT JOIN cheptundi: anni restaurants answer lo undali.", "FROM restaurants hi main list hai. LEFT JOIN bolta hai: har restaurant answer mein rehna chahiye."], ["Follow the wire: orders.restaurant_id matches restaurants.id. Biryani House matches twice.", "Wire-a paarunga: orders.restaurant_id, restaurants.id-oda match aagudhu. Biryani House rendu vaati match.", "Wire chudandi: orders.restaurant_id, restaurants.id tho match avutundi. Biryani House rendu sarlu match.", "Wire dekho: orders.restaurant_id, restaurants.id se match hota hai. Biryani House do baar match."], ["New Hotel finds no match. INNER JOIN would drop it. LEFT JOIN keeps it.", "New Hotel-ku match illa. INNER JOIN potta drop aayidum. LEFT JOIN keep pannudhu.", "New Hotel ki match ledu. INNER JOIN vesthe drop avutundi. LEFT JOIN keep chestundi.", "New Hotel ko match nahi mila. INNER JOIN lagaya to drop ho jayega. LEFT JOIN keep karta hai."], ["Result is ready. New Hotel gets NULL for order columns: no matching order.", "Result ready. New Hotel-ku order columns NULL: matching order illa nu artham.", "Result ready. New Hotel ki order columns NULL: matching order ledu ani artham.", "Result ready. New Hotel ke order columns NULL: matlab matching order nahi hai."], ["Now edit the query and press Run. Try INNER JOIN and watch New Hotel disappear.", "Ippo query-a edit panni Run press pannunga. INNER JOIN try pannunga, New Hotel disappear aaguradha paarunga.", "Ippudu query edit chesi Run press cheyandi. INNER JOIN try cheyandi, New Hotel disappear avvadam chudandi.", "Ab query edit karke Run dabao. INNER JOIN try karo, New Hotel disappear hota dekho."]], "pq": ["", "", "", ""], "opts": [], "ok": 0, "query": "SELECT r.name, o.id AS order_id, o.item\nFROM restaurants r\nLEFT JOIN orders o\n  ON o.restaurant_id = r.id;", "rcols": ["name", "order_id", "item"], "rrows": [["Biryani House", 101, "Chicken Biryani"], ["Biryani House", 102, "Mutton Biryani"], ["Dosa Corner", 103, "Masala Dosa"], ["Pizza Point", 104, "Cheese Pizza"], ["Dosa Corner", 105, "Filter Coffee"], ["New Hotel", "NULL", "NULL"]], "iv": ["LEFT JOIN keeps every left row; unmatched right columns become NULL.", "LEFT JOIN ella left rows-um keep pannum; match illadha right columns NULL aagum.", "LEFT JOIN anni left rows keep chestundi; match leni right columns NULL avutayi.", "LEFT JOIN saari left rows rakhta hai; bina match right columns NULL ho jate hain."]});
+
+/* Problems inside the animation: every problem becomes a lesson in the same player */
+PROBS.forEach(function(p,i){
+  var m=p.final.match(/\bFROM\s+(\w+)/i);
+  var langs=["en","ta","te","hi"];
+  LESSONS.push({
+    id:"prob-"+p.id,lv:10+i,topic:p.t.en.title,table:m?m[1]:"data",
+    cols:p.cols,rows:p.rows,
+    states:[{},{"hl":p.hits},{"hl":p.hits,"result":true}],
+    scen:langs.map(function(l){return p.t[l].sc;}),
+    beats:[langs.map(function(l){return p.t[l].sc;}),
+           langs.map(function(l){return p.t[l].reveal;}),
+           ["Now read the query step by step, edit it and press Run yourself.",
+            "Ippo query-a step by step padichu, edit panni neengale Run press pannunga.",
+            "Ippudu query step by step chadivi, edit chesi meeru Run press cheyandi.",
+            "Ab query step by step padho, edit karke khud Run dabao."]],
+    pq:["","","",""],opts:[],ok:0,
+    query:p.final.replace(/^--.*$/gm,"").trim(),
+    rcols:p.cols,rrows:p.hits.map(function(h){return p.rows[h];}),
+    iv:langs.map(function(l){return p.t[l].iv;})
+  });
+  LEVELS.push({t:p.t.en.title,lesson:"prob-"+p.id,play:true,c:"#ffb3c7",
+    d:{en:p.t.en.sc,ta:p.t.ta.sc,te:p.t.te.sc,hi:p.t.hi.sc}});
+  (window.__probIds=window.__probIds||[]).push("prob-"+p.id);
+});
+function lpRenderPhone(les,st){
+  var el=$("lpPhone");if(!el)return;
+  var label={en:"What the customer sees",ta:"Customer-ku enna theriyum",te:"Customer ki em kanipistundi",hi:"Customer ko kya dikhta hai"};
+  $("lpPhoneLabel").textContent=label[lang]||label.en;
+  var colors=["#ffb3c7","#a9d6ff","#ffd23f","#a8e10c","#ffe1c2","#c9a7eb"];
+  var h='<div class="status"><span>9:41</span><span>PasiGo</span><span>5G ▰</span></div>'
+    +'<div class="app-head"><div class="app-name">Pasi<span>Go</span></div><div class="loc">● Anna Nagar, Chennai</div></div>'
+    +'<div class="app-search">Search biryani, dosa, noodles…</div>'
+    +'<div class="app-body"><h3>'+lpEsc(les.topic)+'</h3>';
+  les.rrows.forEach(function(r,i){
+    var isNull=r.indexOf("NULL")>-1||r.indexOf(null)>-1;
+    h+='<div class="app-card'+(isNull?" is-new":"")+'"><div class="avatar" style="background:'+colors[i%colors.length]+'">'+lpEsc(String(r[0]).charAt(0).toUpperCase())+'</div>'
+      +'<div><div class="a-name">'+lpEsc(r[0])+(isNull?'<span class="new-pill">New</span>':"")+'</div>'
+      +'<div class="a-sub">'+lpEsc(r.slice(1).join(" · "))+'</div></div>'
+      +'<div class="a-count"><b>'+(isNull?"0":"★")+'</b><span>'+(isNull?"orders":"result")+'</span></div></div>';
+  });
+  h+='</div><div class="app-nav"><span class="on">Home</span><span>Search</span><span>Orders</span><span>Profile</span></div>';
+  el.innerHTML=h;
+}
+function lpRenderTable2(les){
+  var el=$("lpTable2");if(!el)return;
+  if(!les.join){el.style.display="none";el.innerHTML="";return;}
+  el.style.display="";
+  el.innerHTML='<div class="panel-head"><span class="dot" style="background:var(--pink)"></span> orders</div>'
+    +'<table class="lp-table"><thead><tr>'+les.cols2.map(function(c){return "<th>"+lpEsc(c)+"</th>";}).join("")+'</tr></thead><tbody>'
+    +les.rows2.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+lpEsc(c)+"</td>";}).join("")+"</tr>";}).join("")
+    +'</tbody></table>';
+}
 var lpCurrent="select",lpBeat=0,lpXpTotal=0,lpTimers=[],lpBuiltFor=null;
 var lpState={};
 LESSONS.forEach(function(l){lpState[l.id]={solved:false,wrong:null};});
@@ -3526,6 +3407,8 @@ function lpApply(les){
     b.classList.toggle("on",st.box===i);
   });
   lpRenderScene(les,st);
+  lpRenderPhone(les,st);
+  lpRenderTable2(les);
   var solved=lpState[les.id].solved;
   $("lpResult").className="lp-result"+((st.result||solved)?" show":"");
   /* dots + count */
@@ -3616,7 +3499,7 @@ function lpSplitQuery(q){
   var hits=[];
   keys.forEach(function(k){
     var re=new RegExp("\\b"+k.replace(/ /g,"\\s+")+"\\b","gi"),m;
-    while((m=re.exec(q))){hits.push({k:k.indexOf("JOIN")>-1?"JOIN":k,i:m.index});}
+    while((m=re.exec(q))){if(k==="JOIN"&&/\b(LEFT|INNER|RIGHT)\s*$/i.test(q.slice(0,m.index)))continue;hits.push({k:k.indexOf("JOIN")>-1?"JOIN":k,i:m.index});}
   });
   hits.sort(function(a,b){return a.i-b.i;});
   var clean=[];
@@ -3651,11 +3534,15 @@ function lpRunQuery(les){
   lpSqlReady.then(function(SQL){
     var db=new SQL.Database();
     try{
-      var cols=les.cols,rows=les.rows.map(function(r){return r.map(function(v){return v==="NULL"?null:v;});});
-      var types=cols.map(function(_,ci){var v=rows.map(function(r){return r[ci];}).filter(function(x){return x!==null;})[0];return typeof v==="number"?"REAL":"TEXT";});
-      db.run('CREATE TABLE "'+les.table+'" ('+cols.map(function(c,i){return '"'+c+'" '+types[i];}).join(",")+")");
-      var stmt=db.prepare('INSERT INTO "'+les.table+'" VALUES ('+cols.map(function(){return "?";}).join(",")+")");
-      rows.forEach(function(r){stmt.run(r);});stmt.free();
+      function lpCreate(name,cols,raw){
+        var rows=raw.map(function(r){return r.map(function(v){return v==="NULL"?null:v;});});
+        var types=cols.map(function(_,ci){var v=rows.map(function(r){return r[ci];}).filter(function(x){return x!==null;})[0];return typeof v==="number"?"REAL":"TEXT";});
+        db.run('CREATE TABLE "'+name+'" ('+cols.map(function(c,i){return '"'+c+'" '+types[i];}).join(",")+")");
+        var stmt=db.prepare('INSERT INTO "'+name+'" VALUES ('+cols.map(function(){return "?";}).join(",")+")");
+        rows.forEach(function(r){stmt.run(r);});stmt.free();
+      }
+      lpCreate(les.table,les.cols,les.rows);
+      if(les.join)lpCreate("orders",les.cols2,les.rows2);
       if(les.id==="interview"||/restaurants|orders/.test(q)&&les.table!=="orders"){
         try{db.run('CREATE TABLE restaurants (id REAL,name TEXT,city TEXT)');db.run("INSERT INTO restaurants VALUES (1,'Dosa Plaza','Chennai'),(2,'Biryani House','Chennai'),(3,'New Hotel','Madurai')");}catch(e){}
       }
@@ -3729,11 +3616,6 @@ function renderLessonPlayer(rebuild){
 function openLesson(id,scroll){
   var ri=roadIndexOf(id);
   if(ri>-1){roadCurrent=ri;renderGallery();}
-  if(id==="join"){
-    lpClearTimers();
-    if(scroll)$("featured").scrollIntoView({behavior:"smooth",block:"start"});
-    return;
-  }
   lpCurrent=id;lpBeat=0;
   renderLessonPlayer(true);
   lpSpeak(lpLesson());
@@ -3762,7 +3644,7 @@ $("lpSpeedToggle").querySelectorAll("button").forEach(function(b){
 
 
 /* ---------- animated lessons gallery + DB diagram menu ---------- */
-var GALLERY_ORDER=["select","where","order","group","join","null","window","cte","interview"];
+var GALLERY_ORDER=["select","where","order","group","join","null","window","cte","interview"].concat(window.__probIds||[]);
 var PLAY_TXT={en:"Play lesson",ta:"Lesson play pannunga",te:"Lesson play cheyandi",hi:"Lesson play karo"};
 var PLAYER_TXT={
  en:{gallery:"Animated lessons",count:"9 playable",player:"Lesson player",
@@ -3811,7 +3693,7 @@ function renderGallery(){
     var b=document.createElement("button");b.type="button";
     b.className="gcard"+(id===lpCurrent?" is-current":"");
     b.setAttribute("data-lesson",id);
-    b.innerHTML='<span class="g-lv" style="background:'+lv.c+'">Level '+(idx+1)+' · animated</span>'+
+    b.innerHTML='<span class="g-lv" style="background:'+lv.c+'">'+(idx<9?'Level '+(idx+1)+' · animated':'Problem '+(idx-8)+' · animated')+'</span>'+
       miniPreview(id)+'<h3>'+lv.t+'</h3><p></p>'+
       '<span class="g-play">&#9654; '+PLAY_TXT[lang]+'</span>';
     b.querySelector("p").textContent=lv.d[lang];
