@@ -1232,11 +1232,8 @@
   </div>
 </header>
 <nav class="topnav" aria-label="Main menu">
-  <a href="#roadmap" class="tn-link">Roadmap</a>
   <a href="#gallery" class="tn-link">Animated Lessons</a>
   <a href="#problems" class="tn-link">Problems</a>
-  <a href="#toolbox" class="tn-link">Toolbox</a>
-  <a href="#dbdiagram" class="tn-link" id="navDb">DB Diagram</a>
   <span class="tn-note">9 lessons · 12 problems · free</span>
 </nav>
 
@@ -1246,32 +1243,11 @@
     <h1 id="heroTitle">SQL bayamaa? <span class="hl-lime">Paathu</span> kathukalam.</h1>
     <p class="hero-sub" id="heroSub"></p>
     <div class="hero-ctas">
-      <a class="cta primary" href="#roadmap" id="heroCta1">Start animated lessons</a>
+      <a class="cta primary" href="#gallery" id="heroCta1">Start animated lessons</a>
       <a class="cta" href="#problems" id="heroCta4">Solve problems</a>
     </div>
     <div class="hero-chips" id="heroChips"></div>
   </div>
-</section>
-
-<section class="section-wrap" id="roadmap" aria-label="Fresher roadmap">
-  <div class="section-head"><h2 id="roadTitle">Fresher roadmap: <span class="hl">game levels</span></h2></div>
-  <p class="section-sub" id="roadSub"></p>
-  <div class="path-line">
-    <span class="pl" id="pathStart">ZERO</span><span class="arr" aria-hidden="true">&#8594;</span>
-    <span id="pathMid">9 levels · oru oru level-um oru kadhai, oru game, oru interview answer</span>
-    <span class="arr" aria-hidden="true">&#8594;</span>
-    <span class="pl end" id="pathEnd">INTERVIEW READY</span>
-  </div>
-  <div class="road-progress card">
-    <div class="rp-top"><span class="rp-step" id="roadStepLabel">Step 1 of 9</span>
-      <span class="rp-count" id="roadDoneLabel">0 of 9 completed</span></div>
-    <div class="rp-bar" role="progressbar" aria-label="Roadmap progress" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="roadBarWrap">
-      <div class="rp-fill" id="roadBarFill"></div></div>
-    <button type="button" class="cta primary rp-continue" id="roadContinue">Start Step 1 · SELECT</button>
-    <p class="rp-msg" id="roadMsg" role="status"></p>
-  </div>
-  <div class="roadmap" id="roadmapGrid"></div>
-  <div class="road-note" id="roadNote" role="status"></div>
 </section>
 
 <section class="section-wrap" id="gallery" aria-label="Animated lessons gallery">
@@ -1537,158 +1513,6 @@
   </div>
 </section>
 
-<section class="toolbox" id="toolbox" aria-label="Fresher Toolbox — free SQL mini tools">
-  <div class="toolbox-head">
-    <h2 id="toolboxTitle">Fresher <span class="hl">Toolbox</span></h2>
-    <span class="tool-xp" id="toolXp">Toolbox XP: 0</span>
-  </div>
-  <p class="toolbox-sub" id="toolboxSub">Lesson mudinjudha? Inga dhaan daily use aagura <b>free mini-tools</b> — error vandha decode pannunga, query-a format pannunga, interview flashcard practice pannunga. Ovvoru tool use-kum XP. Search panni paarunga, ellaame inga dhaan.</p>
-  <div class="tool-search">
-    <input type="search" id="toolSearch" placeholder="Search tools… try: error, format, interview, join" aria-label="Search tools">
-    <div class="tool-cats" id="toolCats" role="group" aria-label="Tool categories">
-      <button type="button" data-cat="all" aria-pressed="true">All tools</button>
-      <button type="button" data-cat="fix" aria-pressed="false">Fix errors</button>
-      <button type="button" data-cat="practice" aria-pressed="false">Practice</button>
-      <button type="button" data-cat="interview" aria-pressed="false">Interview</button>
-      <button type="button" data-cat="cheat" aria-pressed="false">Cheat sheets</button>
-    </div>
-  </div>
-  <div class="tool-grid" id="toolGrid">
-
-    <article class="card tool" data-cat="fix" data-keys="error table not found doesnt exist unknown column syntax decode fix">
-      <span class="t-tag" style="background:var(--pink)">Fix errors</span>
-      <h3>Error Decoder</h3>
-      <p>TableNotFound oda sondha tool. Error message-a paste pannunga — simple vaarthai-la enna prachanai, epdi fix pannanum-nu sollum.</p>
-      <textarea id="errInput" rows="2">ERROR 1146 (42S02): Table 'shop.restaurents' doesn't exist</textarea>
-      <div class="t-row"><button type="button" class="t-btn go" id="errBtn">Decode error</button></div>
-      <div class="t-out" id="errOut" role="status"></div>
-    </article>
-
-    <article class="card tool" data-cat="practice cheat" data-keys="format beautify pretty query indent sql formatter">
-      <span class="t-tag" style="background:var(--blue)">Practice</span>
-      <h3>SQL Formatter</h3>
-      <p>Messy one-line query-a neat-a, interview-la kaattura maari format pannunga. Apram copy pannikalam.</p>
-      <textarea id="fmtInput" rows="3">select r.name,count(o.id) as orders from restaurants r left join orders o on o.restaurant_id=r.id group by r.name order by orders desc;</textarea>
-      <div class="t-row"><button type="button" class="t-btn go" id="fmtBtn">Format</button>
-      <button type="button" class="t-btn alt" id="fmtCopy">Copy formatted</button></div>
-      <div class="t-out mono-out" id="fmtOut" role="status"></div>
-    </article>
-
-    <article class="card tool" data-cat="practice" data-keys="explain query meaning understand clause select where join group">
-      <span class="t-tag" style="background:var(--lime-soft)">Practice</span>
-      <h3>Query Explainer</h3>
-      <p>Query paste pannunga. Ovvoru line-um enna pannudhu-nu fresher-friendly-a sollum.</p>
-      <textarea id="expInput" rows="3">SELECT name, COUNT(*) AS orders FROM restaurants LEFT JOIN orders ON orders.restaurant_id = restaurants.id WHERE cuisine = 'Biryani' GROUP BY name HAVING COUNT(*) &gt; 1 ORDER BY orders DESC LIMIT 5;</textarea>
-      <div class="t-row"><button type="button" class="t-btn go" id="expBtn">Explain my query</button></div>
-      <div class="t-out" id="expOut" role="status"></div>
-    </article>
-
-    <article class="card tool" data-cat="interview practice" data-keys="interview flashcard question answer hr technical">
-      <span class="t-tag" style="background:var(--yellow)">Interview</span>
-      <h3>Interview Flashcards</h3>
-      <p>Daily 5 flashcards. First neenga answer solli paarunga, apram reveal pannunga — adhaan interview practice.</p>
-      <p class="flash-q" id="flashQ"></p>
-      <div class="t-row"><button type="button" class="t-btn go" id="flashShow">Show answer</button>
-      <button type="button" class="t-btn alt" id="flashNext">Next question</button></div>
-      <div class="t-out" id="flashOut" role="status"></div>
-    </article>
-
-    <article class="card tool" data-cat="practice interview" data-keys="challenge daily practice question problem task">
-      <span class="t-tag" style="background:var(--pink)">Practice</span>
-      <h3>Mini Challenge</h3>
-      <p>Oru chinna real-world task. Hint venum-na edunga, answer ready aana reveal pannunga.</p>
-      <p class="flash-q" id="chalQ"></p>
-      <div class="t-row"><button type="button" class="t-btn" id="chalHint">Hint</button>
-      <button type="button" class="t-btn go" id="chalShow">Show answer</button>
-      <button type="button" class="t-btn alt" id="chalNext">New challenge</button></div>
-      <div class="t-out" id="chalOut" role="status"></div>
-    </article>
-
-    <article class="card tool" data-cat="cheat" data-keys="snippet copy template ready query insert update delete create">
-      <span class="t-tag" style="background:var(--blue)">Cheat sheets</span>
-      <h3>Copy-Paste Snippets</h3>
-      <p>Daily use aagura query templates. Tap panna copy aagidum — unga editor-la paste pannunga.</p>
-      <div class="snippet-list" id="snippetList"></div>
-      <div class="t-out" id="snippetOut" role="status"></div>
-    </article>
-
-    <article class="card tool" data-cat="cheat interview" data-keys="join cheat sheet inner left right full when to use">
-      <span class="t-tag" style="background:var(--lime-soft)">Cheat sheets</span>
-      <h3>JOIN Cheat Sheet</h3>
-      <p>Endha JOIN eppo? Indha oru table podhum.</p>
-      <table class="join-cheat">
-        <tr><td>INNER JOIN</td><td>Match aana rows mattum. Order illadha restaurant varadhu.</td></tr>
-        <tr><td>LEFT JOIN</td><td>Left table ella rows-um. Match illana NULL — count 0.</td></tr>
-        <tr><td>RIGHT JOIN</td><td>Right table ella rows-um. LEFT JOIN-a table maathi ezhudhalam.</td></tr>
-        <tr><td>FULL JOIN</td><td>Rendu side ella rows-um. Match illadha side NULL.</td></tr>
-        <tr><td>SELF JOIN</td><td>Orey table-a rendu vaati join — manager / employee maari.</td></tr>
-      </table>
-    </article>
-
-    <article class="card tool" data-cat="cheat practice" data-keys="order execution clauses roadmap path fresher where group having">
-      <span class="t-tag" style="background:var(--yellow)">Cheat sheets</span>
-      <h3>Query Order Roadmap</h3>
-      <p>SQL ezhudhuradhu oru order, run aaguradhu vera order. Idhu dhaan interview favourite.</p>
-      <table class="join-cheat">
-        <tr><td>1 · FROM / JOIN</td><td>First tables serkum</td></tr>
-        <tr><td>2 · WHERE</td><td>Row-by-row filter</td></tr>
-        <tr><td>3 · GROUP BY</td><td>Groups aakkum</td></tr>
-        <tr><td>4 · HAVING</td><td>Group filter</td></tr>
-        <tr><td>5 · SELECT</td><td>Columns choose pannum</td></tr>
-        <tr><td>6 · ORDER BY / LIMIT</td><td>Sort panni, top rows mattum</td></tr>
-      </table>
-    </article>
-  </div>
-  <div class="tool-none" id="toolNone">Andha tool inga illa — vera word try pannunga. (Table not found… tool-um not found!)</div>
-</section>
-
-<section class="section-wrap db-wrap" id="dbdiagram" aria-label="DB diagram" hidden>
-  <div class="section-head"><h2>DB <span class="hl">Diagram</span></h2>
-    <button type="button" class="t-btn alt" id="dbClose">Back to lessons</button></div>
-  <p class="section-sub" id="dbSub">How the two tables connect. <b>restaurants.id</b> is the primary key (PK). Every order carries <b>restaurant_id</b>, the foreign key (FK) that points back to one restaurant. That wire is what every JOIN follows.</p>
-    <!-- DB model / schema diagram -->
-    <div class="card schema" aria-label="DB model diagram">
-      <div class="panel-head"><span class="dot"></span> <span id="schemaTitle">DB model</span></div>
-      <div class="schema-flow">
-        <div class="entity rest" id="entityRest">
-          <div class="entity-name">restaurants <span class="side" id="schemaLeft">left table</span></div>
-          <div class="col" id="col-rest-id"><span class="key-pill pk">PK</span> id <span class="type">int</span></div>
-          <div class="col" id="col-rest-name">name <span class="type">text</span></div>
-          <div class="col" id="col-rest-cuisine">cuisine <span class="type">text</span></div>
-          <div class="row-chips"><span class="rc-label">rows</span>
-            <span class="rchip" id="dchip-1" style="--d:0s">id 1</span>
-            <span class="rchip" id="dchip-2" style="--d:.18s">id 2</span>
-            <span class="rchip" id="dchip-3" style="--d:.36s">id 3</span>
-            <span class="rchip" id="dchip-4" style="--d:.54s">id 4</span></div>
-        </div>
-        <div class="connector" id="connector">
-          <div class="wire"><span class="pulse-dot"></span><span class="packet p1"></span><span class="packet p2"></span><span class="packet p3"></span></div>
-          <div class="wire-label">orders.restaurant_id <span class="arrow">&#8594;</span> restaurants.id</div>
-          <div class="cardinality" id="schemaMany">many orders &#8594; 1 restaurant</div>
-        </div>
-        <div class="entity ord" id="entityOrd">
-          <div class="entity-name">orders <span class="side" id="schemaRight">right table</span></div>
-          <div class="col" id="col-ord-id"><span class="key-pill pk">PK</span> id <span class="type">int</span></div>
-          <div class="col" id="col-ord-rid"><span class="key-pill fk">FK</span> restaurant_id <span class="type">int</span></div>
-          <div class="col" id="col-ord-item">item <span class="type">text</span></div>
-          <div class="row-chips"><span class="rc-label">FK</span>
-            <span class="rchip ochip" style="--d:0s">1</span>
-            <span class="rchip ochip" style="--d:.15s">1</span>
-            <span class="rchip ochip" style="--d:.3s">1</span>
-            <span class="rchip ochip" style="--d:.45s">2</span>
-            <span class="rchip ochip" style="--d:.6s">2</span>
-            <span class="rchip ochip" style="--d:.75s">3</span></div>
-        </div>
-      </div>
-    </div>
-  <div class="db-notes">
-    <button type="button" class="card db-note" data-dbnote="pk"><b>PK · Primary key</b><span>restaurants.id — one unique id per restaurant. Never repeats, never NULL.</span></button>
-    <button type="button" class="card db-note" data-dbnote="fk"><b>FK · Foreign key</b><span>orders.restaurant_id — many orders can point to the same restaurant.</span></button>
-    <button type="button" class="card db-note" data-dbnote="join"><b>The JOIN wire</b><span>ON o.restaurant_id = r.id — INNER keeps only matches, LEFT keeps every restaurant.</span></button>
-  </div>
-  <p class="db-note-out" id="dbNoteOut" role="status"></p>
-</section>
-
 <footer class="page-foot" id="pageFoot"></footer>
 
 <footer class="site-foot">
@@ -1700,9 +1524,6 @@
     <nav aria-label="Page sections">
       <a href="#gallery" id="footLesson">Animated Lessons</a>
       <a href="#problems" id="footProb">Problems</a>
-      <a href="#toolbox" id="footTools">Toolbox</a>
-      <a href="#dbdiagram" id="footDb">DB Diagram</a>
-      <a href="#roadmap" id="footRoad">Roadmap</a>
       <a href="#daily" id="footDaily">Daily challenge</a>
     </nav>
     <div class="f-sample" id="footSample"></div>
@@ -2681,7 +2502,7 @@ SNIPS.forEach(function(sn){
 <script>
 (function(){
 "use strict";
-var $=function(id){return document.getElementById(id);};
+var $=function(id){var el=document.getElementById(id);if(el)return el;return{textContent:"",innerHTML:"",style:{},classList:{add:function(){},remove:function(){},toggle:function(){}},setAttribute:function(){},getAttribute:function(){return null},addEventListener:function(){},appendChild:function(){},scrollIntoView:function(){},querySelectorAll:function(){return[]},querySelector:function(){return null}};};
 var lang="ta";
 window.__tnfFactor=1.9;
 document.body.classList.add("anim-slow");
@@ -2905,10 +2726,10 @@ function goNextTopic(fromId){
   if(fi>-1)roadCurrent=fi;
   markRoadDone(LEVELS[roadCurrent].lesson);
   if(roadCurrent>=LEVELS.length-1){
-    renderRoadmap();
+    renderGallery();
     var msg=$("roadMsg");
     if(msg){msg.textContent=ROAD_TXT[lang].finished;msg.classList.add("show");}
-    $("roadmap").scrollIntoView({behavior:"smooth",block:"start"});
+    $("gallery").scrollIntoView({behavior:"smooth",block:"start"});
     return;
   }
   openLesson(LEVELS[roadCurrent+1].lesson,true);
@@ -3694,7 +3515,7 @@ function renderLessonPlayer(rebuild){
     if(!st.solved&&st.wrong===i)b.className="wrong";
     b.addEventListener("click",function(){
       if(i===les.ok){
-        if(!st.solved){st.solved=true;lpXpTotal+=40;markRoadDone(les.id);renderRoadmap();}
+        if(!st.solved){st.solved=true;lpXpTotal+=40;markRoadDone(les.id);renderGallery();}
         st.wrong=null;
         lpBeat=les.beats.length-1;
       }else st.wrong=i;
@@ -3730,7 +3551,7 @@ function renderLessonPlayer(rebuild){
 }
 function openLesson(id,scroll){
   var ri=roadIndexOf(id);
-  if(ri>-1){roadCurrent=ri;renderRoadmap();}
+  if(ri>-1){roadCurrent=ri;renderGallery();}
   if(id==="join"){
     lpClearTimers();
     if(scroll)$("featured").scrollIntoView({behavior:"smooth",block:"start"});
@@ -3880,7 +3701,7 @@ function renderHome(){
   $("lessonsTitle").textContent=PLAYER_TXT[lang].player;
   $("lessonsSub").textContent=PLAYER_TXT[lang].sub;
   $("footLesson").textContent="Animated Lessons";
-  renderDaily();renderRoadmap();renderProblems();renderLessonPlayer(false);
+  renderDaily();renderGallery();renderProblems();renderLessonPlayer(false);
 }
 $("langToggle").querySelectorAll("button").forEach(function(b){
   b.addEventListener("click",function(){
