@@ -1254,6 +1254,15 @@
   .lp-app-head{padding:12px 14px;font-weight:800;background:var(--yellow);border-bottom:3px solid var(--ink)}
   .lp-app-wait{padding:18px 14px;color:var(--muted);text-align:center}
   #lpTable2{margin-top:12px}
+
+  /* manual control: Next blinks, matching query step highlights */
+  .qstep{opacity:.45;transition:opacity .3s,transform .3s,background .3s}
+  .qstep.q-on{opacity:1;background:var(--yellow);transform:scale(1.02);box-shadow:5px 5px 0 var(--ink)}
+  .qstep.q-done{opacity:.85}
+  @keyframes nextBlink{0%,100%{transform:scale(1);box-shadow:4px 4px 0 var(--ink)}50%{transform:scale(1.12);box-shadow:0 0 0 6px var(--yellow),6px 6px 0 var(--ink)}}
+  #lpNext.blink{animation:nextBlink .8s ease-in-out infinite;background:var(--lime)}
+  .qfinal{opacity:.45;transition:opacity .3s}
+  .qfinal.q-on{opacity:1;box-shadow:5px 5px 0 var(--ink)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
 </head>
@@ -1347,8 +1356,8 @@
             <button type="button" data-speed="slow" aria-pressed="true" id="lpSpeedSlow">Slow</button>
             <button type="button" data-speed="normal" aria-pressed="false" id="lpSpeedNormal">Normal</button>
           </div>
-          <button type="button" class="lp-btn" id="lpReplay">&#8635; <span id="lpReplayLabel">Replay</span></button>
-          <button type="button" class="lp-btn next" id="lpNext"><span id="lpNextLabel">Next beat</span> &rarr;</button>
+          <button type="button" class="lp-btn" id="lpReplay">&#8635; <span id="lpReplayLabel">Start animation</span></button>
+          <button type="button" class="lp-btn next" id="lpNext"><span id="lpNextLabel">Next — click pannunga</span> &rarr;</button>
           <button type="button" class="lp-btn topic-next" id="lpNextTopic">Next Topic &rarr;</button>
         </div>
   </div>
@@ -3421,6 +3430,17 @@ function lpApply(les){
   $("lpBeatCount").textContent=HOME[lang].beat+" "+(lpBeat+1)+"/"+les.beats.length;
   $("lpBack").disabled=lpBeat===0;
   $("lpNext").disabled=lpBeat>=les.beats.length-1;
+  $("lpNext").classList.toggle("blink",lpBeat<les.beats.length-1);
+  var qEls=document.querySelectorAll("#lpQuerySteps .qstep");
+  if(qEls.length){
+    var qi=les.beats.length>1?Math.round(lpBeat*(qEls.length-1)/(les.beats.length-1)):0;
+    qEls.forEach(function(el,i){
+      el.classList.toggle("q-on",i===qi);
+      el.classList.toggle("q-done",i<qi);
+    });
+    var fin=document.querySelector("#lpQuerySteps .qfinal");
+    if(fin)fin.classList.toggle("q-on",lpBeat>=les.beats.length-1);
+  }
 }
 function lpSpeak(les){
   var el=$("lpSpeech"),text=LT(les.beats[lpBeat]);
@@ -3433,10 +3453,7 @@ function lpSpeak(les){
     if(n>=text.length){clearInterval(iv);el.textContent=text;}
   },speed==="slow"?32:20);
   lpTimers.push(iv);
-  /* auto-advance slowly so the animation explains itself */
-  if(lpBeat<les.beats.length-1){
-    lpTimers.push(setTimeout(function(){lpGoBeat(lpBeat+1);},speed==="slow"?4200:2600));
-  }
+  /* manual control: Next button blinks, user clicks to advance */
 }
 function lpGoBeat(n){
   var les=lpLesson();
@@ -3524,6 +3541,7 @@ function lpRenderQuerySteps(les){
     +'<button type="button" class="run-btn" id="lpRunBtn">&#9654; '+lpEsc(t.run)+'</button>'
     +'<div class="run-out" id="lpRunOut"></div></div>';
   box.innerHTML=h;
+  lpApply(les);
   $("lpRunBtn").addEventListener("click",function(){lpRunQuery(les);});
 }
 function lpRunQuery(les){
@@ -3566,7 +3584,7 @@ function renderLessonPlayer(rebuild){
   $("lpScen").innerHTML=LT(les.scen);
   $("lpBackLabel").textContent=h.lpBack;
   $("lpNextLabel").textContent=h.lpNext;
-  $("lpReplayLabel").textContent=h.lpReplay;
+  $("lpReplayLabel").textContent="Start animation";
   $("lpSpeedSlow").textContent=h.slow;
   $("lpSpeedNormal").textContent=h.normal;
   $("lpPredictQ").textContent=h.lpPredictTag+": "+LT(les.pq);
