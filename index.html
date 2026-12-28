@@ -1214,7 +1214,38 @@
     .level .lv-status{display:none}
     .rp-continue{width:100%;text-align:center}
   }
+
+  /* game scene inside every lesson (same world as Level 5) */
+  .lp-mascot-row{display:none}
+  #lpScene{height:300px;border:var(--border);margin:12px 0}
+  #lpScene .shop{transition:left .85s cubic-bezier(.5,-.25,.65,1.15),transform .75s cubic-bezier(.5,-.25,.65,1.15)}
+  #lpScene .shop.got .shop-bob{animation:lp-shop-jump .6s cubic-bezier(.34,1.8,.64,1) infinite alternate}
+  @keyframes lp-shop-jump{from{transform:translateY(0) scale(1.05,.94)}to{transform:translateY(-14px) scale(.97,1.05)}}
+  #lpScene .shop.got .shop-body{background:var(--lime-soft);box-shadow:0 0 0 4px var(--lime),5px 5px 0 rgba(20,19,16,.35)}
+  .fly-bag{position:absolute;bottom:58px;z-index:8;width:30px;height:34px;background:var(--orange);border:3px solid var(--ink);border-radius:6px 6px 10px 10px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:.6rem;box-shadow:3px 3px 0 rgba(20,19,16,.4);animation:fly-across 3.2s ease-in-out infinite}
+  .fly-bag::before{content:"";position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:15px;height:12px;border:3px solid var(--ink);border-bottom:none;border-radius:12px 12px 0 0}
+  @keyframes fly-across{0%{left:88%;bottom:150px;transform:rotate(8deg)}55%{bottom:195px;transform:rotate(-8deg)}100%{left:8%;bottom:72px;transform:rotate(6deg)}}
+  @media(max-width:700px){#lpScene{height:280px}#lpScene .depot{display:none}#lpScene .shop .shop-body{height:76px}}
+
+  /* query step-by-step + run (no choose-option) */
+  .lp-predict{display:none!important}
+  .lp-final{display:none!important}
+  .qsteps{border:var(--border);background:#fff;padding:14px;margin-top:12px}
+  .qsteps h4{margin:0 0 10px;font-size:1rem}
+  .qstep{display:flex;gap:10px;padding:10px;border:3px solid var(--ink);margin-bottom:8px;background:var(--cream)}
+  .qstep .qn{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;background:var(--yellow);border:3px solid var(--ink);font-weight:800}
+  .qstep code{display:block;font-family:var(--mono);font-weight:700;background:#141310;color:#a8e10c;padding:6px 8px;margin-bottom:6px;white-space:pre-wrap;word-break:break-word}
+  .qstep p{margin:0;line-height:1.45}
+  .qrun{border:3px solid var(--ink);background:var(--lime-soft);padding:12px}
+  .qrun textarea{width:100%;box-sizing:border-box;min-height:96px;font-family:var(--mono);font-size:.95rem;padding:10px;border:3px solid var(--ink);background:#141310;color:#fff}
+  .qrun .run-btn{margin-top:10px;background:var(--lime);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-weight:800;font-size:1rem;padding:12px 22px;cursor:pointer}
+  .qrun .run-out{margin-top:10px;overflow-x:auto}
+  .qrun table{border-collapse:collapse;background:#fff}
+  .qrun th,.qrun td{border:2px solid var(--ink);padding:6px 10px;font-family:var(--mono);font-size:.85rem;text-align:left}
+  .qrun th{background:var(--yellow)}
+  .qrun .err{background:#ffe1e1;border:3px solid var(--ink);padding:10px;font-family:var(--mono)}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
 </head>
 <body>
 
@@ -1275,6 +1306,7 @@
           </div>
           <div class="lp-speech" id="lpSpeech" aria-live="polite"></div>
         </div>
+        <div class="scene" id="lpScene" aria-label="Game animation for this lesson"></div>
         <div class="cte-steps" id="lpBoxes"></div>
         <div class="lp-table-card">
           <div class="panel-head"><span class="dot" style="background:var(--yellow)"></span> <span id="lpTableName">table</span></div>
@@ -1289,6 +1321,7 @@
           <div class="lp-opts" id="lpOpts"></div>
           <div class="lp-feed" id="lpFeed" role="status"></div>
         </div>
+        <div class="qsteps" id="lpQuerySteps"></div>
         <div class="lp-final" id="lpFinal">
           <pre id="lpQuery"></pre>
           <div class="t-row" style="margin-bottom:12px"><button type="button" class="t-btn go" id="lpCopy">Copy query</button></div>
@@ -3412,6 +3445,40 @@ function lpBuild(les){
       return '<tr style="--d:'+(i*0.3)+'s">'+r.map(function(c){return "<td>"+c+"</td>";}).join("")+"</tr>";
     }).join("")+"</tbody></table>";
 }
+
+var LP_SHOP_COLORS=["#ff7a1a","#a8e10c","#ffb3c7","#a9d6ff","#ffd23f","#c9a7eb"];
+function lpEsc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
+function lpRenderScene(les,st){
+  var el=$("lpScene");if(!el)return;
+  var rows=les.rows,n=rows.length;
+  var order=st.order||rows.map(function(_,i){return i;});
+  var pos={};order.forEach(function(ri,i){pos[ri]=i;});
+  var mood=lpBeat===0?"mood-wave":(lpBeat===les.beats.length-1?"mood-celebrate":(st.result?"mood-happy":"mood-think"));
+  var speech=LT(les.beats[lpBeat]).split(". ")[0]+".";
+  if(speech.length>92)speech=speech.slice(0,90)+"…";
+  var h='<div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>'
+    +'<div class="mascot-wrap"><div class="mascot '+mood+'"><div class="m-arm l"></div><div class="m-arm r"></div><div class="m-body"></div><div class="m-hat"></div><div class="m-eye l"></div><div class="m-eye r"></div><div class="m-mouth"></div></div>'
+    +'<div class="speech">'+lpEsc(speech)+'</div></div>'
+    +'<div class="depot"><div class="d-bags"><span class="mini-bag"></span><span class="mini-bag"></span><span class="mini-bag"></span></div><div class="d-label">'+lpEsc(les.table)+'</div></div>';
+  rows.forEach(function(r,ri){
+    var name=String(r.filter(function(v){return typeof v==="string"&&v!=="NULL";})[0]||r[0]);
+    var cls="shop";
+    if(st.hl&&st.hl.indexOf(ri)>-1)cls+=" got";
+    if(st.out&&st.out.indexOf(ri)>-1)cls+=" fallen sad";
+    if(st.shake&&st.shake.indexOf(ri)>-1)cls+=" sad";
+    var color=LP_SHOP_COLORS[((st.groups&&st.groups[ri]!==undefined)?st.groups[ri]:ri)%LP_SHOP_COLORS.length];
+    var w=Math.min(17,86/n),left=3+pos[ri]*(94/n);
+    var badge=st.badges&&st.badges[ri];
+    h+='<div class="'+cls+'" style="left:'+left+'%;width:'+w+'%;--shop:'+color+'"><div class="shop-bob">'
+      +(badge?'<span class="count-badge'+(badge.indexOf("✕")>-1?" zero":"")+'">'+lpEsc(badge)+'</span>':"")
+      +'<div class="awning"></div><div class="shop-body"><div class="sign">'+lpEsc(name.charAt(0).toUpperCase())+'</div>'
+      +'<div class="s-eye l"></div><div class="s-eye r"></div><div class="s-mouth"></div><div class="door"></div></div>'
+      +'<div class="shop-name">'+lpEsc(name)+'</div></div></div>';
+  });
+  if(st.hl||st.result)h+='<div class="fly-bag">SQL</div>';
+  h+='<div class="ground"></div>';
+  el.innerHTML=h;
+}
 function lpApply(les){
   var st=les.states[lpBeat]||{};
   var tb=$("lpRows");
@@ -3458,6 +3525,7 @@ function lpApply(les){
   $("lpBoxes").querySelectorAll(".cte-box").forEach(function(b,i){
     b.classList.toggle("on",st.box===i);
   });
+  lpRenderScene(les,st);
   var solved=lpState[les.id].solved;
   $("lpResult").className="lp-result"+((st.result||solved)?" show":"");
   /* dots + count */
@@ -3491,6 +3559,114 @@ function lpGoBeat(n){
   var les=lpLesson();
   lpBeat=Math.max(0,Math.min(les.beats.length-1,n));
   lpApply(les);lpSpeak(les);
+}
+
+var LP_CLAUSE_TXT={
+ en:{title:"Query step by step",run:"Run query",final:"Last step: full query. Change it and run it yourself.",
+  WITH:"First make a small named table. The main query uses it after this.",
+  SELECT:"This decides which columns come in the result. * means all columns.",
+  FROM:"This says which table the data comes from.",
+  JOIN:"This connects two tables using a matching column.",
+  WHERE:"This filters rows. Only rows passing this condition stay.",
+  "GROUP BY":"This puts rows with the same value into one group.",
+  HAVING:"This filters groups after grouping. WHERE filters rows, HAVING filters groups.",
+  "ORDER BY":"This sorts the result rows in this order.",
+  LIMIT:"This keeps only the first few rows.",
+  UNION:"This joins two results into one list.",
+  WINDOW:"Window function: it calculates for each row, looking at its group, without removing rows. PARTITION BY = group, ORDER BY inside OVER = order inside the group."},
+ ta:{title:"Query step by step",run:"Run query",final:"Kadaisi step: full query. Neengale maathi run panni paarunga.",
+  WITH:"Mudhalla oru chinna named table ready pannum. Apram main query adha use pannum.",
+  SELECT:"Result-la endha columns varanum-nu idhu dhaan sollum. * na ella columns-um.",
+  FROM:"Data endha table-la irundhu varudhu-nu idhu sollum.",
+  JOIN:"Rendu table-a match aagura column vachu connect pannum.",
+  WHERE:"Rows-a filter pannum. Indha condition pass panna rows mattum dhaan irukkum.",
+  "GROUP BY":"Ore value irukka rows-a ore group-a podum.",
+  HAVING:"Group pannadhukku apram groups-a filter pannum. WHERE rows-a filter pannum, HAVING groups-a filter pannum.",
+  "ORDER BY":"Result rows-a indha order-la sort pannum.",
+  LIMIT:"First konja rows mattum dhaan edukkkum.",
+  UNION:"Rendu result-a ore list-a serkkum.",
+  WINDOW:"Window function: ovvoru row-kum, adhodu group-a paathu calculate pannum, rows-a remove pannaadhu. PARTITION BY na group, OVER ulla ORDER BY na group ulla order."},
+ te:{title:"Query step by step",run:"Run query",final:"Last step: full query. Meeru marchi run chesi chudandi.",
+  WITH:"Mundu oka chinna named table ready chestundi. Tarvatha main query danini use chestundi.",
+  SELECT:"Result lo e columns ravalo idhe cheptundi. * ante anni columns.",
+  FROM:"Data e table nunchi vastundo idhe cheptundi.",
+  JOIN:"Rendu tables ni match ayye column tho connect chestundi.",
+  WHERE:"Rows ni filter chestundi. Ee condition pass ayina rows matrame untayi.",
+  "GROUP BY":"Oke value unna rows ni oke group ga pedutundi.",
+  HAVING:"Grouping tarvatha groups ni filter chestundi.",
+  "ORDER BY":"Result rows ni ee order lo sort chestundi.",
+  LIMIT:"First konni rows matrame teesukuntundi.",
+  UNION:"Rendu results ni oke list ga kaluputundi.",
+  WINDOW:"Window function: prathi row ki, daani group ni choosi calculate chestundi, rows remove cheyyadu."},
+ hi:{title:"Query step by step",run:"Run query",final:"Last step: full query. Aap badal ke khud run karke dekho.",
+  WITH:"Pehle ek chhoti named table banti hai. Phir main query use karti hai.",
+  SELECT:"Result mein kaun se columns aayenge, ye batata hai. * matlab saare columns.",
+  FROM:"Data kis table se aayega, ye batata hai.",
+  JOIN:"Do tables ko matching column se jodta hai.",
+  WHERE:"Rows filter karta hai. Sirf condition pass wali rows rahengi.",
+  "GROUP BY":"Same value wali rows ko ek group mein dalta hai.",
+  HAVING:"Grouping ke baad groups ko filter karta hai.",
+  "ORDER BY":"Result rows ko is order mein sort karta hai.",
+  LIMIT:"Sirf pehli kuch rows leta hai.",
+  UNION:"Do results ko ek list mein jodta hai.",
+  WINDOW:"Window function: har row ke liye, uske group ko dekh ke calculate karta hai, rows remove nahi karta."}
+};
+function lpSplitQuery(q){
+  var keys=["WITH","SELECT","FROM","LEFT JOIN","INNER JOIN","RIGHT JOIN","JOIN","WHERE","GROUP BY","HAVING","ORDER BY","LIMIT","UNION"];
+  var hits=[];
+  keys.forEach(function(k){
+    var re=new RegExp("\\b"+k.replace(/ /g,"\\s+")+"\\b","gi"),m;
+    while((m=re.exec(q))){hits.push({k:k.indexOf("JOIN")>-1?"JOIN":k,i:m.index});}
+  });
+  hits.sort(function(a,b){return a.i-b.i;});
+  var clean=[];
+  hits.forEach(function(h){if(!clean.length||h.i>clean[clean.length-1].i+2)clean.push(h);});
+  var steps=clean.map(function(h,idx){
+    return{k:h.k,text:q.slice(h.i,idx+1<clean.length?clean[idx+1].i:q.length).trim().replace(/;$/,"")};
+  });
+  if(/\bOVER\s*\(/i.test(q))steps.push({k:"WINDOW",text:(q.match(/[\w.]+\s*\([^)]*\)\s*OVER\s*\([^)]*\)/i)||["OVER (...)"])[0]});
+  return steps.length?steps:[{k:"SELECT",text:q}];
+}
+var lpSqlReady=null;
+function lpRenderQuerySteps(les){
+  var box=$("lpQuerySteps");if(!box)return;
+  var t=LP_CLAUSE_TXT[lang]||LP_CLAUSE_TXT.en;
+  var steps=lpSplitQuery(les.query);
+  var h="<h4>"+lpEsc(t.title)+"</h4>";
+  steps.forEach(function(st,i){
+    h+='<div class="qstep"><span class="qn">'+(i+1)+'</span><div><code>'+lpEsc(st.text)+'</code><p>'+lpEsc(t[st.k]||"")+'</p></div></div>';
+  });
+  h+='<div class="qrun"><p style="margin:0 0 8px;font-weight:700">'+lpEsc(t.final)+'</p>'
+    +'<textarea id="lpSqlEdit" aria-label="Edit query">'+lpEsc(les.query)+'</textarea>'
+    +'<button type="button" class="run-btn" id="lpRunBtn">&#9654; '+lpEsc(t.run)+'</button>'
+    +'<div class="run-out" id="lpRunOut"></div></div>';
+  box.innerHTML=h;
+  $("lpRunBtn").addEventListener("click",function(){lpRunQuery(les);});
+}
+function lpRunQuery(les){
+  var q=$("lpSqlEdit").value.trim(),out=$("lpRunOut");
+  if(!/^(SELECT|WITH)\b/i.test(q)){out.innerHTML='<div class="err">SELECT query mattum run panna mudiyum.</div>';return;}
+  out.innerHTML="<p>Running…</p>";
+  if(!lpSqlReady)lpSqlReady=initSqlJs({locateFile:function(f){return "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+f;}});
+  lpSqlReady.then(function(SQL){
+    var db=new SQL.Database();
+    try{
+      var cols=les.cols,rows=les.rows.map(function(r){return r.map(function(v){return v==="NULL"?null:v;});});
+      var types=cols.map(function(_,ci){var v=rows.map(function(r){return r[ci];}).filter(function(x){return x!==null;})[0];return typeof v==="number"?"REAL":"TEXT";});
+      db.run('CREATE TABLE "'+les.table+'" ('+cols.map(function(c,i){return '"'+c+'" '+types[i];}).join(",")+")");
+      var stmt=db.prepare('INSERT INTO "'+les.table+'" VALUES ('+cols.map(function(){return "?";}).join(",")+")");
+      rows.forEach(function(r){stmt.run(r);});stmt.free();
+      if(les.id==="interview"||/restaurants|orders/.test(q)&&les.table!=="orders"){
+        try{db.run('CREATE TABLE restaurants (id REAL,name TEXT,city TEXT)');db.run("INSERT INTO restaurants VALUES (1,'Dosa Plaza','Chennai'),(2,'Biryani House','Chennai'),(3,'New Hotel','Madurai')");}catch(e){}
+      }
+      var res=db.exec(q);
+      if(!res.length){out.innerHTML='<div class="err">0 rows</div>';return;}
+      var r=res[0],h="<table><tr>"+r.columns.map(function(c){return "<th>"+lpEsc(c)+"</th>";}).join("")+"</tr>";
+      r.values.forEach(function(row){h+="<tr>"+row.map(function(v){return "<td>"+lpEsc(v===null?"NULL":v)+"</td>";}).join("")+"</tr>";});
+      out.innerHTML=h+"</table>";
+    }catch(e){out.innerHTML='<div class="err">'+lpEsc(e.message)+"</div>";}
+    finally{db.close();}
+  }).catch(function(e){out.innerHTML='<div class="err">'+lpEsc(e.message)+"</div>";});
 }
 function renderLessonPlayer(rebuild){
   lpClearTimers();
@@ -3546,6 +3722,7 @@ function renderLessonPlayer(rebuild){
     chips.appendChild(b);
   });
   lpApply(les);
+  lpRenderQuerySteps(les);
   updateRoadChrome();
   $("lpSpeech").textContent=LT(les.beats[lpBeat]);
 }
