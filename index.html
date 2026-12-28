@@ -1013,6 +1013,207 @@
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
     html{scroll-behavior:auto}
   }
+
+  /* ---------- clean-up redesign: menu, gallery, fit-to-screen players ---------- */
+  section[id],div[id="featured"]{scroll-margin-top:118px}
+  .topnav{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:9px clamp(14px,3vw,32px);background:var(--ink);border-bottom:var(--border)}
+  .topnav .tn-link{color:#fff;text-decoration:none;font-weight:900;font-size:.92rem;
+    border:2.5px solid #fff;padding:8px 14px;background:#2a2925}
+  .topnav .tn-link:hover,.topnav .tn-link:focus-visible{background:var(--lime);color:var(--ink)}
+  .topnav .tn-note{margin-left:auto;font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--yellow)}
+  .hero{grid-template-columns:minmax(0,1fr);padding-top:clamp(14px,2.4vw,26px)}
+  .hero-main{padding:clamp(18px,2.6vw,30px)}
+  .hero h1{font-size:clamp(2rem,4.4vw,3.4rem);max-width:18ch}
+  .hero-sub{margin-bottom:16px}
+  .hero-ctas{margin-bottom:16px}
+  .hero-chips{padding-bottom:8px}
+  .section-wrap{padding-top:26px}
+  /* animated lessons gallery */
+  .gallery-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .gcard{text-align:left;background:var(--paper);border:var(--border);box-shadow:var(--shadow-sm);
+    padding:12px;display:flex;flex-direction:column;gap:8px;min-height:100%}
+  .gcard:hover{transform:translate(-1px,-1px);box-shadow:var(--shadow)}
+  .gcard .g-lv{font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.07em;
+    text-transform:uppercase;border:2px solid var(--ink);padding:2px 8px;align-self:flex-start}
+  .gcard h3{margin:0;font-family:var(--mono);font-size:1rem;font-weight:900;line-height:1.2}
+  .gcard p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.45;flex:1}
+  .gcard .g-play{font-weight:900;background:var(--lime);border:2.5px solid var(--ink);
+    padding:7px 12px;align-self:flex-start;box-shadow:3px 3px 0 var(--ink);font-size:.88rem}
+  .gcard.is-current{outline:4px solid var(--red);outline-offset:2px}
+  .mini{position:relative;height:74px;border:2.5px solid var(--ink);overflow:hidden;flex:none;
+    background:linear-gradient(#8fd0ff 0 55%,#fff6e3 55% 100%)}
+  .mini .mrow{position:absolute;left:10px;right:10px;height:11px;border:2px solid var(--ink);background:#fff}
+  .mini .mrow i{display:block;height:100%;background:var(--yellow)}
+  @keyframes mini-light{0%,55%{background:#fff}70%,100%{background:var(--lime)}}
+  @keyframes mini-slide{0%,45%{transform:none;opacity:1}65%,100%{transform:translateX(46px);opacity:.35}}
+  @keyframes mini-keep{0%,45%{background:#fff}65%,100%{background:var(--lime-soft)}}
+  @keyframes mini-grow{0%{transform:scaleX(.25)}55%,100%{transform:scaleX(1)}}
+  @keyframes mini-merge{0%,40%{transform:none}65%,100%{transform:translateY(var(--my,0)) scale(1.25)}}
+  @keyframes mini-join{0%,40%{transform:translateX(0)}65%,100%{transform:translateX(var(--jx,0))}}
+  @keyframes mini-blink{0%,45%{background:var(--yellow)}60%,100%{background:#ffe1d9}}
+  @keyframes mini-step{0%,30%{background:#fff;transform:none}50%,100%{background:var(--lime);transform:translateY(-3px)}}
+  @keyframes mini-sort{0%,35%{transform:translateY(var(--sy,0))}60%,100%{transform:translateY(0)}}
+  .mini-select .mrow{top:12px}.mini-select .mrow:nth-child(2){top:31px}.mini-select .mrow:nth-child(3){top:50px}
+  .mini-select .mrow i{width:46%;animation:mini-light 2.6s ease-in-out infinite alternate}
+  .mini-where .mrow{top:10px;animation:mini-keep 2.6s ease-in-out infinite alternate}
+  .mini-where .mrow:nth-child(2){top:29px;animation:mini-slide 2.6s ease-in-out infinite alternate}
+  .mini-where .mrow:nth-child(3){top:48px;animation:mini-keep 2.6s ease-in-out .3s infinite alternate}
+  .mini .bar{position:absolute;bottom:8px;width:16%;border:2.5px solid var(--ink);transform-origin:bottom;
+    animation:mini-grow 2.4s ease-in-out infinite alternate}
+  .mini-order .bar,.mini-window .bar{animation:mini-sort 2.8s ease-in-out infinite alternate}
+  .mini .dot{position:absolute;width:17px;height:17px;border-radius:50%;border:2.5px solid var(--ink);
+    animation:mini-merge 2.8s ease-in-out infinite alternate}
+  .mini .tbl{position:absolute;top:16px;width:38%;height:42px;border:2.5px solid var(--ink);background:#fff;
+    animation:mini-join 2.8s ease-in-out infinite alternate}
+  .mini .tbl::before{content:"";display:block;height:11px;border-bottom:2px solid var(--ink);background:var(--yellow)}
+  .mini .tbl.r::before{background:var(--blue)}
+  .mini .nulltag{position:absolute;right:12px;top:27px;font-family:var(--mono);font-weight:700;font-size:.72rem;
+    border:2px solid var(--ink);padding:2px 7px;animation:mini-blink 1.6s steps(2) infinite alternate}
+  .mini .stepbox{position:absolute;top:24px;width:26%;padding:7px 2px;text-align:center;border:2.5px solid var(--ink);
+    background:#fff;font-family:var(--mono);font-weight:700;font-size:.68rem;animation:mini-step 2.7s ease-in-out infinite}
+  .mini .ranktag{position:absolute;top:5px;font-family:var(--mono);font-weight:700;font-size:.68rem;
+    background:var(--ink);color:var(--yellow);padding:1px 6px}
+  /* lesson player fits one screen; controls sticky inside it */
+  .lesson-chips{display:none}
+  .lesson-player{display:flex;flex-direction:column;max-height:calc(100dvh - 128px)}
+  .lp-head{flex:none;padding:10px 16px}
+  .lp-body{flex:1;min-height:0}
+  .lp-stage,.lp-side{overflow-y:auto;max-height:100%;padding:14px}
+  .lp-speech{min-height:56px}
+  .lp-table td{padding:7px 11px}
+  .lp-stickybar{position:sticky;bottom:0;z-index:15;flex:none;background:var(--yellow);
+    border-top:var(--border);padding:10px 14px;
+    padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .lp-stickybar .lp-btn.next{margin-left:auto}
+  /* featured JOIN player: sticky stage left, details right, sticky controls */
+  .featured-player{max-width:1440px;margin:0 auto;padding:8px clamp(14px,2.5vw,28px) 0;
+    display:grid;gap:14px;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+    grid-template-areas:"fhead fhead" "mode mode" "game shell" "controls controls";align-items:start}
+  .featured-player .featured-head{grid-area:fhead;padding:14px 0 0;max-width:none;margin:0}
+  .featured-player .modebar{grid-area:mode;border:var(--border);box-shadow:var(--shadow-sm)}
+  .featured-player .game-wrap{grid-area:game;padding:0;max-width:none;margin:0;
+    position:sticky;top:64px;z-index:10}
+  .featured-player .scene{height:clamp(238px,36dvh,318px)}
+  .featured-player .beat-bar{padding:9px 12px;gap:9px}
+  .featured-player .beat-text{flex-basis:180px;padding:8px 12px;min-height:42px;font-size:.94rem}
+  .featured-player .shell{grid-area:shell;padding:0;max-width:none;margin:0;gap:14px;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"story" "tables" "sql" "result" "rail" "phone";padding-bottom:8px}
+  .featured-player .phone-col{position:static}
+  .featured-player .phone{max-width:300px}
+  .featured-player .app-body{min-height:0}
+  .featured-player .steps{flex-direction:row;flex-wrap:wrap}
+  .featured-player .steps li{flex:1 1 140px}
+  .featured-player .steps button{height:100%}
+  .featured-player .controls{grid-area:controls;position:sticky;bottom:0;z-index:25;
+    border:var(--border);box-shadow:var(--shadow-sm);padding:10px 14px;
+    padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .featured-player .controls-inner{max-width:none;flex-wrap:wrap}
+  .ctl-join{border-color:var(--ink)}
+  .ctl-join button{color:var(--ink);background:#fff}
+  .ctl-join button[aria-pressed="true"]{background:var(--lime);color:var(--ink)}
+  .ctl-join button + button{border-left:2px solid var(--ink)}
+  /* problem categories + next/prev */
+  .prob-cats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 14px}
+  .prob-cat{text-align:left;background:#fff;border:var(--border);box-shadow:3px 3px 0 var(--ink);padding:11px 13px}
+  .prob-cat b{display:block;font-size:.98rem;margin-bottom:3px}
+  .prob-cat span{color:var(--muted);font-size:.8rem;line-height:1.4;display:block}
+  .prob-cat .pc-count{font-family:var(--mono);font-weight:700;color:var(--ink);margin-top:7px}
+  .prob-cat[aria-pressed="true"]{background:var(--lime)}
+  .prob-navbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;
+    background:var(--yellow);border:var(--border);box-shadow:var(--shadow-sm);padding:9px 12px}
+  .prob-navbar .lp-btn.next{margin-left:auto}
+  .prob.is-focus{outline:4px solid var(--red);outline-offset:3px}
+  .p-cat-tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  .p-cat-tags button{border:2px solid var(--ink);background:var(--lime-soft);padding:3px 9px;min-height:32px;
+    font-family:var(--mono);font-size:.68rem;font-weight:700}
+  /* daily + db diagram */
+  .daily-wrap .daily{max-width:820px}
+  .db-wrap .schema{max-width:980px}
+  .db-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;max-width:980px}
+  .db-note{text-align:left;padding:14px}
+  .db-note b{display:block;margin-bottom:6px}
+  .db-note span{color:var(--muted);line-height:1.5;font-size:.92rem}
+  .db-note[aria-pressed="true"]{background:var(--lime-soft)}
+  .db-note-out{font-weight:800;line-height:1.55;max-width:980px}
+  @media (max-width:1180px){.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .prob-cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:940px){
+    section[id],div[id="featured"]{scroll-margin-top:104px}
+    .featured-player{grid-template-columns:minmax(0,1fr);
+      grid-template-areas:"fhead" "mode" "game" "shell" "controls"}
+    .featured-player .game-wrap{position:static}
+    .featured-player .scene{height:clamp(230px,42dvh,330px)}
+    .lesson-player{max-height:calc(100dvh - 112px)}
+    .lp-body{overflow-y:auto}
+    .lp-stage,.lp-side{overflow:visible;max-height:none}
+    .lp-stage{max-height:none}
+    .topnav .tn-note{display:none}
+  }
+  @media (max-width:640px){
+    .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .gcard{padding:10px}.gcard p{display:none}
+    .prob-cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .db-notes{grid-template-columns:minmax(0,1fr)}
+    .topnav{gap:6px;padding:8px 10px}
+    .topnav .tn-link{padding:7px 10px;font-size:.84rem}
+    .featured-player .controls-inner{gap:8px}
+    .featured-player .progress{display:none}
+    .lp-stickybar{gap:7px}
+    .lp-stickybar .lp-dots{display:none}
+  }
+
+  /* controls live directly under the sticky stage: no overlap, always with animation */
+  .featured-player{grid-template-areas:"fhead fhead" "mode mode" "game shell"}
+  .featured-player .controls{position:static;margin-top:12px}
+  @media (max-width:940px){
+    .featured-player{grid-template-areas:"fhead" "mode" "game" "shell"}
+    .featured-player .controls{position:sticky;bottom:0;z-index:25}
+  }
+
+  /* ---------- Fresher SQL Roadmap: follow step by step ---------- */
+  .road-progress{padding:16px 18px;margin:0 0 18px;max-width:920px;background:var(--paper)}
+  .rp-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px}
+  .rp-step{font-weight:900;font-size:1.15rem;background:var(--ink);color:var(--yellow);
+    border:var(--border);padding:5px 13px;box-shadow:var(--shadow-sm)}
+  .rp-count{font-family:var(--mono);font-weight:700;font-size:.86rem}
+  .rp-bar{height:20px;border:var(--border);background:#fff;overflow:hidden;margin-bottom:14px}
+  .rp-fill{height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--lime) 0 14px,#8fc40a 14px 28px);
+    transition:width .8s cubic-bezier(.34,1.3,.64,1)}
+  .rp-continue{font-size:1.02rem}
+  .rp-msg{display:none;margin:12px 0 0;font-weight:800;line-height:1.5}
+  .rp-msg.show{display:block}
+  .roadmap{display:flex;flex-direction:column;gap:0;max-width:920px;position:relative}
+  .roadmap::before{content:"";position:absolute;left:35px;top:34px;bottom:34px;width:5px;
+    background:repeating-linear-gradient(var(--ink) 0 10px,transparent 10px 18px)}
+  .level{display:flex;align-items:center;gap:16px;padding:13px 16px;margin-bottom:12px;position:relative}
+  .level .lv-node{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);
+    background:#fff;display:grid;place-items:center;font-family:var(--mono);font-weight:700;
+    font-size:1.05rem;box-shadow:3px 3px 0 var(--ink);z-index:1}
+  .level.is-current{outline:4px solid var(--red);outline-offset:2px;background:#fff}
+  .level.is-current .lv-node{background:var(--yellow);transform:scale(1.12)}
+  .level.is-done{background:var(--lime-soft)}
+  .level.is-done .lv-node{background:var(--lime)}
+  .level .lv-main{flex:1;min-width:0}
+  .level .lv-main h3{margin:2px 0 3px}
+  .level .lv-main p{margin:0}
+  .level .lv-num{margin-bottom:0}
+  .level .lv-status{flex:none}
+  .level.is-done .lv-status{background:var(--lime);color:var(--ink)}
+  .level.is-current .lv-status{background:var(--red);color:#fff}
+  .lp-road{font-family:var(--mono);font-weight:700;font-size:.8rem;background:var(--lime);
+    color:var(--ink);border:2px solid #fff;padding:4px 10px}
+  .lp-btn.topic-next,.nav-btn.topic-next{background:var(--red);color:#fff}
+  .lp-stickybar .lp-btn.next{margin-left:0}
+  .lp-stickybar .topic-next{margin-left:auto}
+  @media (max-width:640px){
+    .roadmap::before{left:27px}
+    .level{gap:11px;padding:11px 12px}
+    .level .lv-node{width:38px;height:38px}
+    .level .lv-status{display:none}
+    .rp-continue{width:100%;text-align:center}
+  }
 </style>
 </head>
 <body>
@@ -1029,8 +1230,15 @@
       <button type="button" data-lang="hi" aria-pressed="false">Hinglish</button>
     </div>
   </div>
-  <div class="lesson-tag"><span id="lessonTag">Visual SQL lesson</span> &nbsp;<b>INNER JOIN vs LEFT JOIN</b></div>
 </header>
+<nav class="topnav" aria-label="Main menu">
+  <a href="#roadmap" class="tn-link">Roadmap</a>
+  <a href="#gallery" class="tn-link">Animated Lessons</a>
+  <a href="#problems" class="tn-link">Problems</a>
+  <a href="#toolbox" class="tn-link">Toolbox</a>
+  <a href="#dbdiagram" class="tn-link" id="navDb">DB Diagram</a>
+  <span class="tn-note">9 lessons · 12 problems · free</span>
+</nav>
 
 <section class="hero" aria-label="TableNotFound for freshers">
   <div class="card hero-main">
@@ -1038,29 +1246,10 @@
     <h1 id="heroTitle">SQL bayamaa? <span class="hl-lime">Paathu</span> kathukalam.</h1>
     <p class="hero-sub" id="heroSub"></p>
     <div class="hero-ctas">
-      <a class="cta primary" href="#lessons" id="heroCta1">Play the JOIN lesson</a>
-      <a class="cta" href="#roadmap" id="heroCta2">See the fresher roadmap</a>
+      <a class="cta primary" href="#roadmap" id="heroCta1">Start animated lessons</a>
       <a class="cta" href="#problems" id="heroCta4">Solve problems</a>
-      <a class="cta" href="#toolbox" id="heroCta3">Free toolbox</a>
     </div>
     <div class="hero-chips" id="heroChips"></div>
-  </div>
-  <div class="card daily" id="daily" aria-label="Daily challenge">
-    <div class="d-top">
-      <span class="d-badge" id="dailyBadge">Daily challenge</span>
-      <div class="d-hud">
-        <span><span id="streakLabel">Streak</span> <b id="streakVal">0</b></span>
-        <span>XP <b id="dailyXp">0</b></span>
-      </div>
-    </div>
-    <h2 id="dailyTitle">Innaiku oru question</h2>
-    <p class="d-q" id="dailyQ"></p>
-    <div class="d-opts" id="dailyOpts"></div>
-    <div class="d-feed" id="dailyFeed" role="status"></div>
-    <div class="d-foot">
-      <div class="d-xpbar"><div class="d-xpfill" id="dailyXpFill"></div></div>
-      <button type="button" class="d-next" id="dailyNext">Next challenge</button>
-    </div>
   </div>
 </section>
 
@@ -1073,19 +1262,33 @@
     <span class="arr" aria-hidden="true">&#8594;</span>
     <span class="pl end" id="pathEnd">INTERVIEW READY</span>
   </div>
+  <div class="road-progress card">
+    <div class="rp-top"><span class="rp-step" id="roadStepLabel">Step 1 of 9</span>
+      <span class="rp-count" id="roadDoneLabel">0 of 9 completed</span></div>
+    <div class="rp-bar" role="progressbar" aria-label="Roadmap progress" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="roadBarWrap">
+      <div class="rp-fill" id="roadBarFill"></div></div>
+    <button type="button" class="cta primary rp-continue" id="roadContinue">Start Step 1 · SELECT</button>
+    <p class="rp-msg" id="roadMsg" role="status"></p>
+  </div>
   <div class="roadmap" id="roadmapGrid"></div>
   <div class="road-note" id="roadNote" role="status"></div>
 </section>
 
+<section class="section-wrap" id="gallery" aria-label="Animated lessons gallery">
+  <div class="section-head"><h2 id="galleryTitle">Animated lessons</h2><span class="prob-xp-total" id="galleryCount">9 playable</span></div>
+  <p class="section-sub" id="gallerySub"></p>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
 <section class="section-wrap" id="lessons" aria-label="Animated lessons for every level">
-  <div class="section-head"><h2 id="lessonsTitle">Animated lessons: <span class="hl">every level playable</span></h2></div>
+  <div class="section-head"><h2 id="lessonsTitle">Lesson player</h2></div>
   <p class="section-sub" id="lessonsSub"></p>
   <div class="lesson-chips" id="lessonChips" role="group" aria-label="Choose a lesson"></div>
   <div class="card lesson-player" id="lessonPlayer">
     <div class="lp-head">
       <span class="lp-level" id="lpLevel">Level 1</span>
       <h3 id="lpTopic">SELECT</h3>
-      <span class="lp-xp" id="lpXp">Lesson XP: 0</span>
+      <span class="lp-road" id="lpRoadLabel">Step 1 of 9</span><span class="lp-xp" id="lpXp">Lesson XP: 0</span>
     </div>
     <div class="lp-body">
       <div class="lp-stage">
@@ -1105,17 +1308,6 @@
       </div>
       <div class="lp-side">
         <p class="lp-scen" id="lpScen"></p>
-        <div class="lp-controls">
-          <button type="button" class="lp-btn" id="lpBack">&larr; <span id="lpBackLabel">Back</span></button>
-          <span class="lp-dots" id="lpDots" aria-hidden="true"></span>
-          <span class="beat-count" id="lpBeatCount">Beat 1/5</span>
-          <div class="speed-toggle" role="group" aria-label="Animation speed" id="lpSpeedToggle">
-            <button type="button" data-speed="slow" aria-pressed="true" id="lpSpeedSlow">Slow</button>
-            <button type="button" data-speed="normal" aria-pressed="false" id="lpSpeedNormal">Normal</button>
-          </div>
-          <button type="button" class="lp-btn" id="lpReplay">&#8635; <span id="lpReplayLabel">Replay</span></button>
-          <button type="button" class="lp-btn next" id="lpNext"><span id="lpNextLabel">Next beat</span> &rarr;</button>
-        </div>
         <div class="lp-predict" id="lpPredict">
           <p class="q" id="lpPredictQ"></p>
           <div class="lp-opts" id="lpOpts"></div>
@@ -1128,9 +1320,22 @@
         </div>
       </div>
     </div>
+        <div class="lp-controls lp-stickybar">
+          <button type="button" class="lp-btn" id="lpBack">&larr; <span id="lpBackLabel">Back</span></button>
+          <span class="lp-dots" id="lpDots" aria-hidden="true"></span>
+          <span class="beat-count" id="lpBeatCount">Beat 1/5</span>
+          <div class="speed-toggle" role="group" aria-label="Animation speed" id="lpSpeedToggle">
+            <button type="button" data-speed="slow" aria-pressed="true" id="lpSpeedSlow">Slow</button>
+            <button type="button" data-speed="normal" aria-pressed="false" id="lpSpeedNormal">Normal</button>
+          </div>
+          <button type="button" class="lp-btn" id="lpReplay">&#8635; <span id="lpReplayLabel">Replay</span></button>
+          <button type="button" class="lp-btn next" id="lpNext"><span id="lpNextLabel">Next beat</span> &rarr;</button>
+          <button type="button" class="lp-btn topic-next" id="lpNextTopic">Next Topic &rarr;</button>
+        </div>
   </div>
 </section>
 
+<section class="featured-player" id="featuredPlayer" aria-label="Featured JOIN lesson player">
 <div class="featured-head" id="featured">
   <div class="section-head"><h2 id="featTitle">Featured playable lesson</h2></div>
   <p class="section-sub" id="featSub"></p>
@@ -1192,6 +1397,20 @@
       </div>
     </div>
   </div>
+<div class="controls">
+  <div class="controls-inner">
+    <div class="toggle ctl-join" role="group" aria-label="Join type">
+      <button type="button" id="toggleInner2" aria-pressed="true">INNER JOIN</button>
+      <button type="button" id="toggleLeft2" aria-pressed="false">LEFT JOIN</button>
+    </div>
+    <button type="button" class="nav-btn" id="backBtn">&larr; <span id="backLabel">Back</span></button>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <span class="step-count" id="stepCount">1 / 6</span>
+    <span class="gate-note" id="gateNote" style="display:none"></span>
+    <button type="button" class="nav-btn next" id="nextBtn"><span id="nextLabel">Next</span> &rarr;</button>
+    <button type="button" class="nav-btn topic-next" id="featNextTopic">Next Topic &rarr;</button>
+  </div>
+</div>
 </section>
 
 <main class="shell" id="shell">
@@ -1220,42 +1439,6 @@
   </section>
 
   <section class="tables-wrap" aria-label="Database tables and model">
-    <!-- DB model / schema diagram -->
-    <div class="card schema" aria-label="DB model diagram">
-      <div class="panel-head"><span class="dot"></span> <span id="schemaTitle">DB model</span></div>
-      <div class="schema-flow">
-        <div class="entity rest" id="entityRest">
-          <div class="entity-name">restaurants <span class="side" id="schemaLeft">left table</span></div>
-          <div class="col" id="col-rest-id"><span class="key-pill pk">PK</span> id <span class="type">int</span></div>
-          <div class="col" id="col-rest-name">name <span class="type">text</span></div>
-          <div class="col" id="col-rest-cuisine">cuisine <span class="type">text</span></div>
-          <div class="row-chips"><span class="rc-label">rows</span>
-            <span class="rchip" id="dchip-1" style="--d:0s">id 1</span>
-            <span class="rchip" id="dchip-2" style="--d:.18s">id 2</span>
-            <span class="rchip" id="dchip-3" style="--d:.36s">id 3</span>
-            <span class="rchip" id="dchip-4" style="--d:.54s">id 4</span></div>
-        </div>
-        <div class="connector" id="connector">
-          <div class="wire"><span class="pulse-dot"></span><span class="packet p1"></span><span class="packet p2"></span><span class="packet p3"></span></div>
-          <div class="wire-label">orders.restaurant_id <span class="arrow">&#8594;</span> restaurants.id</div>
-          <div class="cardinality" id="schemaMany">many orders &#8594; 1 restaurant</div>
-        </div>
-        <div class="entity ord" id="entityOrd">
-          <div class="entity-name">orders <span class="side" id="schemaRight">right table</span></div>
-          <div class="col" id="col-ord-id"><span class="key-pill pk">PK</span> id <span class="type">int</span></div>
-          <div class="col" id="col-ord-rid"><span class="key-pill fk">FK</span> restaurant_id <span class="type">int</span></div>
-          <div class="col" id="col-ord-item">item <span class="type">text</span></div>
-          <div class="row-chips"><span class="rc-label">FK</span>
-            <span class="rchip ochip" style="--d:0s">1</span>
-            <span class="rchip ochip" style="--d:.15s">1</span>
-            <span class="rchip ochip" style="--d:.3s">1</span>
-            <span class="rchip ochip" style="--d:.45s">2</span>
-            <span class="rchip ochip" style="--d:.6s">2</span>
-            <span class="rchip ochip" style="--d:.75s">3</span></div>
-        </div>
-      </div>
-    </div>
-
     <div class="join-key"><span><span id="joinConditionLabel">join condition</span>&nbsp; <b>r.id = o.restaurant_id</b></span></div>
     <div class="tables">
       <div class="card">
@@ -1320,10 +1503,38 @@
 </main>
 
 
+</section>
+
 <section class="section-wrap" id="problems" aria-label="Problem-based SQL practice">
   <div class="section-head"><h2 id="probTitle">Problem-based practice</h2><span class="prob-xp-total" id="probXp">Practice XP: 0</span></div>
   <p class="section-sub" id="probSub"></p>
+  <div class="prob-cats" id="probCats" role="group" aria-label="Problem categories"></div>
+  <div class="prob-navbar">
+    <button type="button" class="lp-btn" id="probPrev">&larr; Prev problem</button>
+    <span class="beat-count" id="probCount">Problem 1 of 12</span>
+    <button type="button" class="lp-btn next" id="probNext">Next problem &rarr;</button>
+  </div>
   <div class="prob-grid" id="probGrid"></div>
+</section>
+
+<section class="section-wrap daily-wrap" aria-label="Daily challenge">
+  <div class="card daily" id="daily" aria-label="Daily challenge">
+    <div class="d-top">
+      <span class="d-badge" id="dailyBadge">Daily challenge</span>
+      <div class="d-hud">
+        <span><span id="streakLabel">Streak</span> <b id="streakVal">0</b></span>
+        <span>XP <b id="dailyXp">0</b></span>
+      </div>
+    </div>
+    <h2 id="dailyTitle">Innaiku oru question</h2>
+    <p class="d-q" id="dailyQ"></p>
+    <div class="d-opts" id="dailyOpts"></div>
+    <div class="d-feed" id="dailyFeed" role="status"></div>
+    <div class="d-foot">
+      <div class="d-xpbar"><div class="d-xpfill" id="dailyXpFill"></div></div>
+      <button type="button" class="d-next" id="dailyNext">Next challenge</button>
+    </div>
+  </div>
 </section>
 
 <section class="toolbox" id="toolbox" aria-label="Fresher Toolbox — free SQL mini tools">
@@ -1431,6 +1642,53 @@
   <div class="tool-none" id="toolNone">Andha tool inga illa — vera word try pannunga. (Table not found… tool-um not found!)</div>
 </section>
 
+<section class="section-wrap db-wrap" id="dbdiagram" aria-label="DB diagram" hidden>
+  <div class="section-head"><h2>DB <span class="hl">Diagram</span></h2>
+    <button type="button" class="t-btn alt" id="dbClose">Back to lessons</button></div>
+  <p class="section-sub" id="dbSub">How the two tables connect. <b>restaurants.id</b> is the primary key (PK). Every order carries <b>restaurant_id</b>, the foreign key (FK) that points back to one restaurant. That wire is what every JOIN follows.</p>
+    <!-- DB model / schema diagram -->
+    <div class="card schema" aria-label="DB model diagram">
+      <div class="panel-head"><span class="dot"></span> <span id="schemaTitle">DB model</span></div>
+      <div class="schema-flow">
+        <div class="entity rest" id="entityRest">
+          <div class="entity-name">restaurants <span class="side" id="schemaLeft">left table</span></div>
+          <div class="col" id="col-rest-id"><span class="key-pill pk">PK</span> id <span class="type">int</span></div>
+          <div class="col" id="col-rest-name">name <span class="type">text</span></div>
+          <div class="col" id="col-rest-cuisine">cuisine <span class="type">text</span></div>
+          <div class="row-chips"><span class="rc-label">rows</span>
+            <span class="rchip" id="dchip-1" style="--d:0s">id 1</span>
+            <span class="rchip" id="dchip-2" style="--d:.18s">id 2</span>
+            <span class="rchip" id="dchip-3" style="--d:.36s">id 3</span>
+            <span class="rchip" id="dchip-4" style="--d:.54s">id 4</span></div>
+        </div>
+        <div class="connector" id="connector">
+          <div class="wire"><span class="pulse-dot"></span><span class="packet p1"></span><span class="packet p2"></span><span class="packet p3"></span></div>
+          <div class="wire-label">orders.restaurant_id <span class="arrow">&#8594;</span> restaurants.id</div>
+          <div class="cardinality" id="schemaMany">many orders &#8594; 1 restaurant</div>
+        </div>
+        <div class="entity ord" id="entityOrd">
+          <div class="entity-name">orders <span class="side" id="schemaRight">right table</span></div>
+          <div class="col" id="col-ord-id"><span class="key-pill pk">PK</span> id <span class="type">int</span></div>
+          <div class="col" id="col-ord-rid"><span class="key-pill fk">FK</span> restaurant_id <span class="type">int</span></div>
+          <div class="col" id="col-ord-item">item <span class="type">text</span></div>
+          <div class="row-chips"><span class="rc-label">FK</span>
+            <span class="rchip ochip" style="--d:0s">1</span>
+            <span class="rchip ochip" style="--d:.15s">1</span>
+            <span class="rchip ochip" style="--d:.3s">1</span>
+            <span class="rchip ochip" style="--d:.45s">2</span>
+            <span class="rchip ochip" style="--d:.6s">2</span>
+            <span class="rchip ochip" style="--d:.75s">3</span></div>
+        </div>
+      </div>
+    </div>
+  <div class="db-notes">
+    <button type="button" class="card db-note" data-dbnote="pk"><b>PK · Primary key</b><span>restaurants.id — one unique id per restaurant. Never repeats, never NULL.</span></button>
+    <button type="button" class="card db-note" data-dbnote="fk"><b>FK · Foreign key</b><span>orders.restaurant_id — many orders can point to the same restaurant.</span></button>
+    <button type="button" class="card db-note" data-dbnote="join"><b>The JOIN wire</b><span>ON o.restaurant_id = r.id — INNER keeps only matches, LEFT keeps every restaurant.</span></button>
+  </div>
+  <p class="db-note-out" id="dbNoteOut" role="status"></p>
+</section>
+
 <footer class="page-foot" id="pageFoot"></footer>
 
 <footer class="site-foot">
@@ -1440,25 +1698,16 @@
       <p id="footTag"></p>
     </div>
     <nav aria-label="Page sections">
-      <a href="#roadmap" id="footRoad">Roadmap</a>
-      <a href="#featured" id="footLesson">Playable lesson</a>
+      <a href="#gallery" id="footLesson">Animated Lessons</a>
       <a href="#problems" id="footProb">Problems</a>
       <a href="#toolbox" id="footTools">Toolbox</a>
+      <a href="#dbdiagram" id="footDb">DB Diagram</a>
+      <a href="#roadmap" id="footRoad">Roadmap</a>
       <a href="#daily" id="footDaily">Daily challenge</a>
     </nav>
     <div class="f-sample" id="footSample"></div>
   </div>
 </footer>
-
-<div class="controls">
-  <div class="controls-inner">
-    <button type="button" class="nav-btn" id="backBtn">&larr; <span id="backLabel">Back</span></button>
-    <div class="progress" id="progress" aria-hidden="true"></div>
-    <span class="step-count" id="stepCount">1 / 6</span>
-    <span class="gate-note" id="gateNote" style="display:none"></span>
-    <button type="button" class="nav-btn next" id="nextBtn"><span id="nextLabel">Next</span> &rarr;</button>
-  </div>
-</div>
 
 <script>
 (function(){
@@ -1843,7 +2092,7 @@ function renderStatic(){
   document.documentElement.lang = lang==="en"?"en":lang;
   $("sampleBadge").textContent=u.badge;
   $("langLabel").textContent=u.langLabel;
-  $("lessonTag").textContent=u.lessonTag;
+  if($("lessonTag"))$("lessonTag").textContent=u.lessonTag;
   $("topicLabel").textContent=u.topicLabel;
   $("modeLessonBtn").textContent=u.lessonMode;
   $("modeInterviewBtn").textContent=u.interviewMode;
@@ -1933,6 +2182,8 @@ function renderSql(){
   $("sqlPre").className="sql"; /* never dim the query */
   $("toggleInner").setAttribute("aria-pressed",joinMode==="inner"?"true":"false");
   $("toggleLeft").setAttribute("aria-pressed",joinMode==="left"?"true":"false");
+  if($("toggleInner2"))$("toggleInner2").setAttribute("aria-pressed",joinMode==="inner"?"true":"false");
+  if($("toggleLeft2"))$("toggleLeft2").setAttribute("aria-pressed",joinMode==="left"?"true":"false");
   $("sqlNote").innerHTML = st===1?u.note1 : st===2?u.note2 : joinMode==="inner"?u.noteInner:u.noteLeft;
 }
 
@@ -2045,6 +2296,8 @@ function setJoin(m){
 }
 $("toggleInner").addEventListener("click",function(){setJoin("inner");});
 $("toggleLeft").addEventListener("click",function(){setJoin("left");});
+if($("toggleInner2"))$("toggleInner2").addEventListener("click",function(){setJoin("inner");});
+if($("toggleLeft2"))$("toggleLeft2").addEventListener("click",function(){setJoin("left");});
 $("replayBtn").addEventListener("click",function(){render(true);});
 
 $("langToggle").querySelectorAll("button").forEach(function(b){
@@ -2609,15 +2862,69 @@ $("dailyNext").addEventListener("click",function(){
   $("dailyFeed").classList.remove("show");renderDaily();
 });
 
+/* roadmap state lives in-memory for this session only */
+var roadCurrent=0,roadDone={};
+var ROAD_TXT={
+ en:{step:"Step",of:"of",done:"completed",start:"Start",cont:"Continue",open:"Open lesson",
+  current:"You are here",finished:"Roadmap complete! All 9 topics done — now solve the problems below.",
+  nextTopic:"Next Topic",finish:"Finish roadmap",day:"Day"},
+ ta:{step:"Step",of:"of",done:"completed",start:"Start pannunga",cont:"Continue pannunga",open:"Lesson open pannunga",
+  current:"Neenga inga irukeenga",finished:"Roadmap complete! 9 topics-um mudinjudhu — ippo keezha problems solve pannunga.",
+  nextTopic:"Next Topic",finish:"Roadmap finish pannunga",day:"Day"},
+ te:{step:"Step",of:"of",done:"completed",start:"Start cheyandi",cont:"Continue cheyandi",open:"Lesson open cheyandi",
+  current:"Meeru ikkada unnaaru",finished:"Roadmap complete! 9 topics anni ayipoyaayi — ippudu kindha problems solve cheyandi.",
+  nextTopic:"Next Topic",finish:"Roadmap finish cheyandi",day:"Day"},
+ hi:{step:"Step",of:"of",done:"completed",start:"Start karo",cont:"Continue karo",open:"Lesson kholo",
+  current:"Tum yahan ho",finished:"Roadmap complete! Saare 9 topics ho gaye — ab neeche problems solve karo.",
+  nextTopic:"Next Topic",finish:"Roadmap finish karo",day:"Day"}};
+function roadDoneCount(){var n=0;LEVELS.forEach(function(lv){if(roadDone[lv.lesson])n++;});return n;}
+function roadIndexOf(id){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].lesson===id)return i;return -1;}
+function updateRoadChrome(){
+  var t=ROAD_TXT[lang],done=roadDoneCount(),cur=LEVELS[roadCurrent];
+  if($("roadStepLabel"))$("roadStepLabel").textContent=t.step+" "+(roadCurrent+1)+" "+t.of+" 9 · "+cur.t;
+  if($("roadDoneLabel"))$("roadDoneLabel").textContent=done+" "+t.of+" 9 "+t.done;
+  if($("roadBarFill"))$("roadBarFill").style.width=(done/9*100)+"%";
+  if($("roadBarWrap"))$("roadBarWrap").setAttribute("aria-valuenow",done);
+  if($("roadContinue"))$("roadContinue").textContent=
+    (done===9?t.cont+" · "+t.step+" 1":(done===0&&roadCurrent===0?t.start:t.cont))+
+    " · "+t.step+" "+(roadCurrent+1)+" · "+cur.t;
+  var lpIdx=roadIndexOf(lpCurrent);if(lpIdx<0)lpIdx=roadCurrent;
+  if($("lpRoadLabel"))$("lpRoadLabel").textContent=t.step+" "+(lpIdx+1)+" "+t.of+" 9";
+  var lpNext=LEVELS[lpIdx+1];
+  if($("lpNextTopic"))$("lpNextTopic").textContent=
+    lpNext?(t.nextTopic+": "+lpNext.t+" →"):(t.finish+" ✓");
+  /* featured player is always Step 5 JOINs, so its next topic is always Step 6 */
+  var joinIdx=roadIndexOf("join"),joinNext=LEVELS[joinIdx+1];
+  if($("featNextTopic"))$("featNextTopic").textContent=t.nextTopic+": "+joinNext.t+" →";
+}
+function markRoadDone(id){
+  if(id&&!roadDone[id]){roadDone[id]=true;}
+}
+function goNextTopic(fromId){
+  var fi=roadIndexOf(fromId);
+  if(fi>-1)roadCurrent=fi;
+  markRoadDone(LEVELS[roadCurrent].lesson);
+  if(roadCurrent>=LEVELS.length-1){
+    renderRoadmap();
+    var msg=$("roadMsg");
+    if(msg){msg.textContent=ROAD_TXT[lang].finished;msg.classList.add("show");}
+    $("roadmap").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  openLesson(LEVELS[roadCurrent+1].lesson,true);
+}
 function renderRoadmap(){
-  var h=HOME[lang],grid=$("roadmapGrid");grid.innerHTML="";
+  var h=HOME[lang],t=ROAD_TXT[lang],grid=$("roadmapGrid");grid.innerHTML="";
   LEVELS.forEach(function(lv,i){
+    var done=!!roadDone[lv.lesson],cur=i===roadCurrent;
     var b=document.createElement("button");b.type="button";
-    b.className="card level playable";
-    b.innerHTML='<span class="lv-stars" aria-hidden="true">★★★</span>'+
-      '<span class="lv-num" style="background:'+lv.c+'">Level '+(i+1)+'</span>'+
-      '<h3>'+lv.t+'</h3><p></p>'+
-      '<span class="lv-status">'+h.playable+'</span>';
+    b.className="card level playable"+(done?" is-done":"")+(cur?" is-current":"");
+    if(cur)b.setAttribute("aria-current","step");
+    b.innerHTML='<span class="lv-node" aria-hidden="true">'+(done?"✓":(i+1))+'</span>'+
+      '<span class="lv-main"><span class="lv-num" style="background:'+lv.c+'">'+
+      t.day+" "+(i+1)+" · "+t.step+" "+(i+1)+" "+t.of+" 9</span>"+
+      '<h3>'+lv.t+'</h3><p></p></span>'+
+      '<span class="lv-status">'+(done?"✓ "+t.done:(cur?t.current+" · "+t.open:t.open))+'</span>';
     b.querySelector("p").textContent=lv.d[lang];
     b.addEventListener("click",function(){
       var note=$("roadNote");
@@ -2627,7 +2934,14 @@ function renderRoadmap(){
     });
     grid.appendChild(b);
   });
+  updateRoadChrome();
+  renderGallery();
 }
+if($("roadContinue"))$("roadContinue").addEventListener("click",function(){
+  openLesson(LEVELS[roadCurrent].lesson,true);
+});
+if($("lpNextTopic"))$("lpNextTopic").addEventListener("click",function(){goNextTopic(lpCurrent);});
+if($("featNextTopic"))$("featNextTopic").addEventListener("click",function(){goNextTopic("join");});
 
 /* ---------- slow explained beats ---------- */
 var BEATS={
@@ -2635,9 +2949,9 @@ en:{1:[["The app opens. It sends one query to the database.",".sql-panel"],
        ["The query asks: every restaurant, with its order count.","#depot"],
        ["Four shops are waiting on the street. Watch the new one on the right.","#shop-4"],
        ["One word in this query will cause the whole problem. Can you spot it?","#joinKw"]],
-2:[["Two tables. Restaurants on the left, orders on the right.","#entityRest"],
-   ["Every order carries a restaurant_id. That is the connecting wire.","#connector"],
-   ["Follow the wire: orders.restaurant_id points to restaurants.id.","#col-ord-rid"],
+2:[["Two tables. Restaurants on the left, orders on the right.",".tables-wrap"],
+   ["Every order carries a restaurant_id. That is the connecting wire.",".join-key"],
+   ["Follow the wire: orders.restaurant_id points to restaurants.id.","#orderBody"],
    ["New Noodle House, id 4, has no order pointing to it. Remember that.","#rest-4"]],
 3:[["The order bags leave the depot, one by one.","#depot"],
    ["Each bag flies only to the restaurant it matches.","#shop-1"],
@@ -2658,9 +2972,9 @@ ta:{1:[["App open aagudhu. Database-ku oru query anuppudhu.",".sql-panel"],
        ["Query kekuradhu: ella restaurant-um, avanga order count-oda.","#depot"],
        ["Naalu shops street-la wait pannudhu. Right side pudhu shop-a paarunga.","#shop-4"],
        ["Indha query-la oru word dhaan full prachanai. Kandupudikkalaama?","#joinKw"]],
-2:[["Rendu tables. Left-la restaurants, right-la orders.","#entityRest"],
-   ["Ovvoru order-um restaurant_id vechirukku. Adhaan connecting wire.","#connector"],
-   ["Wire-a follow pannunga: orders.restaurant_id, restaurants.id-ku point pannum.","#col-ord-rid"],
+2:[["Rendu tables. Left-la restaurants, right-la orders.",".tables-wrap"],
+   ["Ovvoru order-um restaurant_id vechirukku. Adhaan connecting wire.",".join-key"],
+   ["Wire-a follow pannunga: orders.restaurant_id, restaurants.id-ku point pannum.","#orderBody"],
    ["New Noodle House, id 4 — adha point panna oru order-um illa. Nyabagam vechukonga.","#rest-4"]],
 3:[["Orders depot-la irundhu bags kelambudhu, onnu onnaa.","#depot"],
    ["Match aana restaurant-ku bag pogudhu.","#shop-1"],
@@ -2681,9 +2995,9 @@ te:{1:[["App open avuthundhi. Database ki oka query pampisthundhi.",".sql-panel"
        ["Query aduguthundhi: anni restaurants, vaati order count tho.","#depot"],
        ["Naalugu shops street lo wait chesthunnaayi. Right side kotha shop choodandi.","#shop-4"],
        ["Ee query lo oka word ye full problem. Kanukkovacha?","#joinKw"]],
-2:[["Rendu tables. Left lo restaurants, right lo orders.","#entityRest"],
-   ["Prathi order restaurant_id pettukuntundhi. Adhe connecting wire.","#connector"],
-   ["Wire follow cheyandi: orders.restaurant_id, restaurants.id ki point chesthundhi.","#col-ord-rid"],
+2:[["Rendu tables. Left lo restaurants, right lo orders.",".tables-wrap"],
+   ["Prathi order restaurant_id pettukuntundhi. Adhe connecting wire.",".join-key"],
+   ["Wire follow cheyandi: orders.restaurant_id, restaurants.id ki point chesthundhi.","#orderBody"],
    ["New Noodle House, id 4 — dhaanni point chese order ye ledhu. Gurthu pettukondi.","#rest-4"]],
 3:[["Orders depot nunchi bags bayaludheraayi, okati okati gaa.","#depot"],
    ["Match ayina restaurant ke bag velthundhi.","#shop-1"],
@@ -2704,9 +3018,9 @@ hi:{1:[["App khulta hai. Database ko ek query bhejta hai.",".sql-panel"],
        ["Query maangti hai: saare restaurants, unke order count ke saath.","#depot"],
        ["Chaar shops street par wait kar rahe hain. Right wala naya shop dekho.","#shop-4"],
        ["Is query ka ek word hi poori problem hai. Pehchan sakte ho?","#joinKw"]],
-2:[["Do tables. Left mein restaurants, right mein orders.","#entityRest"],
-   ["Har order ke paas restaurant_id hai. Wahi connecting wire hai.","#connector"],
-   ["Wire ko follow karo: orders.restaurant_id, restaurants.id ko point karta hai.","#col-ord-rid"],
+2:[["Do tables. Left mein restaurants, right mein orders.",".tables-wrap"],
+   ["Har order ke paas restaurant_id hai. Wahi connecting wire hai.",".join-key"],
+   ["Wire ko follow karo: orders.restaurant_id, restaurants.id ko point karta hai.","#orderBody"],
    ["New Noodle House, id 4 — use point karne wala koi order nahi. Yaad rakho.","#rest-4"]],
 3:[["Orders depot se bags nikalte hain, ek-ek karke.","#depot"],
    ["Bag sirf match hone wale restaurant ko jaata hai.","#shop-1"],
@@ -2912,14 +3226,61 @@ var PROBS=[
 
 ];
 var probState={},probXp=0;
+var PROB_CATS=[
+ {id:"all",label:"All problems",desc:"Every interview problem, in order."},
+ {id:"dup",label:"Duplicates",desc:"Find them, pair them, delete them."},
+ {id:"null",label:"NULL traps",desc:"IS NULL, COUNT and no-match rows."},
+ {id:"salary",label:"Salary",desc:"Nth highest, manager and department tops."},
+ {id:"joins",label:"Joins",desc:"Self joins and never-ordered customers."},
+ {id:"window",label:"Window",desc:"Rank, top-N per group, running totals."}];
+var PROB_TAGS={dup:["dup"],nullcount:["null","joins"],never:["null","joins"],
+ second:["salary"],manager:["joins","null"],top3:["window"],nth:["salary","window"],
+ "more-than-manager":["salary","joins"],"dept-top":["salary","window"],
+ "delete-dup":["dup","joins"],running:["window"],"both-months":["dup"]};
+var probFilter="all",probFocusId=null;
+function probVisible(){return PROBS.filter(function(p){
+  return probFilter==="all"||(PROB_TAGS[p.id]||[]).indexOf(probFilter)>-1;});}
+function probCatLabel(id){for(var i=0;i<PROB_CATS.length;i++)if(PROB_CATS[i].id===id)return PROB_CATS[i].label;return id;}
+function renderProbCats(){
+  var box=$("probCats");if(!box)return;box.innerHTML="";
+  PROB_CATS.forEach(function(c){
+    var n=c.id==="all"?PROBS.length:PROBS.filter(function(p){
+      return (PROB_TAGS[p.id]||[]).indexOf(c.id)>-1;}).length;
+    var b=document.createElement("button");b.type="button";b.className="prob-cat";
+    b.setAttribute("aria-pressed",probFilter===c.id?"true":"false");
+    b.innerHTML="<b></b><span></span><span class='pc-count'>"+n+" problems</span>";
+    b.querySelector("b").textContent=c.label;
+    b.querySelector("span").textContent=c.desc;
+    b.addEventListener("click",function(){
+      probFilter=c.id;probFocusId=null;renderProblems();
+      $("problems").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    box.appendChild(b);
+  });
+}
+function probStep(dir){
+  var vis=probVisible();if(!vis.length)return;
+  var i=0;vis.forEach(function(p,j){if(p.id===probFocusId)i=j;});
+  if(!probFocusId)i=dir>0?0:vis.length-1;
+  else i=(i+dir+vis.length)%vis.length;
+  probFocusId=vis[i].id;renderProblems();
+  var card=document.querySelector('[data-probid="'+probFocusId+'"]');
+  if(card)card.scrollIntoView({behavior:"smooth",block:"center"});
+}
 PROBS.forEach(function(p){probState[p.id]={solved:false,wrong:null};});
 function renderProblems(){
   var h=HOME[lang],grid=$("probGrid");grid.innerHTML="";
   $("probXp").textContent=h.practiceXp+": "+probXp;
-  PROBS.forEach(function(p){
+  renderProbCats();
+  var vis=probVisible();
+  if(!probFocusId&&vis.length)probFocusId=vis[0].id;
+  var fi=0;vis.forEach(function(p,j){if(p.id===probFocusId)fi=j;});
+  $("probCount").textContent="Problem "+(fi+1)+" of "+vis.length+" · "+probCatLabel(probFilter);
+  vis.forEach(function(p){
     var st=probState[p.id],tx=p.t[lang];
     var card=document.createElement("article");
-    card.className="card prob"+(st.solved?" solved":"");
+    card.className="card prob"+(st.solved?" solved":"")+(p.id===probFocusId?" is-focus":"");
+    card.setAttribute("data-probid",p.id);
     var rowsHtml=p.rows.map(function(r,i){
       var cells=r.map(function(c){
         return "<td"+(c==="NULL"?' class="null-cell"':"")+">"+c+"</td>";}).join("");
@@ -2929,6 +3290,8 @@ function renderProblems(){
     card.innerHTML=
       '<div class="p-top"><span class="p-diff '+p.diff+'">'+p.diff+'</span>'+
       '<span class="p-xp">+'+p.xp+' XP</span><span class="p-done">✓ '+h.solvedTag+'</span></div>'+
+      '<div class="p-cat-tags">'+(PROB_TAGS[p.id]||[]).map(function(t){
+        return '<button type="button" data-probcat="'+t+'">'+probCatLabel(t)+'</button>';}).join("")+'</div>'+
       '<h3></h3><p class="p-scenario"></p>'+
       '<div class="p-table"><table><thead><tr>'+p.cols.map(function(c){return "<th>"+c+"</th>";}).join("")+
       '</tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
@@ -2966,9 +3329,17 @@ function renderProblems(){
         navigator.clipboard.writeText(p.final).then(done,done);
       }else{done();}
     });
+    card.querySelectorAll("[data-probcat]").forEach(function(tb){
+      tb.addEventListener("click",function(){
+        probFilter=tb.getAttribute("data-probcat");probFocusId=p.id;renderProblems();
+        $("problems").scrollIntoView({behavior:"smooth",block:"start"});
+      });
+    });
     grid.appendChild(card);
   });
 }
+$("probPrev").addEventListener("click",function(){probStep(-1);});
+$("probNext").addEventListener("click",function(){probStep(1);});
 
 /* ---------- animated lessons: every roadmap level ---------- */
 /* text arrays are [English, Tanglish, Telugu+English, Hinglish] — romanised only */
@@ -3323,7 +3694,7 @@ function renderLessonPlayer(rebuild){
     if(!st.solved&&st.wrong===i)b.className="wrong";
     b.addEventListener("click",function(){
       if(i===les.ok){
-        if(!st.solved){st.solved=true;lpXpTotal+=40;}
+        if(!st.solved){st.solved=true;lpXpTotal+=40;markRoadDone(les.id);renderRoadmap();}
         st.wrong=null;
         lpBeat=les.beats.length-1;
       }else st.wrong=i;
@@ -3354,9 +3725,12 @@ function renderLessonPlayer(rebuild){
     chips.appendChild(b);
   });
   lpApply(les);
+  updateRoadChrome();
   $("lpSpeech").textContent=LT(les.beats[lpBeat]);
 }
 function openLesson(id,scroll){
+  var ri=roadIndexOf(id);
+  if(ri>-1){roadCurrent=ri;renderRoadmap();}
   if(id==="join"){
     lpClearTimers();
     if(scroll)$("featured").scrollIntoView({behavior:"smooth",block:"start"});
@@ -3388,16 +3762,104 @@ $("lpSpeedToggle").querySelectorAll("button").forEach(function(b){
   });
 });
 
+
+/* ---------- animated lessons gallery + DB diagram menu ---------- */
+var GALLERY_ORDER=["select","where","order","group","join","null","window","cte","interview"];
+var PLAY_TXT={en:"Play lesson",ta:"Lesson play pannunga",te:"Lesson play cheyandi",hi:"Lesson play karo"};
+var PLAYER_TXT={
+ en:{gallery:"Animated lessons",count:"9 playable",player:"Lesson player",
+  sub:"Pick any card above — the lesson opens here. Animation on top, controls always visible below it."},
+ ta:{gallery:"Animated lessons",count:"9 playable",player:"Lesson player",
+  sub:"Mela endha card venaalum choose pannunga — lesson inga open aagum. Animation mela, controls eppavum keezha theriyum."},
+ te:{gallery:"Animated lessons",count:"9 playable",player:"Lesson player",
+  sub:"Paine e card ayina choose cheyandi — lesson ikkada open avuthundhi. Animation paine, controls eppudu kindha kanipisthaayi."},
+ hi:{gallery:"Animated lessons",count:"9 playable",player:"Lesson player",
+  sub:"Upar koi bhi card chuno — lesson yahan khulega. Animation upar, controls hamesha neeche dikhenge."}};
+function miniPreview(id){
+  if(id==="select")return '<div class="mini mini-select" aria-hidden="true"><span class="mrow"><i></i></span><span class="mrow"><i></i></span><span class="mrow"><i></i></span></div>';
+  if(id==="where")return '<div class="mini mini-where" aria-hidden="true"><span class="mrow"></span><span class="mrow"></span><span class="mrow"></span></div>';
+  if(id==="group")return '<div class="mini" aria-hidden="true">'+
+    '<span class="dot" style="left:14%;top:12px;background:var(--yellow);--my:16px"></span>'+
+    '<span class="dot" style="left:38%;top:12px;background:var(--yellow);--my:16px"></span>'+
+    '<span class="dot" style="left:62%;top:12px;background:var(--blue);--my:16px"></span>'+
+    '<span class="dot" style="left:26%;top:42px;background:var(--yellow);--my:-14px"></span>'+
+    '<span class="dot" style="left:74%;top:42px;background:var(--pink);--my:-14px"></span></div>';
+  if(id==="join")return '<div class="mini" aria-hidden="true">'+
+    '<span class="tbl" style="left:8%;--jx:16px"></span><span class="tbl r" style="right:8%;--jx:-16px"></span></div>';
+  if(id==="window")return '<div class="mini mini-window" aria-hidden="true">'+
+    '<span class="ranktag" style="left:10%">RANK 1</span><span class="ranktag" style="left:40%">RANK 1</span><span class="ranktag" style="left:70%">RANK 3</span>'+
+    '<span class="bar" style="left:9%;height:44px;background:var(--lime)"></span>'+
+    '<span class="bar" style="left:39%;height:44px;background:var(--lime)"></span>'+
+    '<span class="bar" style="left:69%;height:28px;background:var(--yellow)"></span></div>';
+  if(id==="order")return '<div class="mini mini-order" aria-hidden="true">'+
+    '<span class="bar" style="left:8%;height:50px;background:var(--red);--sy:18px"></span>'+
+    '<span class="bar" style="left:32%;height:40px;background:var(--orange);--sy:-10px"></span>'+
+    '<span class="bar" style="left:56%;height:30px;background:var(--yellow);--sy:12px"></span>'+
+    '<span class="bar" style="left:80%;height:18px;background:var(--blue);--sy:-16px"></span></div>';
+  if(id==="null")return '<div class="mini mini-where" aria-hidden="true"><span class="mrow"></span><span class="mrow"></span><span class="nulltag">NULL</span></div>';
+  if(id==="cte")return '<div class="mini" aria-hidden="true">'+
+    '<span class="stepbox" style="left:5%">step 1</span><span class="stepbox" style="left:37%;animation-delay:.45s">step 2</span>'+
+    '<span class="stepbox" style="left:69%;animation-delay:.9s">final</span></div>';
+  return '<div class="mini" aria-hidden="true">'+
+    '<span class="stepbox" style="left:5%">FROM</span><span class="stepbox" style="left:37%;animation-delay:.45s">WHERE</span>'+
+    '<span class="stepbox" style="left:69%;animation-delay:.9s">SELECT</span></div>';
+}
+function renderGallery(){
+  var grid=$("galleryGrid");if(!grid)return;grid.innerHTML="";
+  GALLERY_ORDER.forEach(function(id){
+    var lv=null,idx=0;
+    LEVELS.forEach(function(l,i){if(l.lesson===id){lv=l;idx=i;}});
+    if(!lv)return;
+    var b=document.createElement("button");b.type="button";
+    b.className="gcard"+(id===lpCurrent?" is-current":"");
+    b.setAttribute("data-lesson",id);
+    b.innerHTML='<span class="g-lv" style="background:'+lv.c+'">Level '+(idx+1)+' · animated</span>'+
+      miniPreview(id)+'<h3>'+lv.t+'</h3><p></p>'+
+      '<span class="g-play">&#9654; '+PLAY_TXT[lang]+'</span>';
+    b.querySelector("p").textContent=lv.d[lang];
+    b.addEventListener("click",function(){openLesson(id,true);renderGallery();});
+    grid.appendChild(b);
+  });
+}
+function showDbDiagram(ev){
+  if(ev)ev.preventDefault();
+  var sec=$("dbdiagram");sec.hidden=false;
+  sec.scrollIntoView({behavior:"smooth",block:"start"});
+}
+if($("navDb"))$("navDb").addEventListener("click",showDbDiagram);
+if($("footDb"))$("footDb").addEventListener("click",showDbDiagram);
+if($("dbClose"))$("dbClose").addEventListener("click",function(){
+  $("dbdiagram").hidden=true;
+  $("gallery").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.querySelectorAll("[data-dbnote]").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll("[data-dbnote]").forEach(function(x){
+      x.setAttribute("aria-pressed",x===b?"true":"false");});
+    var kind=b.getAttribute("data-dbnote");
+    ["col-rest-id","col-ord-rid"].forEach(function(id){
+      var el=$(id);if(el)el.classList.remove("hl","hl-fk");});
+    if(kind==="pk"&&$("col-rest-id"))$("col-rest-id").classList.add("hl");
+    if(kind==="fk"&&$("col-ord-rid"))$("col-ord-rid").classList.add("hl-fk");
+    if(kind==="join"){
+      if($("col-rest-id"))$("col-rest-id").classList.add("hl");
+      if($("col-ord-rid"))$("col-ord-rid").classList.add("hl-fk");
+      var c=$("connector");if(c)c.className="connector good";
+    }
+    $("dbNoteOut").textContent=b.querySelector("span").textContent;
+  });
+});
+
 function renderHome(){
   var h=HOME[lang];
   $("heroBadge").textContent=h.badge;
   $("heroTitle").innerHTML=h.title;
   $("heroSub").innerHTML=h.sub;
-  $("heroCta1").textContent=h.cta1;$("heroCta2").textContent=h.cta2;
-  $("heroCta3").textContent=h.cta3;$("heroCta4").textContent=h.cta4;
+  $("heroCta1").textContent=h.cta1;$("heroCta4").textContent=h.cta4;
   $("heroChips").innerHTML=h.chips.map(function(c){return "<span>"+c+"</span>";}).join("");
   $("roadTitle").innerHTML=h.roadTitle;
   $("roadSub").innerHTML=h.roadSub;
+  updateRoadChrome();
   $("pathMid").textContent=h.pathMid;
   $("featTitle").textContent=h.featTitle;
   $("featSub").innerHTML=h.featSub;
@@ -3412,8 +3874,12 @@ function renderHome(){
   $("footDaily").textContent=h.footDaily;$("footSample").textContent=h.footSample;
   $("speedSlow").textContent=h.slow;$("speedNormal").textContent=h.normal;
   $("beatReplayLabel").textContent=h.replayStep;
-  $("lessonsTitle").innerHTML=h.lessonsTitle;
-  $("lessonsSub").innerHTML=h.lessonsSub;
+  $("galleryTitle").textContent=PLAYER_TXT[lang].gallery;
+  $("galleryCount").textContent=PLAYER_TXT[lang].count;
+  $("gallerySub").innerHTML=h.lessonsSub;
+  $("lessonsTitle").textContent=PLAYER_TXT[lang].player;
+  $("lessonsSub").textContent=PLAYER_TXT[lang].sub;
+  $("footLesson").textContent="Animated Lessons";
   renderDaily();renderRoadmap();renderProblems();renderLessonPlayer(false);
 }
 $("langToggle").querySelectorAll("button").forEach(function(b){
