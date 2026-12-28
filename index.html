@@ -857,7 +857,7 @@
   .lp-scen b{background:var(--yellow);padding:0 4px;border:1.5px solid var(--ink)}
   .lp-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
   .lp-btn{border:var(--border);background:#fff;padding:9px 15px;font-weight:900;box-shadow:3px 3px 0 var(--ink)}
-  .lp-btn.next{background:var(--ink);color:var(--yellow)}
+  .lp-btn.next{background:var(--red);color:#fff}
   .lp-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
   .lp-btn:disabled{opacity:1;color:var(--ink);background:#ffe1c2;box-shadow:3px 3px 0 var(--ink);cursor:not-allowed}
   .lp-dots{display:flex;gap:6px}
@@ -1260,7 +1260,7 @@
   .qstep.q-on{opacity:1;background:var(--yellow);transform:scale(1.02);box-shadow:5px 5px 0 var(--ink)}
   .qstep.q-done{opacity:.85}
   @keyframes nextBlink{0%,100%{transform:scale(1);box-shadow:4px 4px 0 var(--ink)}50%{transform:scale(1.12);box-shadow:0 0 0 6px var(--yellow),6px 6px 0 var(--ink)}}
-  #lpNext.blink{animation:nextBlink .8s ease-in-out infinite;background:var(--lime)}
+  #lpNext.blink{animation:nextBlink .8s ease-in-out infinite;background:var(--red);color:#fff;font-size:1.05rem;padding:13px 20px}
   .qfinal{opacity:.45;transition:opacity .3s}
   .qfinal.q-on{opacity:1;box-shadow:5px 5px 0 var(--ink)}
 
@@ -1279,6 +1279,34 @@
     .lp-body{grid-template-columns:minmax(0,1fr)}
     .lp-phone-wrap{border-left:none;border-bottom:var(--border);max-width:none}
   }
+
+  /* different animation world per problem */
+  .scene-prop{position:absolute;bottom:26px;left:10px;z-index:5;border:3px solid var(--ink);background:var(--yellow);
+    font-family:var(--mono);font-weight:800;font-size:.72rem;padding:5px 9px;box-shadow:3px 3px 0 var(--ink);transform:rotate(2deg)}
+  .scene[data-variant="menu"]{background:linear-gradient(#ffe1c2 0 60%,#fff6e3 60%)}
+  .scene[data-variant="gate"]{background:linear-gradient(#c9a7eb 0 55%,#3a2d5c 55%,#fff6e3 56%)}
+  .scene[data-variant="race"] .shop-bob{animation:raceHop .5s ease-in-out infinite alternate}
+  .scene[data-variant="race"]{background:linear-gradient(#a9d6ff 0 55%,#ffb3c7 55%,#fff6e3 56%)}
+  .scene[data-variant="bill"]{background:linear-gradient(#e9f9c3 0 55%,#a8e10c 55%,#fff6e3 56%)}
+  .scene[data-variant="ghost"]{background:linear-gradient(#222 0 60%,#444 60%,#fff6e3 61%)}
+  .scene[data-variant="ghost"] .shop{opacity:.92}
+  .scene[data-variant="medal"] .shop-bob{animation:medalBounce .7s ease-in-out infinite alternate}
+  .scene[data-variant="stairs"] .shop:nth-child(odd){transform:translateY(-14px)}
+  .scene[data-variant="mic"]{background:linear-gradient(#ffb3c7 0 55%,#ff5d8f 55%,#fff6e3 56%)}
+  .scene[data-variant="twins"] .shop-bob{animation:twinWiggle .6s ease-in-out infinite alternate}
+  .scene[data-variant="coins"]{background:linear-gradient(#fff3c4 0 55%,#ffd23f 55%,#fff6e3 56%)}
+  .scene[data-variant="boss"] .shop:first-of-type{transform:scale(1.15)}
+  .scene[data-variant="graph"]{background:linear-gradient(#d9ecff 0 55%,#a9d6ff 55%,#fff6e3 56%)}
+  .scene[data-variant="calendar"]{background:linear-gradient(#ffe1c2 0 55%,#ff7a1a 55%,#fff6e3 56%)}
+  @keyframes raceHop{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-12px) rotate(2deg)}}
+  @keyframes medalBounce{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+  @keyframes twinWiggle{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+
+  /* real SQL Arcade game embedded per problem */
+  .scene.game-scene{height:600px;min-height:600px;padding:0;background:#141310}
+  .game-frame{width:100%;height:560px;border:0;display:block;background:#141310}
+  .game-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:var(--ink);color:#fff;font-family:var(--mono);font-weight:800;font-size:.8rem}
+  .game-bar a{color:var(--yellow)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
 </head>
@@ -1286,7 +1314,7 @@
 
 <header class="top">
   <div class="logo">Table<span>Not</span>Found</div>
-  <div class="sample-badge" id="sampleBadge">Free visual SQL · 9 animated lessons</div>
+  <div class="sample-badge" id="sampleBadge">Free visual SQL · 21 concepts</div>
   <div class="lang-wrap">
     <span class="lang-label" id="langLabel">Language</span>
     <div class="lang-toggle" role="group" aria-label="Language" id="langToggle">
@@ -1298,8 +1326,8 @@
   </div>
 </header>
 <nav class="topnav" aria-label="Main menu">
-  <a href="#gallery" class="tn-link">Animated Lessons</a>
-  <span class="tn-note">9 lessons · 12 problems · free</span>
+  <a href="#gallery" class="tn-link">SQL Concepts</a>
+  <span class="tn-note">21 concepts · free</span>
 </nav>
 
 <section class="hero" aria-label="TableNotFound for freshers">
@@ -1315,20 +1343,21 @@
 </section>
 
 <section class="section-wrap" id="gallery" aria-label="Animated lessons gallery">
-  <div class="section-head"><h2 id="galleryTitle">Animated lessons</h2><span class="prob-xp-total" id="galleryCount">9 playable</span></div>
+  <div class="section-head"><h2 id="galleryTitle">SQL concepts</h2><span class="prob-xp-total" id="galleryCount">21 playable</span></div>
   <p class="section-sub" id="gallerySub"></p>
   <div class="gallery-grid" id="galleryGrid"></div>
+  <div class="lp-controls" id="galleryPager" style="justify-content:center;margin-top:16px"></div>
 </section>
 
 <section class="section-wrap" id="lessons" aria-label="Animated lessons for every level">
-  <div class="section-head"><h2 id="lessonsTitle">Lesson player</h2></div>
+  <div class="section-head"><h2 id="lessonsTitle">Concept player</h2></div>
   <p class="section-sub" id="lessonsSub"></p>
   <div class="lesson-chips" id="lessonChips" role="group" aria-label="Choose a lesson"></div>
   <div class="card lesson-player" id="lessonPlayer">
     <div class="lp-head">
       <span class="lp-level" id="lpLevel">Level 1</span>
       <h3 id="lpTopic">SELECT</h3>
-      <span class="lp-road" id="lpRoadLabel">Step 1 of 9</span><span class="lp-xp" id="lpXp">Lesson XP: 0</span>
+      <span class="lp-road" id="lpRoadLabel">Concept 1 of 21</span><span class="lp-xp" id="lpXp">XP: 0</span>
     </div>
     <div class="lp-body">
       <div class="lp-stage">
@@ -1409,7 +1438,7 @@
       <p id="footTag"></p>
     </div>
     <nav aria-label="Page sections">
-      <a href="#gallery" id="footLesson">Animated Lessons</a>
+      <a href="#gallery" id="footLesson">SQL Concepts</a>
       <a href="#daily" id="footDaily">Daily challenge</a>
     </nav>
     <div class="f-sample" id="footSample"></div>
@@ -1439,7 +1468,7 @@ var STAGES={lesson:[1,2,3,4,5,6],interview:[4,3,5,5,6]};
 
 var L={
 en:{ui:{
- badge:"Free visual SQL · 9 animated lessons",langLabel:"Language",lessonTag:"Visual SQL lesson",
+ badge:"Free visual SQL · 21 concepts",langLabel:"Language",lessonTag:"Visual SQL lesson",
  topicLabel:"Topic",lessonMode:"Lesson",interviewMode:"Interview Question",
  capLesson:"<b>Same visual engine, two modes.</b> Lesson mode: learn it step by step, then predict.",
  capInterview:"<b>Same visual engine, two modes.</b> Interview mode: question first, you predict, then the answer is revealed.",
@@ -1509,7 +1538,7 @@ interview:[
 ]},
 
 ta:{ui:{
- badge:"Free visual SQL · 9 animated lessons",langLabel:"Language",lessonTag:"Visual SQL lesson",
+ badge:"Free visual SQL · 21 concepts",langLabel:"Language",lessonTag:"Visual SQL lesson",
  topicLabel:"Topic",lessonMode:"Lesson",interviewMode:"Interview Question",
  capLesson:"<b>Same visual engine, rendu mode.</b> Lesson mode: step by step kathukittu, apram predict pannunga.",
  capInterview:"<b>Same visual engine, rendu mode.</b> Interview mode: first question, neenga predict pannunga, apram dhaan answer reveal aagum.",
@@ -1579,7 +1608,7 @@ interview:[
 ]},
 
 te:{ui:{
- badge:"Free visual SQL · 9 animated lessons",langLabel:"Language",lessonTag:"Visual SQL lesson",
+ badge:"Free visual SQL · 21 concepts",langLabel:"Language",lessonTag:"Visual SQL lesson",
  topicLabel:"Topic",lessonMode:"Lesson",interviewMode:"Interview Question",
  capLesson:"<b>Same visual engine, rendu modes.</b> Lesson mode: step by step nerchukondi, tarvata predict cheyandi.",
  capInterview:"<b>Same visual engine, rendu modes.</b> Interview mode: mundu question, meeru predict cheyandi, tarvata answer reveal avuthundhi.",
@@ -1649,7 +1678,7 @@ interview:[
 ]},
 
 hi:{ui:{
- badge:"Free visual SQL · 9 animated lessons",langLabel:"Language",lessonTag:"Visual SQL lesson",
+ badge:"Free visual SQL · 21 concepts",langLabel:"Language",lessonTag:"Visual SQL lesson",
  topicLabel:"Topic",lessonMode:"Lesson",interviewMode:"Interview Question",
  capLesson:"<b>Same visual engine, do modes.</b> Lesson mode: step by step seekho, phir predict karo.",
  capInterview:"<b>Same visual engine, do modes.</b> Interview mode: pehle question, tum predict karo, phir answer reveal hoga.",
@@ -2398,7 +2427,7 @@ en:{badge:"For freshers · Zero to interview ready",
  title:'SQL feels scary? <span class="hl-lime">Watch it</span> and learn it.',
  sub:'TableNotFound teaches SQL with <b>stories, game animation and real app screens</b> — free, and in your own language. No boring theory first. You watch a restaurant vanish, you fix the query, you remember JOINs forever.',
  cta1:"Start animated lessons",cta2:"See the fresher roadmap",cta3:"Free toolbox",cta4:"Solve problems",
- chips:["100% free","4 languages","9 animated lessons","12 interview problems"],
+ chips:["100% free","4 languages","21 SQL concepts","SQL Arcade games"],
  dailyBadge:"Daily challenge",streak:"Streak",dailyTitle:"One question for today",dailyNext:"Next challenge",
  dailyGood:"Correct! +30 XP. Come back tomorrow and keep the streak alive.",
  dailyBad:"Not quite — look at the query once more and try again. No marks lost.",
@@ -2417,16 +2446,16 @@ en:{badge:"For freshers · Zero to interview ready",
  searchPh:"Search tools… try: error, format, interview, join",
  footTag:"Learn SQL visually, free, in your language — built for freshers, from zero to interview ready.",
  footRoad:"Roadmap",footLesson:"Playable lesson",footProb:"Problems",footTools:"Toolbox",footDaily:"Daily challenge",
- footSample:"9 animated lessons, 12 interview problems, free toolbox — in English, Tanglish, Telugu + English and Hinglish. XP and streak live only in this session.",
- lessonsTitle:'Animated lessons: <span class="hl">every level playable</span>',lessonsSub:'Not one sample animation — <b>all 9 levels play</b>. Pick a lesson, watch the rows move slowly while the mascot explains beat by beat, predict the answer, then copy the final query.',lpBack:"Back",lpNext:"Next beat",lpReplay:"Replay",lpPredictTag:"Predict first",lpResult:"Query result",lessonXp:"Lesson XP",lpGood:"Correct! +40 XP. Final query and interview line are open below.",lpBad:"Not that one — watch the rows once more, then try again.",beat:"Beat",slow:"Slow",normal:"Normal",replayStep:"Replay step",
+ footSample:"21 SQL concepts with arcade games — in English, Tanglish, Telugu + English and Hinglish. XP and streak live only in this session.",
+ lessonsTitle:'SQL concepts: <span class="hl">ellaame playable</span>',lessonsSub:'Not one sample animation — <b>21 concepts play</b>. Pick a concept, watch the rows move slowly while the mascot explains beat by beat, predict the answer, then copy the final query.',lpBack:"Back",lpNext:"Next beat",lpReplay:"Replay",lpPredictTag:"Predict first",lpResult:"Query result",lessonXp:"XP",lpGood:"Correct! +40 XP. Final query and interview line are open below.",lpBad:"Not that one — watch the rows once more, then try again.",beat:"Beat",slow:"Slow",normal:"Normal",replayStep:"Replay step",
  ask:"Which query solves it?",copy:"Copy query",copied:"Copied!",interviewLabel:"Say it in the interview",
  solvedTag:"Solved",practiceXp:"Practice XP",
  probBad:"Not that one — check what the question really asks, then try again. The rows will reveal only on the correct query."},
 ta:{badge:"Freshers-kaga · Zero to interview ready",
  title:'SQL bayamaa? <span class="hl-lime">Paathu</span> kathukalam.',
  sub:'TableNotFound SQL-a <b>kadhai, game animation, real app screen</b> vachu solli tharum — free, unga sondha language-laye. Mudhalla boring theory illa. Oru restaurant disappear aaguradha paarunga, query-a fix pannunga, JOIN life full-a nyabagam irukkum.',
- cta1:"Animated lessons start pannunga",cta2:"Fresher roadmap paarunga",cta3:"Free toolbox",cta4:"Problems solve pannunga",
- chips:["100% free","4 languages","9 animated lessons","12 interview problems"],
+ cta1:"SQL concepts start pannunga",cta2:"Fresher roadmap paarunga",cta3:"Free toolbox",cta4:"Problems solve pannunga",
+ chips:["100% free","4 languages","21 SQL concepts","SQL Arcade games"],
  dailyBadge:"Daily challenge",streak:"Streak",dailyTitle:"Innaiku oru question",dailyNext:"Next challenge",
  dailyGood:"Correct! +30 XP. Naalaiku vandhu streak-a continue pannunga.",
  dailyBad:"Konjam miss — query-a marubadiyum paathu try pannunga. Marks pogadhu.",
@@ -2445,16 +2474,16 @@ ta:{badge:"Freshers-kaga · Zero to interview ready",
  searchPh:"Tools search pannunga… error, format, interview, join",
  footTag:"SQL-a visual-a, free-a, unga language-la kathukalam — freshers-kaga, zero to interview ready.",
  footRoad:"Roadmap",footLesson:"Playable lesson",footProb:"Problems",footTools:"Toolbox",footDaily:"Daily challenge",
- footSample:"9 animated lessons, 12 interview problems, free toolbox — English, Tanglish, Telugu + English, Hinglish-la. XP-um streak-um indha session mattum dhaan.",
- lessonsTitle:'Animated lessons: <span class="hl">ella level-um playable</span>',lessonsSub:'Oru sample animation illa — <b>9 level-um play aagum</b>. Lesson choose pannunga, mascot beat by beat explain panna rows slow-a move aaguradha paarunga, answer predict pannunga, apram final query copy pannunga.',lpBack:"Back",lpNext:"Next beat",lpReplay:"Replay",lpPredictTag:"First predict pannunga",lpResult:"Query result",lessonXp:"Lesson XP",lpGood:"Correct! +40 XP. Final query-um interview line-um keezha open aayiduchu.",lpBad:"Adhu illa — rows-a marubadiyum paarunga, apram try pannunga.",beat:"Beat",slow:"Slow",normal:"Normal",replayStep:"Replay step",
+ footSample:"21 SQL concepts with arcade games — English, Tanglish, Telugu + English, Hinglish-la. XP-um streak-um indha session mattum dhaan.",
+ lessonsTitle:'SQL concepts: <span class="hl">ella concept-um playable</span>',lessonsSub:'Oru sample animation illa — <b>21 concept-um play aagum</b>. Concept choose pannunga, mascot beat by beat explain panna rows slow-a move aaguradha paarunga, answer predict pannunga, apram final query copy pannunga.',lpBack:"Back",lpNext:"Next beat",lpReplay:"Replay",lpPredictTag:"First predict pannunga",lpResult:"Query result",lessonXp:"XP",lpGood:"Correct! +40 XP. Final query-um interview line-um keezha open aayiduchu.",lpBad:"Adhu illa — rows-a marubadiyum paarunga, apram try pannunga.",beat:"Beat",slow:"Slow",normal:"Normal",replayStep:"Replay step",
  ask:"Endha query idha solve pannum?",copy:"Query copy pannunga",copied:"Copied!",interviewLabel:"Interview-la ipdi sollunga",
  solvedTag:"Solved",practiceXp:"Practice XP",
  probBad:"Adhu illa — question enna kekudhu-nu marubadiyum paarunga, apram try pannunga. Correct query-ku dhaan rows reveal aagum."},
 te:{badge:"Freshers kosam · Zero to interview ready",
  title:'SQL ante bhayamaa? <span class="hl-lime">Choosi</span> nerchukondi.',
  sub:'TableNotFound SQL ni <b>kathalu, game animation, real app screens</b> tho nerpisthundhi — free, mee sonta language lone. Mundu boring theory ledhu. Oka restaurant disappear avvadam choodandi, query fix cheyandi, JOIN life antha gurthuntundhi.',
- cta1:"Animated lessons start cheyandi",cta2:"Fresher roadmap choodandi",cta3:"Free toolbox",cta4:"Problems solve cheyandi",
- chips:["100% free","4 languages","9 animated lessons","12 interview problems"],
+ cta1:"SQL concepts start pannunga",cta2:"Fresher roadmap choodandi",cta3:"Free toolbox",cta4:"Problems solve cheyandi",
+ chips:["100% free","4 languages","21 SQL concepts","SQL Arcade games"],
  dailyBadge:"Daily challenge",streak:"Streak",dailyTitle:"Eeroju oka question",dailyNext:"Next challenge",
  dailyGood:"Correct! +30 XP. Repu vachi streak continue cheyandi.",
  dailyBad:"Konchem miss — query malli choosi try cheyandi. Marks povu.",
@@ -2473,16 +2502,16 @@ te:{badge:"Freshers kosam · Zero to interview ready",
  searchPh:"Tools search cheyandi… error, format, interview, join",
  footTag:"SQL ni visual gaa, free gaa, mee language lo nerchukondi — freshers kosam, zero to interview ready.",
  footRoad:"Roadmap",footLesson:"Playable lesson",footProb:"Problems",footTools:"Toolbox",footDaily:"Daily challenge",
- footSample:"9 animated lessons, 12 interview problems, free toolbox — English, Tanglish, Telugu + English, Hinglish lo. XP, streak ee session maatrame.",
- lessonsTitle:'Animated lessons: <span class="hl">anni levels playable</span>',lessonsSub:'Oka sample animation kaadhu — <b>9 levels anni play avuthaayi</b>. Lesson choose cheyandi, mascot beat by beat explain chesthunte rows slow gaa move avvadam choodandi, answer predict cheyandi, tarvata final query copy cheyandi.',lpBack:"Back",lpNext:"Next beat",lpReplay:"Replay",lpPredictTag:"Mundu predict cheyandi",lpResult:"Query result",lessonXp:"Lesson XP",lpGood:"Correct! +40 XP. Final query, interview line kindha open ayyaayi.",lpBad:"Adhi kaadhu — rows malli choosi try cheyandi.",beat:"Beat",slow:"Slow",normal:"Normal",replayStep:"Replay step",
+ footSample:"21 SQL concepts with arcade games — English, Tanglish, Telugu + English, Hinglish lo. XP, streak ee session maatrame.",
+ lessonsTitle:'SQL concepts: <span class="hl">anni concepts playable</span>',lessonsSub:'Oka sample animation kaadhu — <b>9 levels anni play avuthaayi</b>. Lesson choose cheyandi, mascot beat by beat explain chesthunte rows slow gaa move avvadam choodandi, answer predict cheyandi, tarvata final query copy cheyandi.',lpBack:"Back",lpNext:"Next beat",lpReplay:"Replay",lpPredictTag:"Mundu predict cheyandi",lpResult:"Query result",lessonXp:"XP",lpGood:"Correct! +40 XP. Final query, interview line kindha open ayyaayi.",lpBad:"Adhi kaadhu — rows malli choosi try cheyandi.",beat:"Beat",slow:"Slow",normal:"Normal",replayStep:"Replay step",
  ask:"E query idhi solve chesthundhi?",copy:"Query copy cheyandi",copied:"Copied!",interviewLabel:"Interview lo ila cheppandi",
  solvedTag:"Solved",practiceXp:"Practice XP",
  probBad:"Adhi kaadhu — question em aduguthundho malli choosi try cheyandi. Correct query ke rows reveal avuthaayi."},
 hi:{badge:"Freshers ke liye · Zero to interview ready",
  title:'SQL se dar lagta hai? <span class="hl-lime">Dekhkar</span> seekho.',
  sub:'TableNotFound SQL ko <b>kahaniyon, game animation aur real app screens</b> se sikhata hai — free, tumhari apni language mein. Pehle boring theory nahi. Ek restaurant gayab hote dekho, query fix karo, JOIN zindagi bhar yaad rahega.',
- cta1:"Animated lessons start karo",cta2:"Fresher roadmap dekho",cta3:"Free toolbox",cta4:"Problems solve karo",
- chips:["100% free","4 languages","9 animated lessons","12 interview problems"],
+ cta1:"SQL concepts start pannunga",cta2:"Fresher roadmap dekho",cta3:"Free toolbox",cta4:"Problems solve karo",
+ chips:["100% free","4 languages","21 SQL concepts","SQL Arcade games"],
  dailyBadge:"Daily challenge",streak:"Streak",dailyTitle:"Aaj ka ek question",dailyNext:"Next challenge",
  dailyGood:"Correct! +30 XP. Kal aakar streak continue rakho.",
  dailyBad:"Thoda miss — query phir se dekhkar try karo. Marks nahi katega.",
@@ -2501,8 +2530,8 @@ hi:{badge:"Freshers ke liye · Zero to interview ready",
  searchPh:"Tools search karo… error, format, interview, join",
  footTag:"SQL visually seekho, free, apni language mein — freshers ke liye, zero to interview ready.",
  footRoad:"Roadmap",footLesson:"Playable lesson",footProb:"Problems",footTools:"Toolbox",footDaily:"Daily challenge",
- footSample:"9 animated lessons, 12 interview problems, free toolbox — English, Tanglish, Telugu + English aur Hinglish mein. XP aur streak sirf is session ke liye hain.",
- lessonsTitle:'Animated lessons: <span class="hl">har level playable</span>',lessonsSub:'Ek sample animation nahi — <b>saare 9 levels play honge</b>. Lesson chuno, mascot beat by beat explain karega aur rows slow move honge, answer predict karo, phir final query copy karo.',lpBack:"Back",lpNext:"Next beat",lpReplay:"Replay",lpPredictTag:"Pehle predict karo",lpResult:"Query result",lessonXp:"Lesson XP",lpGood:"Correct! +40 XP. Final query aur interview line neeche khul gaye.",lpBad:"Woh nahi — rows phir se dekho, phir try karo.",beat:"Beat",slow:"Slow",normal:"Normal",replayStep:"Replay step",
+ footSample:"21 SQL concepts with arcade games — English, Tanglish, Telugu + English aur Hinglish mein. XP aur streak sirf is session ke liye hain.",
+ lessonsTitle:'SQL concepts: <span class="hl">har concept playable</span>',lessonsSub:'Ek sample animation nahi — <b>saare 21 concepts play honge</b>. Concept chuno, mascot beat by beat explain karega aur rows slow move honge, answer predict karo, phir final query copy karo.',lpBack:"Back",lpNext:"Next beat",lpReplay:"Replay",lpPredictTag:"Pehle predict karo",lpResult:"Query result",lessonXp:"XP",lpGood:"Correct! +40 XP. Final query aur interview line neeche khul gaye.",lpBad:"Woh nahi — rows phir se dekho, phir try karo.",beat:"Beat",slow:"Slow",normal:"Normal",replayStep:"Replay step",
  ask:"Kaunsi query ise solve karegi?",copy:"Query copy karo",copied:"Copied!",interviewLabel:"Interview mein aise bolo",
  solvedTag:"Solved",practiceXp:"Practice XP",
  probBad:"Woh nahi — question kya maang raha hai phir se dekho, phir try karo. Rows sirf correct query par reveal honge."}
@@ -2596,7 +2625,7 @@ function updateRoadChrome(){
     (done===9?t.cont+" · "+t.step+" 1":(done===0&&roadCurrent===0?t.start:t.cont))+
     " · "+t.step+" "+(roadCurrent+1)+" · "+cur.t;
   var lpIdx=roadIndexOf(lpCurrent);if(lpIdx<0)lpIdx=roadCurrent;
-  if($("lpRoadLabel"))$("lpRoadLabel").textContent=t.step+" "+(lpIdx+1)+" "+t.of+" 9";
+  if($("lpRoadLabel"))$("lpRoadLabel").textContent="Concept "+(lpIdx+1)+" "+t.of+" 21";
   var lpNext=LEVELS[lpIdx+1];
   if($("lpNextTopic"))$("lpNextTopic").textContent=
     lpNext?(t.nextTopic+": "+lpNext.t+" →"):(t.finish+" ✓");
@@ -3324,7 +3353,7 @@ function lpLesson(){for(var i=0;i<LESSONS.length;i++)if(LESSONS[i].id===lpCurren
 function lpClearTimers(){lpTimers.forEach(function(t){clearTimeout(t);clearInterval(t);});lpTimers=[];}
 function lpBuild(les){
   lpBuiltFor=les.id;
-  $("lpLevel").textContent="Level "+les.lv+" / 9";
+  $("lpLevel").textContent="Problem "+les.lv+" / 21";
   $("lpTopic").textContent=les.topic;
   $("lpTableName").textContent=les.table;
   var head="<tr>"+les.cols.map(function(c,i){return '<th data-col="'+i+'">'+c+"</th>";}).join("")+"<th></th></tr>";
@@ -3355,7 +3384,47 @@ function lpBuild(les){
 
 var LP_SHOP_COLORS=["#ff7a1a","#a8e10c","#ffb3c7","#a9d6ff","#ffd23f","#c9a7eb"];
 function lpEsc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
+
+var LP_VARIANTS={select:["menu","MENU BOARD"],where:["gate","FILTER GATE"],order:["race","SORTING RACE"],
+ group:["bill","BILL SPLIT"],join:["shops","RESTAURANT STREET"],null:["ghost","NULL GHOST"],
+ window:["medal","MEDAL RACE"],cte:["stairs","STEP STAIRS"],interview:["mic","INTERVIEW MIC"]};
+function lpVariant(les){
+  if(LP_VARIANTS[les.id])return LP_VARIANTS[les.id];
+  var id=les.id;
+  if(id.indexOf("dup")>-1)return["twins","TWIN FINDER"];
+  if(id.indexOf("null")>-1||id.indexOf("never")>-1)return["ghost","NULL GHOST"];
+  if(id.indexOf("manager")>-1)return["boss","BOSS TREE"];
+  if(id.indexOf("running")>-1)return["graph","SALES GRAPH"];
+  if(id.indexOf("month")>-1)return["calendar","CALENDAR"];
+  if(id.indexOf("top")>-1||id.indexOf("second")>-1||id.indexOf("nth")>-1)return["medal","MEDAL RACE"];
+  return["coins","SALARY COINS"];
+}
+
+var LP_GAMES={select:"21-juice-bar",where:"01-pizza-patrol",order:"02-baggage-claim",group:"03-candy-factory",
+ join:"04-train-yard",null:"05-haunted-hostel",window:"06-rocket-rankings",cte:"14-assembly-line",interview:"44-talent-show",
+ "prob-dup":"31-sensor-logs","prob-nullcount":"26-food-trucks","prob-never":"23-pet-shelter","prob-second":"06-rocket-rankings",
+ "prob-manager":"15-office-tower","prob-top3":"44-talent-show","prob-nth":"28-exam-hall","prob-more-than-manager":"15-office-tower",
+ "prob-dept-top":"44-talent-show","prob-delete-dup":"54-cleanup-crew","prob-running":"07-cargo-river","prob-both-months":"45-coffee-club"};
+var LP_GAME_TITLES={"21-juice-bar":"Juice Bar","01-pizza-patrol":"Pizza Patrol","02-baggage-claim":"Baggage Claim",
+ "03-candy-factory":"Candy Factory","04-train-yard":"Train Yard","05-haunted-hostel":"Haunted Hostel",
+ "06-rocket-rankings":"Rocket Rankings","14-assembly-line":"Assembly Line","44-talent-show":"Talent Show",
+ "31-sensor-logs":"Sensor Logs","26-food-trucks":"Food Trucks","23-pet-shelter":"Pet Shelter",
+ "15-office-tower":"Office Tower","28-exam-hall":"Exam Hall","54-cleanup-crew":"Cleanup Crew",
+ "07-cargo-river":"Cargo River","45-coffee-club":"Coffee Club"};
+function lpGameScene(les){
+  var slug=LP_GAMES[les.id];if(!slug)return null;
+  var el=$("lpScene");if(!el)return true;
+  el.className="scene game-scene";
+  var src="https://www.tablenotfound.com/sql-games/"+slug+".html";
+  if(el.getAttribute("data-game")!==slug){
+    el.setAttribute("data-game",slug);
+    el.innerHTML='<div class="game-bar"><span>SQL Arcade · '+LP_GAME_TITLES[slug]+'</span><a href="'+src+'" target="_blank" rel="noopener">Full screen ↗</a></div>'
+      +'<iframe class="game-frame" title="'+LP_GAME_TITLES[slug]+' SQL game" src="'+src+'" loading="lazy"></iframe>';
+  }
+  return true;
+}
 function lpRenderScene(les,st){
+  if(lpGameScene(les))return;
   var el=$("lpScene");if(!el)return;
   var rows=les.rows,n=rows.length;
   var order=st.order||rows.map(function(_,i){return i;});
@@ -3382,6 +3451,8 @@ function lpRenderScene(les,st){
       +'<div class="s-eye l"></div><div class="s-eye r"></div><div class="s-mouth"></div><div class="door"></div></div>'
       +'<div class="shop-name">'+lpEsc(name)+'</div></div></div>';
   });
+  var variant=lpVariant(les);el.setAttribute('data-variant',variant[0]);
+  h+='<div class="scene-prop">'+variant[1]+'</div>';
   if(st.hl||st.result)h+='<div class="fly-bag">SQL</div>';
   h+='<div class="ground"></div>';
   el.innerHTML=h;
@@ -3637,8 +3708,9 @@ function renderLessonPlayer(rebuild){
   /* chips */
   var chips=$("lessonChips");chips.innerHTML="";
   LEVELS.forEach(function(lv,i){
+    if(Math.floor(i/10)!==(window.__galPage||0))return;
     var b=document.createElement("button");b.type="button";
-    b.textContent=(i+1)+" · "+lv.t;
+    b.textContent="Problem "+(i+1)+" · "+lv.t;
     b.setAttribute("aria-pressed",lv.lesson===lpCurrent?"true":"false");
     b.addEventListener("click",function(){openLesson(lv.lesson,true);});
     chips.appendChild(b);
@@ -3649,6 +3721,7 @@ function renderLessonPlayer(rebuild){
   $("lpSpeech").textContent=LT(les.beats[lpBeat]);
 }
 function openLesson(id,scroll){
+  var gi=GALLERY_ORDER.indexOf(id);if(gi>-1)window.__galPage=Math.floor(gi/10);
   var ri=roadIndexOf(id);
   if(ri>-1){roadCurrent=ri;renderGallery();}
   lpCurrent=id;lpBeat=0;
@@ -3680,15 +3753,15 @@ $("lpSpeedToggle").querySelectorAll("button").forEach(function(b){
 
 /* ---------- animated lessons gallery + DB diagram menu ---------- */
 var GALLERY_ORDER=["select","where","order","group","join","null","window","cte","interview"].concat(window.__probIds||[]);
-var PLAY_TXT={en:"Play lesson",ta:"Lesson play pannunga",te:"Lesson play cheyandi",hi:"Lesson play karo"};
+var PLAY_TXT={en:"Play concept",ta:"Concept play pannunga",te:"Concept play cheyandi",hi:"Concept play karo"};
 var PLAYER_TXT={
- en:{gallery:"Animated lessons",count:"9 playable",player:"Lesson player",
+ en:{gallery:"SQL concepts",count:"21 playable",player:"Concept player",
   sub:"Pick any card above — the lesson opens here. Animation on top, controls always visible below it."},
- ta:{gallery:"Animated lessons",count:"9 playable",player:"Lesson player",
+ ta:{gallery:"SQL concepts",count:"21 playable",player:"Concept player",
   sub:"Mela endha card venaalum choose pannunga — lesson inga open aagum. Animation mela, controls eppavum keezha theriyum."},
- te:{gallery:"Animated lessons",count:"9 playable",player:"Lesson player",
+ te:{gallery:"SQL concepts",count:"21 playable",player:"Concept player",
   sub:"Paine e card ayina choose cheyandi — lesson ikkada open avuthundhi. Animation paine, controls eppudu kindha kanipisthaayi."},
- hi:{gallery:"Animated lessons",count:"9 playable",player:"Lesson player",
+ hi:{gallery:"SQL concepts",count:"21 playable",player:"Concept player",
   sub:"Upar koi bhi card chuno — lesson yahan khulega. Animation upar, controls hamesha neeche dikhenge."}};
 function miniPreview(id){
   if(id==="select")return '<div class="mini mini-select" aria-hidden="true"><span class="mrow"><i></i></span><span class="mrow"><i></i></span><span class="mrow"><i></i></span></div>';
@@ -3721,20 +3794,31 @@ function miniPreview(id){
 }
 function renderGallery(){
   var grid=$("galleryGrid");if(!grid)return;grid.innerHTML="";
-  GALLERY_ORDER.forEach(function(id){
+  var page=window.__galPage||0,pages=Math.ceil(GALLERY_ORDER.length/10);
+  GALLERY_ORDER.slice(page*10,page*10+10).forEach(function(id){
     var lv=null,idx=0;
     LEVELS.forEach(function(l,i){if(l.lesson===id){lv=l;idx=i;}});
     if(!lv)return;
     var b=document.createElement("button");b.type="button";
     b.className="gcard"+(id===lpCurrent?" is-current":"");
     b.setAttribute("data-lesson",id);
-    b.innerHTML='<span class="g-lv" style="background:'+lv.c+'">'+(idx<9?'Level '+(idx+1)+' · animated':'Problem '+(idx-8)+' · animated')+'</span>'+
+    b.innerHTML='<span class="g-lv" style="background:'+lv.c+'">'+'Problem '+(idx+1)+' · animated'+'</span>'+
       miniPreview(id)+'<h3>'+lv.t+'</h3><p></p>'+
       '<span class="g-play">&#9654; '+PLAY_TXT[lang]+'</span>';
     b.querySelector("p").textContent=lv.d[lang];
     b.addEventListener("click",function(){openLesson(id,true);renderGallery();});
     grid.appendChild(b);
   });
+  var pager=$("galleryPager");
+  if(pager){
+    pager.innerHTML="";
+    var prev=document.createElement("button");prev.type="button";prev.className="lp-btn";prev.textContent="← Prev page";prev.disabled=page===0;
+    prev.addEventListener("click",function(){window.__galPage=Math.max(0,page-1);renderGallery();renderLessonPlayer(false);});
+    var info=document.createElement("span");info.className="beat-count";info.textContent="Page "+(page+1)+" / "+pages+" · Problem "+(page*10+1)+"–"+Math.min(GALLERY_ORDER.length,page*10+10)+" of "+GALLERY_ORDER.length;
+    var next=document.createElement("button");next.type="button";next.className="lp-btn next";next.textContent="Next page →";next.disabled=page>=pages-1;
+    next.addEventListener("click",function(){window.__galPage=Math.min(pages-1,page+1);renderGallery();renderLessonPlayer(false);});
+    pager.appendChild(prev);pager.appendChild(info);pager.appendChild(next);
+  }
 }
 function showDbDiagram(ev){
   if(ev)ev.preventDefault();
